@@ -119,11 +119,12 @@ function surface(terrain: Terrain) {
 }
 
 /** Flat land from the edge of the grid to the horizon. */
-function surroundings({ grid: { x0, y0, step, nx, ny } }: Terrain) {
+function surroundings(terrain: Terrain) {
+  const { x0, y0, step, nx, ny } = terrain.grid;
   const shape = new THREE.Shape().absarc(0, 0, WORLD_RADIUS, 0, Math.PI * 2, false);
   const [x1, y1] = [x0 + (nx - 1) * step, y0 + (ny - 1) * step];
   shape.holes.push(new THREE.Path([[x0, y0], [x0, y1], [x1, y1], [x1, y0]].map(([x, y]) => new THREE.Vector2(x, y))));
-  return new THREE.ShapeGeometry(shape, 64).rotateX(-Math.PI / 2);
+  return new THREE.ShapeGeometry(shape, 64).rotateX(-Math.PI / 2).translate(0, terrain.node(0, 0), 0);
 }
 
 /** Corners of a w x h rectangle turned by `deg`, counter-clockwise from its lower left. */

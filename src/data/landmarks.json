@@ -48,5 +48,11 @@
   {"id":"sasta","name":"Sasta Pub (línea del tren)","tier":2,"match":{"type":"building","at":[1147,37]},"height":7,"color":"#2b4a66","eye":[1151,57]},
   {"id":"sabana","name":"Parque La Sabana","tier":1,"at":[-2908,157],"eye":[-2795,100]},
   {"id":"estadio","name":"Estadio Nacional","tier":1,"match":{"type":"building","at":[-3277,387]},"height":38,"color":"#d9dbdc","flood":0.4,"eye":[-3545,330]},
-  {"id":"arte","name":"Museo de Arte Costarricense","tier":2,"at":[-2417,236]}
+  {"id":"merced","name":"Iglesia de La Merced","tier":1,"match":{"type":"building","name":"Parroquia Nuestra Señora de La Merced"},"height":41,"color":"#e3cbb8","flood":0.5,"eye":[-812,13]},
+  {"id":"hospital","name":"Hospital San Juan de Dios","tier":1,"match":{"type":"building","at":[-895,10]},"height":15,"color":"#e4e2da","eye":[-848,14]},
+  {"id":"centro-colon","name":"Centro Colón","tier":2,"match":{"type":"building","name":"Centro Colón"},"height":47,"color":"#b9afa3","eye":[-2098,252]},
+  {"id":"arte","name":"Museo de Arte Costarricense","tier":1,"match":{"type":"building","name":"Museo de Arte Costarricense"},"height":17,"color":"#f1efe8","flood":0.5,"eye":[-2368,226]},
+  {"id":"paseo-colon","name":"Paseo Colón","tier":1,"at":[-1720,224],"eye":[-1610,213]},
+  {"id":"torre-mercedes","name":"Torre Mercedes","tier":2,"at":[-1357,246]},
+  {"id":"ninos","name":"Hospital Nacional de Niños","tier":2,"at":[-1157,63]}
 ]

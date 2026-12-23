@@ -10,6 +10,7 @@ Loop 7: Barrio La California, and more realistic buildings, trees, vehicles, str
 Loop 8: six landmarks rebuilt from photos, solid walls, museum ramp, speed.
 Loop 10: Escalante, Amon-Otoya, Colegio Superior de Senoritas, Liceo de Costa Rica, railway, smaller downloads.
 Loop 11: Paseo Colon and La Sabana, Estadio Nacional, Museo del Jade, Estacion al Atlantico, Parque Francia, Torre SER, Sasta Pub.
+Loop 12: Paseo Colon with La Merced, Hospital San Juan de Dios, Centro Colon, Museo de Arte Costarricense; smoother map edges.
 Loop 9: Teatro Nacional rebuilt, Mercado and Melico enriched, high quality mode for fast graphics cards.
 
 ```bash

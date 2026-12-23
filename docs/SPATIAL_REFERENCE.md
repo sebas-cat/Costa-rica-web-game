@@ -63,7 +63,13 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Sasta Pub (línea del tren) | 1146 | -37 | 12 x 15 | 9.93363, -84.06655 |
 | Parque La Sabana | -2908 | -157 | label only | 9.93472, -84.10351 |
 | Estadio Nacional | -3367 | -384 | 245 x 310 | 9.93677, -84.10769 |
-| Museo de Arte Costarricense | -2417 | -236 | label only | 9.93543, -84.09903 |
+| Iglesia de La Merced | -742 | -4 | 65 x 42 | 9.93333, -84.08376 |
+| Hospital San Juan de Dios | -1010 | 3 | 277 x 281 | 9.93327, -84.08621 |
+| Centro Colón | -2141 | -320 | 63 x 91 | 9.93619, -84.09652 |
+| Museo de Arte Costarricense | -2415 | -237 | 34 x 58 | 9.93544, -84.09902 |
+| Paseo Colón | -1720 | -224 | label only | 9.93533, -84.09268 |
+| Torre Mercedes | -1357 | -246 | label only | 9.93552, -84.08937 |
+| Hospital Nacional de Niños | -1157 | -63 | label only | 9.93387, -84.08755 |
 
 ## Layout
 
@@ -88,8 +94,8 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Streets, parks, plazas, landmark footprints | OpenStreetMap via Overture Maps 2026-12-16.0 | High |
 | Other footprints | OpenStreetMap, plus Google and Microsoft aerial detection | Medium |
 | Street widths | One width per street class, set from median facade-to-facade gaps | Medium |
-| Heights with a floor count (3,165 buildings) | OSM floors x 3.3 m | Medium |
-| Heights without one (12,306 buildings) | Guessed from footprint size | **Low** |
+| Heights with a floor count (3,162 buildings) | OSM floors x 3.3 m | Medium |
+| Heights without one (12,305 buildings) | Guessed from footprint size | **Low** |
 | Landmark heights | Estimates, no published figures found | **Low** |
 | Teatro, Mercado and Museo del Oro fronts | Modelled from photos supplied by the project owner and visitarcostarica.com; dimensions estimated | Medium |
 | Catedral, Templo, quiosco, Museo Nacional, Correos, Edificio Metálico | Modelled in Blender from published photos (Ministry of Culture, Museo Nacional, visitarcostarica.com, Wikimedia Commons); dimensions estimated, unseen sides simplified | Medium |
@@ -116,6 +122,8 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Estación al Atlántico, Estadio Nacional | From published photos on mapped outlines. Stadium roof folds, seat pattern and entrance side (west) approximate | Medium |
 | Torre SER Escalante | Drawn finished, from the developer's picture | Medium |
 | Parque Francia | Round bench and tiles from owner photos; path lines and hedges by rule | Medium |
+| La Merced, Hospital San Juan de Dios, Centro Colón, Museo de Arte Costarricense | Main fronts from published photos on mapped outlines; heights and unseen sides estimated. Hospital wings away from the park are simplified | Medium |
+| Land beyond the mapped area | Flat, 60 m below the Plaza de la Cultura | **Low** |
 | La Sabana | Lake, pitches, track and paths mapped. About 740 trees mapped, the rest INVENTED at an even spacing | Medium / **Low** |
 | Leumi Business Center | 42 floors, as tagged in the map data; not checked | **Low** |
 | Railway | Mapped line; ballast and rails drawn by rule | High |

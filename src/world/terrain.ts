@@ -13,11 +13,11 @@ export class Terrain {
     this.grid = grid;
   }
 
-  /** Height in metres at a map position; 0 outside the grid. */
+  /** Height in metres at a map position; the level of the grid's edge outside it. */
   height(e: number, n: number) {
     const { x0, y0, step, nx, ny } = this.grid;
     const x = (e - x0) / step, y = (n - y0) / step;
-    if (!(x >= 0 && y >= 0 && x <= nx - 1 && y <= ny - 1)) return 0;
+    if (!(x >= 0 && y >= 0 && x <= nx - 1 && y <= ny - 1)) return this.node(0, 0);
     const i = Math.min(Math.floor(x), nx - 2), j = Math.min(Math.floor(y), ny - 2);
     const u = x - i, v = y - j;
     const a = this.node(i, j), d = this.node(i + 1, j + 1);

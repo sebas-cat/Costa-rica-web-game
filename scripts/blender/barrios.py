@@ -1,4 +1,4 @@
-"""Landmarks of Amon-Otoya, Escalante, La Sabana and the two historic schools: python scripts/blender/barrios.py
+"""Landmarks of Amon-Otoya, Escalante, Paseo Colon, La Sabana and the two historic schools: python scripts/blender/barrios.py
 
 Same conventions as landmarks.py. Walls are raised from the mapped outlines in public/data/city.json, so run
 scripts/build_city.py first. Facades follow photos; sides and backs nobody photographed are simplified.
@@ -25,9 +25,11 @@ COLORS.update({
     "lit_moorish": 0xE2C48C, "lit_moorishlight": 0xF0DDB0, "lit_rosestucco": 0xC6A48F, "roof_amber": 0x8A6A3A, "roof_lead": 0x55525A, "roof_rust": 0x8A4A2C,
     "lit_chalk": 0xF3F2EE, "lit_chalktrim": 0xFFFFFF, "roof_domered": 0x9A3C3C, "roof_darkglass": 0x23282B,
     "lit_slate": 0x6E6E6C, "lit_slatelight": 0x7D7D7A, "lit_slatedark": 0x626261, "roof_seam": 0x4A4A49, "roof_black": 0x222426, "lit_yellowframe": 0xE8C22E, "lit_timberlight": 0xC79C6B,
+    "lit_peach": 0xE3CBB8, "lit_peachlight": 0xEDDCCB, "lit_ochrestone": 0xC6BA98, "glass_blue": 0x4A6FA0, "glass_amber": 0xB98A3E, "glass_rose": 0x8A4550,
+    "lit_mauve": 0xBFA091, "lit_concrete": 0xB9AFA3, "lit_bluerim": 0x4666A6, "sheet_clay": 0xAB6A50, "roof_timberdoor": 0x4E2F22, "roof_maroon": 0x7A3A3A,
     "roof_smoke": 0x33475A, "lit_navy": 0x2B4A66, "roof_reddoor": 0xA33A2E,
     "lit_seatred": 0xB23330, "lit_seatwhite": 0xE6E6E4, "lit_seatblue": 0x2F4F94, "lit_roofwhite": 0xEDEEEE,
-    "lit_butter": 0xF1E2B4, "lit_goldstone": 0xD2AC5E, "lit_goldlight": 0xE2C27A, "sheet_crimson": 0x93484A,
+    "lit_butter": 0xF1E2B4, "lit_goldstone": 0xD2AC5E, "lit_goldlight": 0xE2C27A, "sheet_crimson": 0x834B49,
 })
 
 
@@ -834,6 +836,344 @@ def estadio():
     export("estadio")
 
 
+
+def lancet(w, h, n=6):
+    """Pointed Gothic arch."""
+    r = w * 0.9
+    top = math.sqrt(r * r - (r - w / 2) ** 2)
+    end = math.atan2(top, r - w / 2)
+    curve = [(w / 2 - r + r * math.cos(end * i / n), h - top + r * math.sin(end * i / n)) for i in range(n + 1)]
+    return [(-w / 2, 0), (w / 2, 0)] + curve + [(-u, v) for u, v in curve[-2::-1]]
+
+
+def merced():
+    """Iglesia de La Merced, 1907: pink-cream Gothic Revival, stepped buttresses, a tapering tower and a red spire, stained glass in lozenges."""
+    reset()
+    P, L, G, R = "lit_peach", "lit_peachlight", "lit_ochrestone", "sheet_crimson"
+    at = lambda f, u, v, out=0.0: (lambda a, b, o: f(u + a, v + b, out + o))
+
+    def gothic(f, u, v, w, h, stained=True):
+        prism(lancet(w + 0.9, h + 0.6), 0.2, G, at(f, u, v - 0.1))
+        prism(lancet(w, h), 0.26, "glass_pane", at(f, u, v))
+        step = 0.62
+        for k in range(int(h * 0.72 / step)):
+            for j in range(int(w / step)):
+                if stained:
+                    c = ("glass_blue", "glass_amber", "glass_rose")[(k * 2 + j) % 3]
+                    prism([(0, -0.26), (0.26, 0), (0, 0.26), (-0.26, 0)], 0.3, c, at(f, u + (j + 0.5) * step - w / 2 + 0.02, v + (k + 0.6) * step))
+        if not stained:
+            fbox(f, u, v, 0.08, h * 0.95, 0.26, 0.04, "roof_iron")
+
+    def buttress(f, u, w, steps):
+        """Steps: (height, how far it stands out)."""
+        v = -FOOT
+        for top, out in steps:
+            fbox(f, u, v, w, top - v, 0, out, P)
+            prism([(0, top), (out + 0.15, top), (0, top + out * 0.8 + 0.2)], w + 0.2, L, lambda a, b, o: f(u - w / 2 - 0.1 + o, b, a))
+            v = top
+
+    def gable(x, y0, y1, w, z, h, mat, turn=0):
+        """Pitched roof along y (turn 0) or x (turn 90)."""
+        f = wall_frame(x, y1, 0) if not turn else wall_frame(y1, x, 90)
+        prism([(-w / 2, z), (w / 2, z), (0, z + h)], y1 - y0, mat, lambda a, b, o: f(a, b, o))
+
+    # Nave with its aisles under one spreading roof, transept, apse.
+    box(0, 30, -FOOT, 19, 58, 10 + FOOT, P)
+    gable(0, 1, 59, 18.6, 10, 7.2, P)
+    gable(0, 1.3, 58.7, 20, 9.9, 7.9, R)
+    box(0, 37, -FOOT, 40, 17, 10 + FOOT, P)
+    for sx in (-1, 1):
+        f = wall_frame(sx * 20, 37, 90 * sx)
+        prism([(-8.5, 10), (8.5, 10), (0, 17)], 0.6, P, lambda a, b, o: f(a, b, o - 0.6))
+        g = wall_frame(0, 37, 90 * sx)
+        prism([(-9.1, 9.9), (9.1, 9.9), (0, 17.7)], 19.6, R, lambda a, b, o: g(a, b, o))
+        gothic(f, 0, 3.5, 4.4, 9.5)
+        for u in (-7.8, 7.8):
+            buttress(f, u, 1.3, ((4.5, 1.5), (8.6, 0.9)))
+        w = wall_frame(sx * 9.5, 15, 90 * sx)
+        for u in (-9, -3, 3, 9):
+            gothic(w, u, 3, 2.6, 6)
+        for u in (-12, -6, 0, 6, 12):
+            buttress(w, u, 1.1, ((4.5, 1.4), (8.4, 0.8)))
+        fbox(w, 0, 9.6, 28, 0.5, 0, 0.35, L)
+    lathe(0, 59, -FOOT, [(7.6, 0), (7.6, 9 + FOOT)], P, 8)
+    lathe(0, 59, 9, [(8.1, 0), (0.1, 6)], R, 8)
+    # West front: aisle walls with raking tops either side of the tower.
+    f = wall_frame(0, 1, 0)
+    prism([(-9.5, 0), (9.5, 0), (9.5, 9.4), (4, 12.6), (-4, 12.6), (-9.5, 9.4)], 0.8, P, lambda a, b, o: f(a, b, o))
+    for sx in (-1, 1):
+        prism([(sx * 9.8, 9.3), (sx * 4, 12.7), (sx * 4, 13.2), (sx * 9.8, 9.8)], 1.1, R, lambda a, b, o: f(a, b, o - 0.1))
+        gothic(wall_frame(0, 0.2, 0), sx * 6.6, 2.6, 2, 6)
+        buttress(wall_frame(0, 0.2, 0), sx * 9.1, 1.4, ((5.4, 1.7), (9.3, 1)))
+        # Stair turrets behind the tower.
+        x, y = sx * 5.2, 2.6
+        lathe(x, y, -FOOT, [(1.7, 0), (1.7, 16.6 + FOOT)], P, 8)
+        for z in (6, 11, 16.4):
+            lathe(x, y, z, [(1.9, 0), (1.9, 0.35)], L, 8)
+        for t in around(8, 0.39):
+            box(x + 1.45 * math.cos(t), y + 1.45 * math.sin(t), 16.6, 0.3, 0.3, 1.9, L)
+        lathe(x, y, 16.6, [(1.05, 0), (1.05, 1.9)], "roof_side", 8)
+        lathe(x, y, 18.5, [(1.95, 0), (0.05, 4.6)], R, 8)
+    # Tower in shrinking stages.
+    cy, z = 0, -FOOT
+    for w, top in ((8.4, 12.4), (7.7, 17.6), (7.0, 22.4), (6.4, 27)):
+        box(0, cy, z, w, w, top - z, P)
+        box(0, cy, top - 0.2, w + 0.5, w + 0.5, 0.4, L, 0.05)
+        z = top
+    for turn in (0, 90, 180, 270):
+        side = lambda w: wall_frame(math.sin(math.radians(turn)) * w / 2, cy - math.cos(math.radians(turn)) * w / 2, turn)
+        for w, v in ((7.7, 13.2), (7.0, 18.3)):
+            for u in (-1.35, 1.35):
+                gothic(side(w), u, v, 1.5, 3.4, False)
+        gothic(side(6.4), 0, 23, 2.2, 3.3, False)
+        t = side(6.4)
+        prism([(-3.2, 27.2), (3.2, 27.2), (0, 31.4)], 0.5, P, lambda a, b, o: t(a, b, o - 0.4))
+        for sx in (-1, 1):
+            prism([(sx * 3.4, 27.1), (0, 31.6), (0, 32), (sx * 3.7, 27.2)], 0.75, L, lambda a, b, o: t(a, b, o - 0.45))
+        disc(t, 0, 28.7, 0.72, 0.1, 0.08, G)
+        disc(t, 0, 28.7, 0.58, 0.18, 0.04, "lit_white")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            for k in range(3):
+                lathe(sx * 3.1, cy + sy * 3.1, 22.7 + k * 1.45, [(0.5, 0), (0.42, 0.15), (0.42, 1.2), (0.55, 1.4)], G, 8)
+            dome(sx * 3.1, cy + sy * 3.1, 27.05, 0.5, 0.9, G, 8, 4)
+        b = wall_frame(0, cy - 4.2, 0)
+        buttress(b, sx * 3.6, 1.5, ((6.4, 2), (11.4, 1.3), (15.4, 0.7)))
+        b = wall_frame(sx * 4.2, cy, 90 * sx)
+        buttress(b, -3.4, 1.4, ((6.4, 1.6), (11.4, 1), (15.4, 0.6)))
+    lathe(0, cy, 27.2, [(3.5, 0), (0.12, 14)], R, 8)
+    box(0, cy, 41, 0.14, 0.14, 1.8, "roof_iron")
+    box(0, cy, 42, 0.9, 0.14, 0.14, "roof_iron")
+    # Portal: gable, nested pointed arches, fan of rough stones, glazed tympanum.
+    d = wall_frame(0, cy - 4.2, 0)
+    prism([(-3.3, 0), (3.3, 0), (3.3, 7), (0, 11.6), (-3.3, 7)], 1.5, P, lambda a, b, o: d(a, b, o))
+    for sx in (-1, 1):
+        prism([(sx * 3.6, 6.9), (0, 11.8), (0, 12.3), (sx * 3.6, 7.4)], 1.8, L, lambda a, b, o: d(a, b, o))
+    for k in range(15):
+        t = math.pi * (k + 0.5) / 15
+        fbox(d, 2.45 * math.cos(t), 4.6 + 2.6 * math.sin(t), 0.62, 0.62, 1.5, 0.1 + 0.05 * (k % 3), G)
+    for k, (w, h) in enumerate(((4.6, 7.2), (4.1, 6.8), (3.6, 6.4))):
+        prism(lancet(w, h), 0.06, "lit_ochrestone" if k % 2 else "lit_greystone", at(d, 0, 0, 1.5 + k * 0.05))
+    prism(lancet(3.1, 6), 0.06, "glass_pane", at(d, 0, 0, 1.66))
+    fbox(d, 0, 0, 3.1, 3.3, 1.7, 0.06, "roof_timber")
+    fbox(d, 0, 3.3, 3.2, 0.25, 1.7, 0.12, "roof_reddoor")
+    for u in (-1, 0, 1):
+        disc(d, u, 4.2, 0.4, 1.7, 0.05, "glass_amber" if u else "glass_blue")
+    disc(d, 0, 9.4, 0.75, 1.5, 0.1, G)
+    for t in around(3, math.pi / 2):
+        disc(d, 0.3 * math.cos(t), 9.4 + 0.3 * math.sin(t), 0.28, 1.6, 0.03, "roof_side", 10)
+    # Terrace with a quatrefoil stone railing.
+    box(0, -7, -FOOT, 21, 14, FOOT + 0.05, "lit_step")
+    e = wall_frame(0, -13.6, 0)
+    for u in range(-9, 10, 2):
+        if abs(u) < 3:
+            continue
+        fbox(e, u, 0, 1.9, 1.35, 0, 0.3, G)
+        disc(e, u, 0.68, 0.58, 0.3, 0.05, "lit_greystone")
+        for t in around(4, 0.785):
+            disc(e, u + 0.24 * math.cos(t), 0.68 + 0.24 * math.sin(t), 0.2, 0.35, 0.02, "roof_side", 8)
+        fbox(e, u, 1.35, 2, 0.18, -0.1, 0.5, "lit_greystone")
+    export("merced")
+
+
+def hospital():
+    """Hospital San Juan de Dios, east front: tall centre with three arched bays over a wide porch, long wings with mauve pilasters."""
+    reset()
+    s = Site("hospital")
+    M, W = "lit_mauve", "lit_offwhite"
+    s.block(12.6, W)
+    s.block(13, "roof_slab", 12.6)
+    for f, n, (x, y) in s.walls(6):
+        front = y < 3
+        bays = round(n / (3.9 if front else 5.6))
+        fbox(f, 0, 0, n, 0.9, 0, 0.12, M)
+        fbox(f, 0, 8.2, n, 0.5, 0, 0.2, M)
+        fbox(f, 0, 11.7, n, 0.95, 0, 0.12, M)
+        for i, u in enumerate(spread(bays, n)):
+            if front and abs(u) < 8.6:
+                continue
+            w = 1.9 if front else 2.6
+            for v, h in ((1.7, 1.9), (5, 2.2), (9.1, 2)):
+                ww = n / bays - 0.35 if v > 9 else w
+                fbox(f, u, v, ww, h, 0.02, 0.05, "glass_pane")
+                if front:
+                    fbox(f, u, v - 0.16, ww + 0.3, 0.16, 0, 0.3, M)
+                    fbox(f, u, v, 0.07, h, 0.07, 0.04, "roof_iron")
+                    fbox(f, u, v + h * 0.6, ww, 0.06, 0.07, 0.04, "roof_iron")
+            if front:
+                fbox(f, u - n / bays / 2, 0.9, 0.75, 7.3, 0, 0.16, M)
+    # Centre: porch, tall windows with white panels, arched heads.
+    f = wall_frame(0, 0, 0)
+    fbox(f, 0, -FOOT, 15, FOOT + 15.4, -4, 5.8, M)
+    fbox(f, 0, 15.4, 15.4, 0.3, -4.1, 6.1, W)
+    front = 1.8
+    prism([(-5.4, 0.3), (5.4, 0.3), (5.4, 4), (4.6, 4.7), (-4.6, 4.7), (-5.4, 4)], 0.05, "lit_cream", lambda a, b, o: f(a, b, front + o))
+    for u, w, h in ((-3.7, 1.3, 2.7), (0, 2.4, 3.8), (3.7, 1.3, 2.7)):
+        prism(arch(w + 0.3, h + 0.15), 0.08, "roof_timber", lambda a, b, o: f(u + a, 0.5 + b, front + o))
+        prism(arch(w, h), 0.12, "glass_pane", lambda a, b, o: f(u + a, 0.5 + b, front + o))
+    fbox(f, 0, 0.3, 1.7, 2.6, front, 0.16, "roof_side")
+    fbox(f, 0, 7, 10.4, 0.3, front, 0.5, W)
+    for u in (-3.3, 0, 3.3):
+        fbox(f, u, 7.3, 2.5, 6.2, front, 0.05, W)
+        fbox(f, u, 7.4, 2.3, 2.3, front, 0.1, "glass_pane")
+        prism(arch(2.3, 3.6), 0.1, "glass_pane", lambda a, b, o: f(u + a, 11 + b, front + o))
+        for v, h in ((7.4, 2.3), (11, 3.5)):
+            for du in (-0.4, 0.4):
+                fbox(f, u + du, v, 0.06, h - (0.3 if h > 3 else 0), front + 0.1, 0.04, "roof_iron")
+            fbox(f, u, v + 1.1, 2.3, 0.06, front + 0.1, 0.04, "roof_iron")
+    lettering(f, "HOSPITAL SAN JUAN DE DIOS", 0, 6.05, front, 0.62, "roof_iron")
+    lettering(f, "1845", 0, 5.2, front, 0.62, "roof_iron")
+    for i in range(3):
+        fbox(f, 0, -0.5, 11, 0.5 + i * 0.14, front, 1.3 - i * 0.35, "lit_step")
+    for sx in (-1, 1):
+        fence(min(sx * 9, sx * 60), max(sx * 9, sx * 60), -3.2, 1.3, step=0.5)
+        box(sx * 34.5, -3.2, -FOOT, 51, 0.3, FOOT + 0.65, "lit_cement")
+    export("hospital")
+
+
+def centro_colon():
+    """Edificio Centro Colon, 1976: stacked bands of ribbed concrete over a tall glazed ground floor, blue rim at the top, low block behind."""
+    reset()
+    s = Site("centro-colon")
+    w, d, y = s.w - 3, 40, 21.5
+    box(0, 64, -FOOT, s.w, 45, FOOT + 8.5, "lit_cement")
+    box(0, 64, 8.5, s.w, 45, 0.4, "roof_slab")
+    box(0, y, -FOOT, w + 1, d + 1, FOOT + 0.05, "lit_step")
+    floors, z0, fh = 11, 6.4, 3.45
+    top = z0 + floors * fh
+    box(0, y, 0, w - 3, d - 3, top + 1.5, "roof_smoke")
+    for f, n in ((wall_frame(0, y - d / 2, 0), w), (wall_frame(w / 2, y, 90), d), (wall_frame(0, y + d / 2, 180), w), (wall_frame(-w / 2, y, 270), d)):
+        for i, u in enumerate(spread(round(n / 3.4), n - 3)):
+            for k in range(floors):
+                fbox(f, u, z0 + k * fh + 1.6, 3.1, fh - 1.6, -1.5, 0.05, "glass_pane" if (i * 5 + k * 3) % 4 else "roof_curtain")
+            fbox(f, u, 0.9, 3.1, 4.9, -1.5, 0.06, "glass_pane")
+            fbox(f, u + 1.6, 0, 0.5, 6.4, -1.5, 0.6, "lit_cement")
+        fbox(f, 0, 3.2, n - 3, 0.35, -1.45, 0.3, "lit_cement")
+    for k in range(floors):
+        z = z0 + k * fh
+        out = 1.4 if k == 0 else 0
+        box(0, y, z, w + out, d + out, 1.65, "lit_concrete")
+        box(0, y, z + 1.4, w + out + 0.25, d + out + 0.25, 0.25, "lit_cement")
+        box(0, y, z - 0.02, w + out - 0.4, d + out - 0.4, 0.1, "roof_side")
+    # The flared blue rim.
+    bm = bmesh.new()
+    ring = lambda g, z: [bm.verts.new((sx * (w / 2 + g), y + sy * (d / 2 + g), z)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    rs = [ring(-1.5, top + 0.4), ring(0.9, top + 0.4), ring(1.7, top + 2.6), ring(-1.5, top + 2.6)]
+    for a, b in zip(rs, rs[1:]):
+        for i in range(4):
+            bm.faces.new((a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]))
+    bm.faces.new(rs[3])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    new_object(bm, "lit_bluerim")
+    box(6, y, top + 2.6, 12, 9, 3.4, "lit_cement")
+    # Steps, ramp rail and shop signs along the pavement.
+    f = wall_frame(0, 1.2, 0)
+    for i in range(4):
+        fbox(f, 14, -0.6, 9, 0.75 + i * 0.16, 0, 2 - i * 0.4, "lit_step")
+    for u, m in ((-18, "roof_flagred"), (-10, "roof_blue"), (3, "lit_yellowframe"), (22, "roof_flagred")):
+        fbox(f, u, 3.5, 5, 1, -1.6, 0.3, m)
+    export("centro-colon")
+
+
+def arte():
+    """Museo de Arte Costarricense, the 1940 airport terminal: white walls, clay tile roofs, control tower, round terrace, arched timber windows."""
+    reset()
+    s = Site("arte")
+    W, T, D = "lit_white", "sheet_clay", "roof_timberdoor"
+
+    def pane(f, u, v, w, h, rail=False):
+        prism(arch(w + 0.16, h + 0.08), 0.05, D, lambda a, b, o: f(u + a, v + b, o))
+        prism(arch(w - 0.14, h - 0.1), 0.09, "glass_pane", lambda a, b, o: f(u + a, v + 0.08 + b, o))
+        fbox(f, u, v, 0.08, h - 0.1, 0.09, 0.04, D)
+        for k in range(1, int(h / 0.45)):
+            fbox(f, u, v + k * 0.45, w - 0.1, 0.05, 0.09, 0.04, D)
+        if rail:
+            fbox(f, u, v - 0.2, w + 0.9, 0.2, 0, 0.75, W)
+            for i in range(8):
+                fbox(f, u - w / 2 - 0.35 + i * (w + 0.7) / 7, v, 0.04, 0.95, 0.65, 0.04, "roof_iron")
+            fbox(f, u, v + 0.95, w + 0.8, 0.06, 0.64, 0.06, "roof_iron")
+
+    def rounded(x0, x1, y0, y1, r, z, h, mat):
+        """Box with round corners, seen from above."""
+        pts = [(cx + r * math.cos(t), cy + r * math.sin(t)) for cx, cy, a in ((x1 - r, y1 - r, 0), (x0 + r, y1 - r, 1), (x0 + r, y0 + r, 2), (x1 - r, y0 + r, 3)) for t in (math.pi / 2 * (a + i / 5) for i in range(6))]
+        prism(pts, h, mat, lambda a, b, o: (a, b, z + o))
+
+    # Long hall, front gallery with the name, entrance under a railed terrace.
+    box(1, 11, -FOOT, 28, 12, FOOT + 7.6, W)
+    hip_roof(1, 11, 7.6, 29.4, 13.4, 2.6, T)
+    f = wall_frame(8, 5, 0)
+    for u in (-1.5, 0, 1.5):
+        pane(f, u, 5, 1.1, 2)
+    fbox(f, 0, 4.75, 5, 0.2, 0, 0.4, W)
+    box(-7.7, 3, -FOOT, 13.6, 6.6, FOOT + 4.4, W)
+    hip_roof(-7.7, 3, 4.4, 14.8, 7.8, 2, T)
+    f = wall_frame(-7.7, -0.3, 0)
+    lettering(f, "MUSEO", -2.4, 3, 0, 0.85, "roof_iron")
+    lettering(f, "DE ARTE COSTARRICENSE", 0, 2, 0, 0.75, "roof_iron")
+    box(6.8, 3.4, -FOOT, 15.4, 5.2, FOOT + 4.1, W)
+    box(6.8, 3.2, 4.1, 15.4, 5.6, 0.12, "roof_maroon")
+    f = wall_frame(6.8, 0.8, 0)
+    curve = [(6 * math.cos(math.pi * i / 14), 1.9 + 1.5 * math.sin(math.pi * i / 14)) for i in range(15)]
+    prism([(-6, 0.1), (6, 0.1), *curve], 0.05, "roof_side", lambda a, b, o: f(a, b, o))
+    for i in range(6):
+        fbox(f, (i - 2.5) * 1.9, 0.1, 1.7, 2.5, 0.05, 0.04, "glass_pane")
+    for i in range(40):
+        fbox(f, (i - 19.5) * 0.38, 4.2, 0.05, 0.9, -0.1, 0.05, "roof_maroon")
+    fbox(f, 0, 5.1, 15.2, 0.09, -0.12, 0.09, "roof_maroon")
+    # Two-storey pavilion.
+    x0, x1, y0, y1 = 14.4, 27, -7, 8
+    rounded(x0, x1, y0, y1, 1.6, -FOOT, FOOT + 8.4, W)
+    rounded(x0 - 0.5, x1 + 0.5, y0 - 0.5, y1 + 0.5, 1.6, 8.4, 0.35, W)
+    hip_roof((x0 + x1) / 2, (y0 + y1) / 2, 8.7, x1 - x0 + 1.8, y1 - y0 + 1.8, 2.9, T)
+    f = wall_frame((x0 + x1) / 2, y0, 0)
+    for sx in (-1, 1):
+        for du in (-0.62, 0.62):
+            pane(f, sx * 3.5 + du, 5, 1, 2.2)
+            pane(f, sx * 3.5 + du, 1.3, 1, 2.5)
+        fbox(f, sx * 3.5, 1, 2.6, 0.25, 0, 0.35, W)
+        for t in around(12):
+            if math.sin(t) > -0.1:
+                fbox(f, sx * 3.5 + 1.45 * math.cos(t), 3.55 + 0.9 * math.sin(t), 0.12, 0.08, 0, 0.12, "roof_iron")
+    pane(f, 0, 4.7, 1.4, 2.9, True)
+    fbox(f, 0, 0, 1.7, 3.1, 0, 0.1, D)
+    for v in range(4):
+        for du in (-0.4, 0.4):
+            fbox(f, du, 0.25 + v * 0.7, 0.6, 0.5, 0.1, 0.05, "roof_reddoor")
+    for turn, x in ((90, x1), (270, x0)):
+        g = wall_frame(x, 0.5, turn)
+        for u in (-4, 0, 4):
+            pane(g, u, 5, 1, 2.2)
+            if turn == 90:
+                pane(g, u, 1.3, 1, 2.5)
+    # Round terraces at the south end.
+    for x, y, r, z in ((-20, 7, 8.5, 3.6), (-17.5, 12, 4.5, 4.6)):
+        lathe(x, y, -FOOT, [(r, 0), (r, FOOT + z), (r + 0.25, FOOT + z), (r + 0.25, FOOT + z + 0.9), (r, FOOT + z + 0.9), (r, FOOT + z + 0.12)], W, 40)
+        lathe(x, y, z + 0.12, [(r, 0), (r, 0.05)], "roof_maroon", 40)
+    f = wall_frame(-18, -1.55, 0)
+    prism(arch(1.3, 2.7), 0.35, "roof_side", lambda a, b, o: f(a, b, o - 0.1))
+    # Control tower.
+    x, y = 7, 21
+    box(x, y, -FOOT, 5.4, 5.4, FOOT + 12.4, W)
+    box(x, y, 12.2, 6.8, 6.8, 0.3, W, 0.05)
+    box(x, y, 12.4, 4.9, 4.9, 3.1, W)
+    hip_roof(x, y, 15.5, 6.6, 6.6, 1.5, T)
+    for turn in (0, 90, 180, 270):
+        a = math.radians(turn)
+        g = lambda r: wall_frame(x + math.sin(a) * r, y - math.cos(a) * r, turn)
+        for v in (5, 8.6):
+            pane(g(2.7), 0, v, 0.95, 2, True)
+        fbox(g(2.45), 0, 12.5, 1, 2.5, 0, 0.08, D)
+        for u in (-1.75, -1.1, 1.1, 1.75):
+            pane(g(2.45), u, 13.1, 0.45, 1.6)
+        for i in range(15):
+            fbox(g(3.3), (i - 7) * 0.46, 12.5, 0.04, 0.9, 0, 0.04, "roof_iron")
+        fbox(g(3.3), 0, 13.4, 6.6, 0.07, -0.02, 0.07, "roof_iron")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            lathe(x + sx * 2.7, y + sy * 2.7, 9.9, [(0.35, 0), (0.85, 0.7), (0.85, 0.95), (0.2, 1.4)], W, 14)
+    export("arte")
+
+
 if __name__ == "__main__":
-    for build in (senoritas, liceo, liceo_este, moro, amarilla, teresita, aduana, jade, estacion, ser, sasta, estadio):
+    for build in (senoritas, liceo, liceo_este, moro, amarilla, teresita, aduana, jade, estacion, ser, sasta, estadio, merced, hospital, centro_colon, arte):
         build()

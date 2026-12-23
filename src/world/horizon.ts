@@ -12,7 +12,7 @@ export function createHorizon({ near, far }: City['horizon']) {
       const deg = angles[i % angles.length];
       const az = (i / angles.length) * Math.PI * 2;
       const [x, z] = [Math.sin(az) * radius, -Math.cos(az) * radius];
-      pos.push(x, -60, z, x, Math.max(radius * Math.tan(THREE.MathUtils.degToRad(deg)), 0), z);
+      pos.push(x, -200, z, x, Math.max(radius * Math.tan(THREE.MathUtils.degToRad(deg)), 0), z);
       if (i) index.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1);
     }
     const geo = new THREE.BufferGeometry();

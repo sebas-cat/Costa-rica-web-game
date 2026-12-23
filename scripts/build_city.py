@@ -118,7 +118,7 @@ def terrain(marks_geo):
     """Ground height on a 50 m grid, in decimetres relative to the origin.
 
     The source sees rooftops as ground, so it is smoothed. Landmark sites are levelled (models have flat bases)
-    and the outer 400 m fades to 0 to meet the flat surroundings.
+    and the outer 400 m fades to 60 m below the centre, about the level of the valley around it.
     """
     step, x0, y0, nx, ny = 50, -4600, -2000, 145, 81
     tx, ty = (int(v) for v in tile(14, LAT0 + 2000 / KY, LON0 - 4600 / KX))
@@ -152,7 +152,7 @@ def terrain(marks_geo):
     h = (h * 0.05 + out) / (0.05 + weight)
     for j in range(ny):
         for i in range(nx):
-            h[j, i] *= min(1, min(i, j, nx - 1 - i, ny - 1 - j) / 8)
+            h[j, i] = -60 + (h[j, i] + 60) * min(1, min(i, j, nx - 1 - i, ny - 1 - j) / 8)
     return {"x0": x0, "y0": y0, "step": step, "nx": nx, "ny": ny, "h": [round(v * 10) for v in h.ravel()]}
 
 
