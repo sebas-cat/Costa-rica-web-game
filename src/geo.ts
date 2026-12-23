@@ -22,6 +22,8 @@ export interface City {
   /** [text, east, north, angle in degrees] */
   streets: [string, number, number, number][];
   lamps: [number, number][];
+  /** [east, north, height] */
+  trees: [number, number, number][];
   /** Skyline elevation angle in degrees, every 2 degrees clockwise from north. */
   horizon: { near: number[]; far: number[] };
 }
@@ -33,10 +35,9 @@ export interface Landmark {
   tier: number;
   at?: number[];
   height?: number;
+  /** Metres from the main facade to the back, for modelled landmarks. */
+  length?: number;
   depth?: number;
-  /** Height of a dome on top of the mass. */
-  cap?: number;
-  towers?: { height: number; at: number[][] };
   color?: string;
   /** Night floodlight strength, 0-1. */
   flood?: number;

@@ -6,7 +6,7 @@ Buildings, streets, parks: Overture Maps (OpenStreetMap contributors, ODbL).
 Horizon: AWS Terrain Tiles. Raw downloads are cached in .cache/ (delete to refetch).
 Output frame: metres, x = east, y = TRUE north, origin inside Plaza de la Cultura.
 """
-import io, json, math, os, re, sys, urllib.request, zlib
+import io, json, math, os, random, re, sys, urllib.request, zlib
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -151,10 +151,35 @@ def lamps(lines):
     return out
 
 
+def trees(geo, marks_geo, landmarks, paved, buildings):
+    """Mapped trees and tree rows, plus INVENTED ones filling parks, where the map has none."""
+    rng = random.Random(506)
+    pts = [g for g, r in geo["land"] if r["class"] == "tree"]
+    for g, r in geo["land"]:
+        if r["class"] == "tree_row":
+            pts += [g.interpolate(d) for d in range(0, int(g.length) + 1, 8)]
+    parks = [g for g, r in geo["land_use"] if r["class"] == "park" and not name(r).startswith("Plaza") and "Sabana" not in name(r)]
+    keep_out = unary_union([paved.buffer(2), *[g.buffer(4) for g in buildings],
+                            *[Point(lm["eye"]).buffer(6) for lm in landmarks if "eye" in lm],
+                            marks_geo["templo"].buffer(8), marks_geo["quiosco"].buffer(8)])
+    for park in parks:
+        free = park.difference(keep_out).buffer(-1.5)
+        if free.is_empty:
+            continue
+        shapely.prepare(free)
+        x0, y0, x1, y1 = free.bounds
+        for i in range(int((x1 - x0) // 10) + 1):
+            for j in range(int((y1 - y0) // 10) + 1):
+                p = Point(x0 + 10 * i + rng.uniform(0, 7), y0 + 10 * j + rng.uniform(0, 7))
+                if rng.random() < 0.7 and free.contains(p):
+                    pts.append(p)
+    return [[round(p.x, 1), round(p.y, 1), round(rng.uniform(6, 13), 1)] for p in pts]
+
+
 def main():
     CACHE.mkdir(exist_ok=True)
     jobs = {"building": ("centro", CENTRO, "buildings", "building"), "segment": ("centro", CENTRO, "transportation", "segment"),
-            "land_use": ("centro", CENTRO, "base", "land_use"), "sabana": ("sabana", SABANA, "base", "land_use")}
+            "land_use": ("centro", CENTRO, "base", "land_use"), "land": ("centro", CENTRO, "base", "land"), "sabana": ("sabana", SABANA, "base", "land_use")}
     with ThreadPoolExecutor(4) as ex:
         raw = dict(zip(jobs, ex.map(lambda a: fetch(*a), jobs.values())))
     raw["land_use"] += raw.pop("sabana")
@@ -162,7 +187,7 @@ def main():
     geo = {k: [(local(r), r) for r in rows] for k, rows in raw.items()}
 
     landmarks = json.loads((ROOT / "src/data/landmarks.json").read_text())
-    marks, taken = {}, set()
+    marks, marks_geo, taken = {}, {}, set()
     for lm in landmarks:
         if "rect" in lm:
             (x, y), (w, h) = lm["rect"]["center"], lm["rect"]["size"]
@@ -176,20 +201,21 @@ def main():
             taken.add(r["id"])
         else:
             continue
-        marks[lm["id"]] = polys(g)
+        marks[lm["id"]], marks_geo[lm["id"]] = polys(g), g
 
     parks = [g for g, r in geo["land_use"] if r["class"] in ("park", "garden", "grass") and r["id"] not in taken]
     plazas = [g for g, r in geo["land_use"] if r["class"] == "plaza" and r["id"] not in taken]
     # Aerial-image detectors mistake paving, statues and buses for roofs, so ML-only footprints lose to mapped open space and streets.
     open_space = unary_union([g for g, r in geo["land_use"] if r["class"] in ("park", "plaza", "garden")]
                              + [g.buffer(2) for g, r in geo["segment"] if r["class"] in ROAD_W and r["class"] != "service" or r["class"] == "pedestrian"])
-    buildings, stats = [], defaultdict(int)
+    buildings, solid, stats = [], [], defaultdict(int)
     for g, r in geo["building"]:
         ml = r["sources"][0]["dataset"] != "OpenStreetMap"
         if r["id"] in taken or (r["level"] or 0) < 0 or (ml and g.intersection(open_space).area > g.area * 0.3):
             stats["dropped"] += r["id"] not in taken
             continue
         stats["tagged height" if r["height"] or r["num_floors"] or name(r) in FLOORS_FIX else "estimated height"] += 1
+        solid.append(g)
         buildings += [[round(height(r, g.area) * 10), *p] for p in polys(g)]
 
     road, walk, ped, named, central = [], [], [], defaultdict(list), []
@@ -217,7 +243,8 @@ def main():
     city = {
         "ground": {"sidewalk": polys(unary_union(walk)), "park": polys(unary_union(parks)), "plaza": polys(unary_union(plazas)),
                    "pedestrian": polys(unary_union(ped)), "road": polys(unary_union(road))},
-        "buildings": buildings, "landmarks": marks, "streets": street_labels(named), "lamps": lamps(central), "horizon": horizon()}
+        "buildings": buildings, "landmarks": marks, "streets": street_labels(named), "lamps": lamps(central),
+        "trees": trees(geo, marks_geo, landmarks, unary_union(road + ped), solid), "horizon": horizon()}
     out = ROOT / "public/data/city.json"
     out.write_text(json.dumps(city, separators=(",", ":"), ensure_ascii=False))
     print(dict(stats), {k: len(v) for k, v in city.items()}, f"{out.stat().st_size / 1e6:.2f} MB")

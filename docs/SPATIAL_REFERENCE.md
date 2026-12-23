@@ -64,6 +64,9 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Heights with a floor count (1,014 buildings) | OSM floors x 3.3 m | Medium |
 | Heights without one (5,436 buildings) | Guessed from footprint size | **Low** |
 | Landmark heights | Estimates, no published figures found | **Low** |
+| Landmark architecture | Modelled by hand on the real footprint; proportions, roof colours, column counts from general knowledge, not survey | **Low** |
+| Trees outside parks | OpenStreetMap positions, invented sizes | Medium |
+| Trees inside parks | Invented: scattered off the paths, since the map has none there | **Low** |
 | Museo del Oro entrance | Placed by hand at the Calle 5 edge of the plaza; stairs and 4.5 m depth are placeholders | **Low** |
 | Mountain skyline | Elevation data seen from the origin (Escazu hills peak near 6 degrees, southwest) | High |
 | Terrain | Flat. The real ground varies by roughly 25 m across the core, falling north and south | Not modelled |

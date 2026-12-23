@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import type { City, Landmark, Polygon } from '../geo.ts';
-import { nightUniform } from '../lighting/dayNight.ts';
 import { buildingMaterial } from './buildingMaterial.ts';
 import { groundMaterial } from './ground.ts';
 import { PolyBuilder } from './geometry.ts';
+import { MODELS, placeModel } from './landmarkModels.ts';
 
 export interface PlacedLandmark extends Landmark { center: THREE.Vector3; size: number; label: CSS2DObject }
 
@@ -13,13 +13,13 @@ export function createLandmarks(list: Landmark[], city: City, onPick: (l: Placed
   const placed = list.map((lm) => {
     const polys = city.landmarks[lm.id];
     const { center, size } = polys ? bounds(polys) : { center: new THREE.Vector3(lm.at![0], 0, -lm.at![1]), size: 60 };
-    if (polys) group.add(lm.depth ? sunkenEntrance(polys, lm) : lm.height ? mass(polys, lm, center, size) : area(polys, lm));
+    if (polys) group.add(lm.depth ? sunkenEntrance(polys, lm) : lm.height ? mass(polys, lm, center) : area(polys, lm));
 
     const el = document.createElement('button');
     el.className = `label tier${lm.tier}`;
     el.textContent = lm.name;
     const label = new CSS2DObject(el);
-    label.position.copy(center).setY((lm.towers?.height ?? (lm.height ?? 0) + (lm.cap ?? 0)) + (lm.tier === 2 ? 28 : 8));
+    label.position.copy(center).setY((lm.height ?? 0) + (lm.tier === 2 ? 28 : 8));
     label.center.set(0.5, 1);
     group.add(label);
     const p: PlacedLandmark = { ...lm, center, size, label };
@@ -59,23 +59,17 @@ function area(polys: Polygon[], lm: Landmark) {
   return mesh;
 }
 
-function mass(polys: Polygon[], lm: Landmark, center: THREE.Vector3, size: number) {
-  const color = new THREE.Color(lm.color);
-  const b = new PolyBuilder();
-  for (const p of polys) b.extrude(p, lm.height!, color, 0);
-  for (const [e, n] of lm.towers?.at ?? []) {
-    const r = 35; // half-width in decimetres
-    b.extrude([[e * 10 - r, n * 10 - r, e * 10 + r, n * 10 - r, e * 10 + r, n * 10 + r, e * 10 - r, n * 10 + r]], lm.towers!.height, color, 0);
-  }
+function mass(polys: Polygon[], lm: Landmark, center: THREE.Vector3) {
+  const material = buildingMaterial(lm.flood);
   const group = new THREE.Group();
-  group.add(new THREE.Mesh(b.build(), buildingMaterial(lm.flood)));
-  if (lm.cap) {
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color, emissive: color }));
-    dome.onBeforeRender = () => { dome.material.emissiveIntensity = nightUniform.value * (lm.flood ?? 0) * 0.45; };
-    dome.scale.set(size / 2, lm.cap, size / 2);
-    dome.position.copy(center).setY(lm.height!);
-    group.add(dome);
+  const model = MODELS[lm.id];
+  // The Catedral keeps its mapped outline as the low aisles around the nave.
+  if (!model || lm.id === 'catedral') {
+    const b = new PolyBuilder();
+    for (const p of polys) b.extrude(p, model ? 10 : lm.height!, new THREE.Color(lm.color), 0);
+    group.add(new THREE.Mesh(b.build(), material));
   }
+  if (model) group.add(new THREE.Mesh(placeModel(model, polys[0][0], center, lm.length ?? 0), material));
   group.children.forEach((m) => (m.castShadow = m.receiveShadow = true));
   return group;
 }

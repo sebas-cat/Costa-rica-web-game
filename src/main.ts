@@ -10,6 +10,7 @@ import { createBuildings } from './world/buildings.ts';
 import { createGround } from './world/ground.ts';
 import { createHorizon } from './world/horizon.ts';
 import { createLamps } from './world/lamps.ts';
+import { createTrees } from './world/trees.ts';
 import { createLandmarks, declutter, type PlacedLandmark } from './world/landmarks.ts';
 
 async function start() {
@@ -39,7 +40,7 @@ async function start() {
   };
   const { group, placed } = createLandmarks(landmarkList as Landmark[], city, (p) => panel.travel(nav.mode, p));
   const panel = createPanel(nav, sky, placed, go);
-  scene.add(horizon.group, createGround(city), createBuildings(city.buildings), createLamps(city.lamps), group);
+  scene.add(horizon.group, createGround(city), createBuildings(city.buildings), createLamps(city.lamps), createTrees(city.trees), group);
   nav.aerial(placed[0].center, 1000);
 
   const resize = () => {

@@ -1,6 +1,7 @@
 # San José centro
 
-Browser 3D map of downtown San José, Costa Rica. Loop 1: whitebox layout, cameras and day/night cycle.
+Browser 3D map of downtown San José, Costa Rica. Real street layout, modelled landmarks, day/night cycle.
+Loop 1: blockout. Loop 2: landmark architecture and trees.
 
 ```bash
 npm install
@@ -20,7 +21,8 @@ scripts/build_city.py     Real map data -> public/data/city.json
 public/data/city.json     Generated. Do not edit by hand
 src/data/landmarks.json   Landmark names, heights, colours, viewpoints. Edit this to tune landmarks
 src/geo.ts                Coordinate frame and data types
-src/world/                Ground, buildings, landmarks, lamps, horizon
+src/world/                Ground, buildings, lamps, trees, horizon
+src/world/landmarkModels.ts  Landmark architecture, assembled from parts in kit.ts
 src/lighting/             Sun position and day/night controller (settings in DAY_NIGHT)
 src/camera/               Aerial and street-level navigation
 src/ui/                   Control panel
