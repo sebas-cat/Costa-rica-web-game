@@ -105,6 +105,18 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | CCSS, Edificio Laureano Echandi | 83 | 94 | 80 x 45 | 9.93245, -84.07624 |
 | CCSS, Edificio Jenaro Valverde | 94 | 130 | 44 x 28 | 9.93213, -84.07614 |
 | Restaurante del Mar | 227 | -178 | 20 x 28 | 9.93491, -84.07493 |
+| Iglesia de La Soledad | 285 | 177 | 70 x 43 | 9.93170, -84.07440 |
+| Paseo de los Estudiantes | 203 | 310 | label only | 9.93050, -84.07515 |
+| Plaza de las Artes, John Lennon | 215 | 140 | 4 x 3 | 9.93203, -84.07504 |
+| Aros de la Plaza de las Artes | 203 | 142 | 14 x 16 | 9.93202, -84.07515 |
+| Casa San Pancracio | 233 | 213 | 29 x 24 | 9.93138, -84.07487 |
+| Centro Plaza Paseo de los Estudiantes | 196 | 207 | 23 x 27 | 9.93143, -84.07522 |
+| Pastelería de la plaza | 179 | 144 | 18 x 26 | 9.93200, -84.07537 |
+| Esquina gris, Avenida 4 | 165 | 181 | 35 x 37 | 9.93166, -84.07550 |
+| Tea Garden | 252 | 125 | 36 x 17 | 9.93217, -84.07470 |
+| Esquina norte de la plaza | 212 | 122 | 20 x 13 | 9.93220, -84.07507 |
+| Bulevar del Barrio Chino, Avenida 8 | 206 | 283 | 3 x 3 | 9.93074, -84.07512 |
+| Bulevar del Barrio Chino, Avenida 10 | 186 | 470 | 3 x 3 | 9.92905, -84.07530 |
 
 ## Layout
 
@@ -159,6 +171,9 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Parque Francia | Round bench and tiles from owner photos; path lines and hedges by rule | Medium |
 | Paseo de las Damas west (IFED, San Marcos, hotel, CENAC halls, INS), Calle 9 (Key Largo, Del Mar, Hotel del Rey, Horseshoe, Tico Burguesas, PDM), Avenida 2 corner shops, CCSS towers | Fronts from owner Street View screenshots (May 2024) on mapped outlines; tower heights estimated, rear sides plain | High / Medium |
 | Barrio Chino gate, rail-yard steps and ramp, Calle 17 gatepost and billboard, bus shelter | From owner screenshots, placed by eye; gate width follows the mapped street | Medium |
+| La Soledad, Plaza de las Artes and the buildings around it | From published photos (micostaricadeantano.com 2017 and 2023, visitarcostarica.com) on mapped outlines. Statues at mapped points, their figures simplified. Colours may have changed since | High / Medium |
+| Paving of Paseo de los Estudiantes and cycle path | Pattern and colours from photos; widths by rule, cycle route by eye across the plaza | Medium |
+| Shops along the Barrio Chino boulevard | Business names at mapped positions (may be out of date); sign boards, colours, fronts, tree and lamp spacing INVENTED | **Low** |
 | Paving of Paseo de las Damas, fire hydrants | Paving pattern from photos, widths by rule. 53 hydrants mapped, 2 from photos | Medium |
 | Rooftop advert and painted walls | Advert invented; murals simplified | **Low** |
 | Biblioteca Nacional, its office wing, Edificio Sasso, Avenida 1 bars, Mocapan, Calle 19 mural corner, railway warehouses | Fronts from owner Street View screenshots (May 2024) on mapped outlines; order of the bars confirmed by mapped place names. Heights estimated, rear sides plain | High / Medium |

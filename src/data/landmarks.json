@@ -89,5 +89,17 @@
   {"id":"montecillos","name":"Montecillos","tier":2,"match":{"type":"building","at":[228,-48]},"height":15,"color":"#e4e2da","eye":[246,-80]},
   {"id":"ccss-laureano","name":"CCSS, Edificio Laureano Echandi","tier":2,"match":{"type":"building","name":"Edificio Laureano Echandi Vicente"},"height":53,"color":"#d8cbb2","eye":[205,-70]},
   {"id":"ccss-jenaro","name":"CCSS, Edificio Jenaro Valverde","tier":2,"match":{"type":"building","name":"Edificio Jenaro Valverde Marín"},"height":51,"color":"#a39c90"},
-  {"id":"del-mar","name":"Restaurante del Mar","tier":2,"match":{"type":"building","name":"Restaurante del Mar, Café y Galería"},"height":8,"color":"#f1e2b4","eye":[246,205]}
+  {"id":"del-mar","name":"Restaurante del Mar","tier":2,"match":{"type":"building","name":"Restaurante del Mar, Café y Galería"},"height":8,"color":"#f1e2b4","eye":[246,205]},
+  {"id":"soledad","name":"Iglesia de La Soledad","tier":1,"match":{"type":"building","name":"Parroquia Nuestra Señora de la Soledad"},"height":28,"color":"#e0d9cc","flood":0.6,"eye":[216,-164]},
+  {"id":"paseo-estudiantes","name":"Paseo de los Estudiantes","tier":1,"at":[203,-310],"eye":[213,-222]},
+  {"id":"plaza-artes","name":"Plaza de las Artes, John Lennon","tier":2,"rect":{"center":[215,-140],"size":[4,3],"bearing":0},"height":2,"color":"#8a6450","eye":[217,-146]},
+  {"id":"aros","name":"Aros de la Plaza de las Artes","tier":2,"rect":{"center":[203,-142],"size":[15,6],"bearing":53},"height":4.6,"color":"#a5403a","eye":[219,-161]},
+  {"id":"casa-paseo","name":"Casa San Pancracio","tier":2,"match":{"type":"building","name":"Casa San Pancracio"},"height":8,"color":"#e6d7a6","eye":[212,-194]},
+  {"id":"centro-plaza","name":"Centro Plaza Paseo de los Estudiantes","tier":2,"match":{"type":"building","name":"Centro Paseo de los Estudiantes"},"height":11,"color":"#ddc398","eye":[222,-190]},
+  {"id":"pasteleria","name":"Pastelería de la plaza","tier":2,"match":{"type":"building","at":[179,-144]},"height":5.7,"color":"#ffffff","eye":[207,-155]},
+  {"id":"bodega","name":"Esquina gris, Avenida 4","tier":2,"match":{"type":"building","at":[167,-182]},"height":8,"color":"#d6d3cd"},
+  {"id":"esquina-roja","name":"Tea Garden","tier":2,"match":{"type":"building","at":[252,-125]},"height":11,"color":"#9a5048","eye":[219,-137]},
+  {"id":"esquina-gris","name":"Esquina norte de la plaza","tier":2,"match":{"type":"building","at":[212,-122]},"height":12,"color":"#b1b0ba","eye":[233,-140]},
+  {"id":"bulevar-norte","name":"Bulevar del Barrio Chino, Avenida 8","tier":2,"rect":{"center":[206,-283],"size":[3,3],"bearing":0},"height":2,"color":"#d3a75c","eye":[210,-250]},
+  {"id":"bulevar-sur","name":"Bulevar del Barrio Chino, Avenida 10","tier":2,"rect":{"center":[186,-470],"size":[3,3],"bearing":0},"height":2,"color":"#d3a75c","eye":[190,-428]}
 ]

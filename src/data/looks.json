@@ -10,5 +10,7 @@
   {"note":"Dark corrugated club front, Av. Central","at":[813,-40],"height":6,"wall":"#4d525a","roof":"#9c5a45","fascia":"#4b7fb0"},
   {"note":"Casa Verde, Barrio Amón","at":[250,502],"height":8.5,"wall":"#6d9679","roof":"#5b5f5c","dado":"#8c8f88"},
   {"note":"Low brick house beside the pub","at":[1157,20],"height":4.2,"wall":"#c98f74","roof":"#a5483c","dado":"#e9e6df"},
-  {"note":"Two storey house by the railway","at":[1130,40],"height":7,"wall":"#c9774f","roof":"#7a4538"}
+  {"note":"Two storey house by the railway","at":[1130,40],"height":7,"wall":"#c9774f","roof":"#7a4538"},
+  {"note":"Banco Cathay, grey block beside the yellow house","at":[225,-241],"height":8,"wall":"#a3a7a8","roof":"#8f918f"},
+  {"note":"Pale concrete block south of Centro Plaza","at":[196,-240],"height":10,"wall":"#c9c6bd","roof":"#a5a198"}
 ]

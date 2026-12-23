@@ -16,7 +16,7 @@ import numpy as np
 import shapely
 import shapely.affinity
 from shapely.affinity import affine_transform, rotate
-from shapely.geometry import LineString, MultiLineString, Point, box, shape
+from shapely.geometry import LineString, MultiLineString, Point, Polygon, box, shape
 from shapely.geometry.polygon import orient
 from shapely.ops import linemerge, unary_union
 
@@ -495,7 +495,7 @@ def main():
     painted = json.loads((ROOT / "src/data/looks.json").read_text())
     for g, r in geo["building"]:
         ml = r["sources"][0]["dataset"] != "OpenStreetMap"
-        if r["id"] in taken or (r["level"] or 0) < 0 or (ml and g.intersection(open_space).area > g.area * 0.3):
+        if r["id"] in taken or marks_geo["aros"].contains(g.centroid) or (r["level"] or 0) < 0 or (ml and g.intersection(open_space).area > g.area * 0.3):
             stats["dropped"] += r["id"] not in taken
             continue
         stats["tagged height" if r["height"] or r["num_floors"] else "estimated height"] += 1
@@ -541,16 +541,37 @@ def main():
     damas = [g for g, r in geo["segment"] if r["subtype"] == "road" and name(r).startswith("Avenida 3 Jenaro") and 330 < g.centroid.x < 900]
     slabs = unary_union([g.buffer(8.6) for g in damas] + [g.buffer(13, single_sided=True) if g.coords[0][0] < g.coords[-1][0] else g.buffer(-13, single_sided=True) for g in damas if 570 < g.centroid.x < 700])
     slabs = slabs.difference(unary_union([*road, *ped, marks_geo["parque-nacional"], marks_geo["espana"], marks_geo["plaza-tse"]]))
+    # Paseo de los Estudiantes, from photos: ochre centre with a drain, grey borders, terracotta sides; blue and green cycle path across the plaza.
+    paseo = [g for g, r in geo["segment"] if r["class"] == "pedestrian" and "Paseo de los Estudiantes" in name(r)][0]
+    cycle = LineString([(122, -153), (184, -161), (190, -178), (204, -189), (221, -194), (234, -191), (327, -202)])
+    bands = {"pavers": unary_union([g for g, r in geo["land_use"] if name(r) in ("Plaza de las Artes", "Plazoleta La Soledad")] + [Polygon([(227, -133), (247, -136), (253, -192), (218, -194)])]),
+             "bandred": paseo.buffer(6.4), "bandgrey": paseo.buffer(3.9), "bandochre": paseo.buffer(3.1).difference(paseo.buffer(0.35)),
+             "bikeedge": cycle.buffer(1.7).difference(cycle.buffer(1.2)), "bike": cycle.buffer(1.2)}
+    # Trees, benches and lamps along it. Their spacing is INVENTED.
+    paseo_trees, walls = [], shapely.STRtree(solid)
+    for k, d in enumerate(range(16, int(paseo.length) - 230, 9)):
+        p, (tx, ty) = paseo.interpolate(d), tangent(paseo, d)
+        side = 4.4 if k % 2 else -4.4
+        q = Point(p.x - ty * side, p.y + tx * side)
+        if -205 < q.y < -128 or unary_union(road).distance(q) < 5 or len(walls.query(q.buffer(0.8), predicate="intersects")):
+            continue
+        if k % 6 in (0, 1):
+            street["streetLamps"].append([round(q.x, 1), round(q.y, 1), round(math.degrees(math.atan2(p.y - q.y, p.x - q.x)), 1)])
+        elif k % 6 in (2, 3):
+            paseo_trees.append([round(q.x, 1), round(q.y, 1), 4.8 + k % 4 * 0.5])
+        else:
+            street["benches"].append([round(q.x, 1), round(q.y, 1), round(math.degrees(math.atan2(p.y - q.y, p.x - q.x)), 1)])
     # Mapped hydrants, plus two seen in photos.
     hydrants = [[round(g.x, 1), round(g.y, 1)] for g, r in geo["infrastructure"] if r["class"] == "fire_hydrant" and g.geom_type == "Point"] + [[865.6, 67.6], [797.5, 170.5]]
     city = {
         "hydrants": hydrants,
-        "ground": {"damas": polys(slabs), "sidewalk": polys(unary_union(walk)), "park": polys(unary_union(parks)), "plaza": polys(unary_union(plazas)),
+        "ground": {"damas": polys(slabs), **{k: polys(g) for k, g in bands.items()}, "sidewalk": polys(unary_union(walk)), "park": polys(unary_union(parks)), "plaza": polys(unary_union(plazas)),
                    "pedestrian": polys(unary_union(ped)), "road": polys(unary_union(road)), "beds": polys(beds), "rail": ballast,
                    "water": polys(lake), "pitch": polys(of("land_use", "pitch").difference(lake)), "track": polys(of("land_use", "track")), "hedges": polys(hedges), "kerbs": polys(beds.difference(beds.buffer(-0.45)))},
         "buildings": buildings, "landmarks": marks, "streets": street_labels(named), 
         **street, "curbs": kerb_lines(segments, street["zebras"], unary_union(ped)), "poles": utility_poles(segments, solid, paved), "looks": looks, "rails": rail_lines,
         **trees(geo, marks_geo, landmarks, unary_union(road), paved, solid, beds, palms, unary_union([lake, of("land_use", "pitch", "track", "plaza")]).buffer(3)), "horizon": horizon(), "terrain": terrain(marks_geo)}
+    city["trees"] += paseo_trees + [[199, -157, 15], [193, -146, 9], [196, -186, 7], [189, -180, 6]]  # the plaza's big guanacaste and its neighbours
     out = ROOT / "public/data/city.json"
     out.write_text(json.dumps(city, separators=(",", ":"), ensure_ascii=False))
     print(dict(stats), {k: len(v) for k, v in city.items()}, f"{out.stat().st_size / 1e6:.2f} MB")
