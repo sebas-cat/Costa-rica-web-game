@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Kit, type Finish } from './kit.ts';
 
-/** Landmarks modelled in Blender (scripts/blender/landmarks.py), merged to one geometry each. */
+/** Landmarks modelled in Blender (scripts/blender/landmarks.py), merged to one geometry each. One that fails to load is left out. */
 export async function loadModels(names: string[]) {
   const loader = new GLTFLoader();
   const load = async (name: string) => {
@@ -16,5 +16,10 @@ export async function loadModels(names: string[]) {
     });
     return [name, kit.build()] as const;
   };
-  return Object.fromEntries(await Promise.all(names.map(load)));
+  const results = await Promise.allSettled(names.map(load));
+  return Object.fromEntries(results.flatMap((r, i) => {
+    if (r.status === 'fulfilled') return [r.value];
+    console.warn(`Model ${names[i]} is unavailable, showing a plain block`, r.reason);
+    return [];
+  }));
 }

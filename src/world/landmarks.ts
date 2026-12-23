@@ -66,7 +66,7 @@ function area(polys: Polygon[], lm: Landmark, terrain: Terrain) {
 
 function mass(polys: Polygon[], lm: Landmark, terrain: Terrain, imported?: THREE.BufferGeometry) {
   const material = buildingMaterial(lm.flood);
-  const model = MODELS[lm.id];
+  const model = MODELS[lm.id]?.build || imported ? MODELS[lm.id] : undefined;
   const group = new THREE.Group();
   const base = model ? model.base : lm.height;
   if (base) {
