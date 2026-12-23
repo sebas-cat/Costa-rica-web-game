@@ -2,8 +2,8 @@ import type { City, Landmark } from '../geo.ts';
 
 const CELL = 40;
 const BODY = 0.4; // metres from the walker's centre to a wall
-// Open structures the walker may enter: the petrol station canopies and the Templo's colonnade.
-const OPEN = ['primavera', 'templo'];
+// Open structures the walker may enter: canopies, colonnades, gates and steps.
+const OPEN = ['primavera', 'templo', 'barrio-chino', 'cenac-portal', 'calle17', 'anden'];
 
 type Wall = [number, number, number, number];
 type Point = [number, number];

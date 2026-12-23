@@ -15,10 +15,12 @@ export type Ring = number[];
 export type Polygon = Ring[];
 
 export interface City {
-  ground: Record<'sidewalk' | 'park' | 'plaza' | 'pedestrian' | 'road' | 'beds' | 'kerbs' | 'rail' | 'water' | 'pitch' | 'track' | 'hedges', Polygon[]>;
+  ground: Record<'sidewalk' | 'park' | 'plaza' | 'pedestrian' | 'road' | 'beds' | 'kerbs' | 'rail' | 'water' | 'pitch' | 'track' | 'hedges' | 'damas', Polygon[]>;
   /** [height in decimetres, outer, ...holes] */
   buildings: [number, ...Ring[]][];
   landmarks: Record<string, Polygon[]>;
+  /** Yellow fire hydrants. */
+  hydrants: [number, number][];
   /** [text, east, north, angle in degrees] */
   streets: [string, number, number, number][];
   /** Lamps on boulevards and park paths. */

@@ -15,6 +15,7 @@ Loop 13: about half the triangles per view, download cut from 13 MB to 3 MB, liv
 Loop 14: about 30% less work per frame on tablets and automatic quality aimed at 60 fps; Hospital Nacional de Ninos, Edificio de Especialidades, Mercado de la Coca-Cola.
 Loop 15: Amor de Barrio and Casa Felix from owner photos; sharpness recovers by itself after a slow start.
 Loop 16: Biblioteca Nacional, CENAC gate, Libertad Electoral colonnade, Avenida 1 bars, Edificio Sasso, Mocapan and the mural corner on Calle 19, from owner Street View screenshots.
+Loop 17: rail-yard steps and ramp, Paseo de las Damas paving, hydrants, Calle 17 bridge; Paseo de las Damas to the Barrio Chino gate along Calle 9, INS and CCSS towers, from owner Street View screenshots.
 Loop 9: Teatro Nacional rebuilt, Mercado and Melico enriched, high quality mode for fast graphics cards.
 
 ```bash

@@ -17,19 +17,21 @@ export function groundMaterial(params: THREE.MeshLambertMaterialParameters = {})
 }
 
 /** Ground material with a tile pattern aligned to the street grid. `size` in metres. */
-export function pavedMaterial(size: number, contrast: number, checker = false) {
+export function pavedMaterial(size: number, contrast: number, checker = false, joints?: number) {
   const mat = groundMaterial({ vertexColors: true });
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTile: { value: size }, uContrast: { value: contrast }, uChecker: { value: checker ? 1 : 0 } });
+    Object.assign(s.uniforms, { uTile: { value: size }, uContrast: { value: contrast }, uChecker: { value: checker ? 1 : 0 },
+      uJoint: { value: new THREE.Color(joints ?? 0) }, uJointed: { value: joints === undefined ? 0 : 1 } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGround;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = mat2(.9954, .0958, -.0958, .9954) * position.xz;'); // 5.5 degrees
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTile, uContrast, uChecker; varying vec2 vGround;\n' + NOISE)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTile, uContrast, uChecker, uJointed; uniform vec3 uJoint; varying vec2 vGround;\n' + NOISE)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec2 t = vGround / uTile, f = fract(t);
         float fade = 1. - smoothstep(.15, .6, max(fwidth(t.x), fwidth(t.y)));
-        float joint = 1. - step(.05, f.x) * step(.05, f.y);
+        float gap = mix(.05, .11, uJointed), joint = 1. - step(gap, f.x) * step(gap, f.y);
         float square = mod(floor(t.x) + floor(t.y), 2.);
         diffuseColor.rgb *= 1. - uContrast * mix(uChecker * .5 , mix(joint, square, uChecker), fade);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uJoint, uJointed * mix(.2, joint, fade));
         // Worn, patched surface.
         float wear = noise2(vGround * .18) * .5 + noise2(vGround * .9) * .3 + noise2(vGround * 5.) * .2 * fade;
         diffuseColor.rgb *= .84 + .32 * wear;`);
@@ -61,6 +63,7 @@ const LAYERS: [keyof City['ground'], number, number, THREE.Material][] = [
   ['park', -58, 0x7f9f68, groundMaterial({ vertexColors: true })],
   ['pedestrian', -57, 0xc3a593, pavedMaterial(0.8, 0.22)],
   ['plaza', -56, 0xcdbda6, pavedMaterial(1.5, 0.18)],
+  ['damas', -55.5, 0xd2ccc0, pavedMaterial(0.85, 0, false, 0x8a4a3c)],
   ['road', -55, 0x54575c, pavedMaterial(4, 0)],
   ['pitch', -57.5, 0x7fae58, pavedMaterial(9, 0.1, true)],
   ['track', -57.4, 0xa9583f, groundMaterial({ vertexColors: true })],

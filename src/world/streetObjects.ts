@@ -21,7 +21,7 @@ function distantCar() {
 }
 
 /** Parked vehicles, traffic lights, benches and power lines. Nothing moves. Models point along +x. */
-export function createStreetObjects({ cars, signals, benches, poles }: City, terrain: Terrain, models: Record<string, THREE.BufferGeometry>) {
+export function createStreetObjects({ cars, signals, benches, poles, hydrants }: City, terrain: Terrain, models: Record<string, THREE.BufferGeometry>) {
   const group = new THREE.Group();
   const painted = new THREE.MeshLambertMaterial({ vertexColors: true });
   const kind = (i: number) => TRAFFIC[((i * 7919) >>> 3) % TRAFFIC.length];
@@ -36,6 +36,7 @@ export function createStreetObjects({ cars, signals, benches, poles }: City, ter
   group.add(
     scatter(signals, signalPost(), painted, terrain, { far: 900 }),
     scatter(signals, signalLights(), new THREE.MeshBasicMaterial({ vertexColors: true }), terrain, { far: 900 }),
+    scatter(hydrants, hydrant(), painted, terrain, { far: 250 }),
     scatter(benches, bench(), painted, terrain, { far: 350 }),
     scatter(poles.flat(), utilityPole(), painted, terrain, { far: 700 }),
     cables(poles, terrain),
@@ -59,6 +60,17 @@ function signalLights() {
   const k = new Kit();
   for (const [x, y] of HEADS) [0xff2a1a, 0x3a2c08, 0x0b2a12].forEach((color, i) =>
     k.add(new THREE.CylinderGeometry(0.12, 0.12, 0.34, 8).rotateX(Math.PI / 2).translate(x, y + 0.37 - i * 0.33, 0), color));
+  return k.build();
+}
+
+function hydrant() {
+  const k = new Kit();
+  k.box(0, 0, 0, 0.55, 0.12, 0.55, 0xe0a52a);
+  k.cylinder(0, 0.12, 0, 0.14, 0.55, 0xe0a52a, 'lit', 0.14, 10);
+  k.cylinder(0, 0.5, 0, 0.2, 0.07, 0xe0a52a, 'lit', 0.2, 10);
+  k.dome(0, 0.67, 0, 0.16, 0.16, 0.16, 0xe0a52a);
+  k.box(0, 0.42, 0, 0.5, 0.12, 0.12, 0xe0a52a);
+  k.box(0, 0.42, 0.14, 0.14, 0.14, 0.16, 0xe0a52a);
   return k.build();
 }
 

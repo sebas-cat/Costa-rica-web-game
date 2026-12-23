@@ -329,7 +329,9 @@ def kerb_lines(segments, zebras, ped):
 
 def rails(segments_all):
     """Railway track: ballast areas, and both rails as open lines."""
-    lines = [g for g, r in segments_all if r["subtype"] == "rail" and g.length > 4]
+    # The bridge over Calle 17 and its banks are modelled, so the track stops there.
+    bridge = Point(701.6, 251).buffer(16)
+    lines = [p for g, r in segments_all if r["subtype"] == "rail" for p in getattr(g.difference(bridge), "geoms", [g.difference(bridge)]) if p.length > 4]
     pairs = [side for g in lines for side in (g.parallel_offset(0.55, "left"), g.parallel_offset(0.55, "right"))]
     flat = [p for s in pairs for p in getattr(s, "geoms", [s]) if not p.is_empty]
     return polys(unary_union([g.buffer(1.5) for g in lines])), [[round(v * 10) for xy in p.simplify(0.05).coords for v in xy] for p in flat]
@@ -535,8 +537,15 @@ def main():
     street = street_furniture(segments, solid, paved, lamps(central), signal_points, beds)
     tracks = unary_union([g for g, r in geo["segment"] if r["subtype"] == "rail"])
     street["cars"] = [c for c in street["cars"] if tracks.distance(Point(c[:2])) > 7]
+    # Pale slabs with red joints along Paseo de las Damas, wide by the library, from photos.
+    damas = [g for g, r in geo["segment"] if r["subtype"] == "road" and name(r).startswith("Avenida 3 Jenaro") and 330 < g.centroid.x < 900]
+    slabs = unary_union([g.buffer(8.6) for g in damas] + [g.buffer(13, single_sided=True) if g.coords[0][0] < g.coords[-1][0] else g.buffer(-13, single_sided=True) for g in damas if 570 < g.centroid.x < 700])
+    slabs = slabs.difference(unary_union([*road, *ped, marks_geo["parque-nacional"], marks_geo["espana"], marks_geo["plaza-tse"]]))
+    # Mapped hydrants, plus two seen in photos.
+    hydrants = [[round(g.x, 1), round(g.y, 1)] for g, r in geo["infrastructure"] if r["class"] == "fire_hydrant" and g.geom_type == "Point"] + [[865.6, 67.6], [797.5, 170.5]]
     city = {
-        "ground": {"sidewalk": polys(unary_union(walk)), "park": polys(unary_union(parks)), "plaza": polys(unary_union(plazas)),
+        "hydrants": hydrants,
+        "ground": {"damas": polys(slabs), "sidewalk": polys(unary_union(walk)), "park": polys(unary_union(parks)), "plaza": polys(unary_union(plazas)),
                    "pedestrian": polys(unary_union(ped)), "road": polys(unary_union(road)), "beds": polys(beds), "rail": ballast,
                    "water": polys(lake), "pitch": polys(of("land_use", "pitch").difference(lake)), "track": polys(of("land_use", "track")), "hedges": polys(hedges), "kerbs": polys(beds.difference(beds.buffer(-0.45)))},
         "buildings": buildings, "landmarks": marks, "streets": street_labels(named), 

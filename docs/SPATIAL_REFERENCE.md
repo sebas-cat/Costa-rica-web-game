@@ -86,6 +86,25 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Bodegas junto a la línea del tren | 822 | -243 | 45 x 33 | 9.93550, -84.06950 |
 | Portal del CENAC | 564 | -238 | 11 x 11 | 9.93545, -84.07186 |
 | Columnata de la Libertad Electoral | 556 | -197 | 21 x 21 | 9.93508, -84.07193 |
+| Patio del tren, Paseo de las Damas | 804 | -182 | 78 x 33 | 9.93494, -84.06967 |
+| Puente del tren, Calle 17 | 702 | -217 | 4 x 3 | 9.93526, -84.07060 |
+| IFED, antigua bodega de la Fábrica de Licores | 438 | -197 | 42 x 52 | 9.93508, -84.07301 |
+| Universidad San Marcos | 372 | -201 | 35 x 52 | 9.93511, -84.07361 |
+| Hotel Paseo Las Damas | 307 | -214 | 64 x 32 | 9.93523, -84.07420 |
+| Instituto Nacional de Seguros | 349 | -398 | 75 x 81 | 9.93690, -84.07382 |
+| El Social | 263 | -232 | 20 x 7 | 9.93540, -84.07460 |
+| Key Largo | 203 | -176 | 22 x 38 | 9.93490, -84.07515 |
+| Hotel del Rey | 265 | -153 | 26 x 42 | 9.93469, -84.07458 |
+| Horseshoe Casino | 235 | -115 | 16 x 21 | 9.93434, -84.07486 |
+| Tico Burguesas | 263 | -113 | 24 x 22 | 9.93433, -84.07460 |
+| Punto de Moda y Palace, Calle 9 | 259 | -108 | 17 x 11 | 9.93428, -84.07464 |
+| Portal del Barrio Chino | 234 | 87 | 12 x 3 | 9.93251, -84.07487 |
+| Esquitelandia, Avenida 2 | 254 | 106 | 35 x 30 | 9.93235, -84.07468 |
+| Panadería Tiquicia | 219 | 93 | 15 x 15 | 9.93246, -84.07500 |
+| Montecillos | 228 | 48 | 16 x 29 | 9.93286, -84.07492 |
+| CCSS, Edificio Laureano Echandi | 83 | 94 | 80 x 45 | 9.93245, -84.07624 |
+| CCSS, Edificio Jenaro Valverde | 94 | 130 | 44 x 28 | 9.93213, -84.07614 |
+| Restaurante del Mar | 227 | -178 | 20 x 28 | 9.93491, -84.07493 |
 
 ## Layout
 
@@ -138,6 +157,10 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Estación al Atlántico, Estadio Nacional | From published photos on mapped outlines. Stadium roof folds, seat pattern and entrance side (west) approximate | Medium |
 | Torre SER Escalante | Drawn finished, from the developer's picture | Medium |
 | Parque Francia | Round bench and tiles from owner photos; path lines and hedges by rule | Medium |
+| Paseo de las Damas west (IFED, San Marcos, hotel, CENAC halls, INS), Calle 9 (Key Largo, Del Mar, Hotel del Rey, Horseshoe, Tico Burguesas, PDM), Avenida 2 corner shops, CCSS towers | Fronts from owner Street View screenshots (May 2024) on mapped outlines; tower heights estimated, rear sides plain | High / Medium |
+| Barrio Chino gate, rail-yard steps and ramp, Calle 17 gatepost and billboard, bus shelter | From owner screenshots, placed by eye; gate width follows the mapped street | Medium |
+| Paving of Paseo de las Damas, fire hydrants | Paving pattern from photos, widths by rule. 53 hydrants mapped, 2 from photos | Medium |
+| Rooftop advert and painted walls | Advert invented; murals simplified | **Low** |
 | Biblioteca Nacional, its office wing, Edificio Sasso, Avenida 1 bars, Mocapan, Calle 19 mural corner, railway warehouses | Fronts from owner Street View screenshots (May 2024) on mapped outlines; order of the bars confirmed by mapped place names. Heights estimated, rear sides plain | High / Medium |
 | CENAC gate and walls, Libertad Electoral colonnade | From owner screenshots; not in the map data, so placed by eye at the corner of Avenida 3 and Calle 15 | Medium |
 | Murals and graffiti | Same colours and places, simplified or invented shapes and words | **Low** |
