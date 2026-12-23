@@ -437,6 +437,7 @@ def trees(geo, marks_geo, landmarks, road, paved, buildings, beds, palms, clear)
                     pts.append(p)
     pts = [p for p in pts if marks_geo["museo-oro"].distance(p) > 1]
     out = [[round(p.x, 1), round(p.y, 1), round(rng.uniform(12, 19) if marks_geo["espana"].contains(p) or marks_geo["parque-nacional"].contains(p) else rng.uniform(6, 13), 1)] for p in pts]
+    out += [[816.9, -12.2, 7.5], [824, -12.9, 7]]  # flowering trees in front of the purple house, from Street View
     # Royal palms seen in the photos of Parque España and the Aurola.
     return {"trees": out, "palms": [[round(x, 1), round(y, 1), h] for (x, y), h in zip([*palms, (126, 292), (150, 290)], (14, 16, 13, 15, 14, 15, 14, 17, 13))]}
 

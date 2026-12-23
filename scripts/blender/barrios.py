@@ -26,6 +26,8 @@ COLORS.update({
     "lit_chalk": 0xF3F2EE, "lit_chalktrim": 0xFFFFFF, "roof_domered": 0x9A3C3C, "roof_darkglass": 0x23282B,
     "lit_slate": 0x6E6E6C, "lit_slatelight": 0x7D7D7A, "lit_slatedark": 0x626261, "roof_seam": 0x4A4A49, "roof_black": 0x222426, "lit_yellowframe": 0xE8C22E, "lit_timberlight": 0xC79C6B,
     "lit_peach": 0xE3CBB8, "lit_peachlight": 0xEDDCCB, "lit_ochrestone": 0xC6BA98, "glass_blue": 0x4A6FA0, "glass_amber": 0xB98A3E, "glass_rose": 0x8A4550,
+    "lit_darkconcrete": 0x7F7F7B, "lit_railyellow": 0xE5C21F, "lit_slat": 0xC08A48, "lit_slatlight": 0xD2A05C, "lit_slatdark": 0xA47238, "roof_frost": 0xC9CDCB,
+    "lit_plum": 0x50475A, "lit_teal": 0x1F8C78, "lit_tealdark": 0x16695A, "lit_mastblue": 0x76808F, "lit_bingreen": 0x2F9A4A,
     "lit_kidyellow": 0xE8B23A, "lit_kidgreen": 0x8DBB45, "lit_kidblue": 0x2F86C4, "lit_kidorange": 0xD97B3A, "lit_kidred": 0xB8403C, "lit_kidindigo": 0x45459F, "lit_kidteal": 0x23808A, "lit_kidsky": 0x5FB4DA,
     "lit_blockwhite": 0xDCE0E2, "lit_blockgrey": 0xB4BABD, "lit_pinktower": 0xD98C86, "lit_plank": 0xA79C8B, "sheet_rust": 0x86796E, "sheet_shutter": 0x9A9F9F,
     "lit_mauve": 0xBFA091, "lit_concrete": 0xB9AFA3, "lit_bluerim": 0x4666A6, "sheet_clay": 0xAB6A50, "roof_timberdoor": 0x4E2F22, "roof_maroon": 0x7A3A3A,
@@ -1278,7 +1280,9 @@ def ninos():
         if x % 4:
             dome(x, -3.6, 0, 1.2, 1.1, "roof_hedge", 10, 4)
     # Emergency wing on Calle 20: white upper floor over an ambulance bay.
-    e = wall_frame(58.9, 72, 90)
+    # Calle 20 lies higher than Paseo Colon.
+    flat = wall_frame(58.9, 72, 90)
+    e = lambda u, v, o: flat(u, v + 1.35 if v > -FOOT else v, o)
     out = 4.4
     fbox(e, 0, 3.7, 46, 5, 0, out, W)
     fbox(e, 0, 8.7, 46.3, 0.2, 0, out + 0.15, "roof_maroon")
@@ -1313,6 +1317,7 @@ def ninos():
     lettering(e, "Dr. Carlos S\u00e1enz Herrera", -18, 4.95, out, 0.45, "roof_iron")
     # Ambulance in the bay.
     a = 7.0
+    e = lambda u, v, o: flat(u, v + 1.65, o)
     fbox(e, 5, 0.45, 4.9, 1.75, a - 1.9, 1.8, W, 0.12)
     fbox(e, 7.6, 0.45, 0.9, 1, a - 1.85, 1.7, W, 0.1)
     for o in (a - 1.93, a - 0.1):
@@ -1376,6 +1381,208 @@ def coca(d=55.0):
     export("coca")
 
 
+
+def amor(d=13.6):
+    """Amor de Barrio: dark concrete, open ground floor, yellow-railed terrace, a hung box of timber slats, two stair towers."""
+    reset()
+    w = math.dist((828.9, 85.4), (863.3, 81.8))
+    C, K, Y = "lit_darkconcrete", "roof_black", "lit_railyellow"
+    front, side = wall_frame(0, 0, 0), wall_frame(w / 2, d / 2, 90)
+    back, left = wall_frame(0, d, 180), wall_frame(-w / 2, d / 2, 270)
+    box(0, d / 2 + 0.6, -FOOT, w - 1.2, d - 1.2, FOOT + 12, "roof_side")
+    for f, n in ((back, w), (left, d)):
+        fbox(f, 0, -FOOT, n, FOOT + 12, -0.6, 0.6, C)
+        for u in spread(round(n / 4), n):
+            for v in (5.6, 9):
+                fbox(f, u, v, 1.6, 1.3, 0.02, 0.05, "glass_pane")
+    # Ground floor: piers, dark bays with an orange counter, glazing with black bars, chamfered corner entrance.
+    for f, n, solid in ((front, w, (0, 7)), (side, d, (3,))):
+        k = round(n / 4.3)
+        for i, u in enumerate(spread(k, n)):
+            fbox(f, u - n / k / 2 + 0.4, -FOOT, 0.8, FOOT + 4.2, -0.5, 0.6, C)
+            if i in solid:
+                fbox(f, u, -FOOT, n / k, FOOT + 4.2, -0.5, 0.52, C)
+                continue
+            fbox(f, u + 0.4, 0, n / k - 0.8, 3.7, -0.55, 0.05, "glass_pane" if f is side or i % 3 == 2 else "roof_side")
+            if f is front:
+                fbox(f, u + 0.4, -FOOT, n / k - 0.8, FOOT + 0.75, -0.5, 0.35, "lit_kidorange")
+                fbox(f, u + 0.4, 0.95, n / k - 0.8, 0.09, -0.3, 0.1, Y)
+                for q in (-1, 1):
+                    fbox(f, u + 0.4 + q, 2.2, 0.5, 1.2, -0.48, 0.1, "lit_slat")
+            for q in range(5):
+                fbox(f, u + 0.4 + (q - 2) * (n / k - 0.9) / 5, 0, 0.06, 3.7, -0.49, 0.05, "roof_iron")
+            for v in (1.3, 2.6):
+                fbox(f, u + 0.4, v, n / k - 0.8, 0.06, -0.49, 0.05, "roof_iron")
+        fbox(f, 0, 3.7, n, 0.5, -0.5, 0.55, C)
+    # Terrace slab with a cut corner, its louvres and yellow railing.
+    o = 1.7
+    plan = [(-w / 2, 0.5), (-w / 2, -o), (w / 2 - 1, -o), (w / 2 + o, 1), (w / 2 + o, d), (w / 2 - 1, d), (w / 2 - 1, 0.5)]
+    prism(plan, 0.95, C, lambda a, b, z: (a, b, 4.2 + z))
+    edges = [((-w / 2, -o), (w / 2 - 1, -o)), ((w / 2 - 1, -o), (w / 2 + o, 1)), ((w / 2 + o, 1), (w / 2 + o, d))]
+    for (ax, ay), (bx, by) in edges:
+        n = math.dist((ax, ay), (bx, by))
+        e = wall_frame((ax + bx) / 2, (ay + by) / 2, math.degrees(math.atan2(by - ay, bx - ax)))
+        for v in (5.45, 5.75, 6.15):
+            fbox(e, 0, v, n, 0.08 if v < 6 else 0.12, -0.12, 0.1, Y)
+        k = max(2, round(n / 1.7))
+        for i in range(k + 1):
+            fbox(e, (i / k - 0.5) * (n - 0.1), 5.1, 0.1, 1.1, -0.12, 0.1, Y)
+        if n > 6:
+            for u in spread(round(n / 4.3), n):
+                fbox(e, u, 4.4, 3.5, 0.5, 0, 0.03, "roof_side")
+                for q in range(16):
+                    fbox(e, u + (q - 7.5) * 0.21, 4.42, 0.07, 0.46, 0.03, 0.03, "lit_cement")
+    # Letters on the cut corner.
+    c = wall_frame(w / 2 + 0.35, -o / 2 + 0.5, 45)
+    for text, v in (("AMOR DE", 6.05), ("BARRIO", 4.95)):
+        lettering(c, text, 0, v, 0.7, 1.35, "lit_white")
+    # Hung box of slats: three broken rows, uneven gaps and tones.
+    x0, z0, z1, deep = -w / 2 + 6.2, 7.3, 12.1, 8.4
+    bx, bw = (x0 + w / 2 + 0.9) / 2, w / 2 + 0.9 - x0
+    box(bx, deep / 2 - 0.45, z0, bw - 0.3, deep + 0.6, z1 - z0 - 0.4, "roof_side")
+    for f, n in ((wall_frame(bx, -0.9, 0), bw), (wall_frame(w / 2 + 0.9, deep / 2 - 0.45, 90), deep + 0.9)):
+        fbox(f, 0, z0 - 0.15, n, 0.15, -0.3, 0.35, K)
+        for q in range(int(n / 0.27)):
+            u = (q + 0.5) * 0.27 - n / 2
+            for row in range(3):
+                r = (q * 7919 + row * 104729) % 23
+                if r == 5:
+                    continue
+                v = z0 + row * 1.62 + ((q * 31 + row * 17) % 5) * 0.05
+                fbox(f, u, v, 0.245, 1.55 - (0.35 if r % 6 == 0 else 0), 0.02 + 0.05 * (r % 3), 0.05, ("lit_slat", "lit_slatlight", "lit_slatdark")[r % 3])
+        for u in (-n / 2 + 0.06, n / 2 - 0.06):
+            fbox(f, u, z0, 0.14, z1 - z0 + 0.1, -0.05, 0.2, "lit_white")
+    # Glazed steel canopy rising toward the corner.
+    for q in range(12):
+        x = x0 + (q + 0.5) * bw / 12
+        box(x, deep / 2 - 0.6, 13.3, 0.12, deep + 1.4, 0.22, "roof_iron")
+    for y in (-1.2, 1.6, 4.6, 7.6):
+        box(bx, y, 13.25, bw + 0.4, 0.14, 0.24, "roof_iron")
+    box(bx, deep / 2 - 0.6, 13.5, bw + 0.4, deep + 1.4, 0.07, "roof_frost")
+    for x in (x0 + 0.4, bx, w / 2 + 0.5):
+        for y in (-0.6, deep - 0.8):
+            box(x, y, z1 - 0.4, 0.18, 0.18, 1.7, "roof_iron")
+    # West stair tower, and the glazed one on Calle 21 with a concrete fin and yellow edge.
+    box(-w / 2 + 2.9, 4, -FOOT, 5.8, 9.4, FOOT + 13.6, C)
+    f = wall_frame(-w / 2 + 2.9, -0.7, 0)
+    fbox(f, 1.4, 5.3, 2.4, 7.7, 0.02, 0.05, K)
+    for v in (7.4, 10.4):
+        fbox(f, -1.5, v, 1, 0.8, 0.02, 0.05, "glass_pane")
+    box(w / 2 - 2, d - 2.6, -FOOT, 6, 5.2, FOOT + 14.2, C)
+    f = wall_frame(w / 2 + 1, d - 2.6, 90)
+    fbox(f, 0.9, 5.2, 3.2, 8.6, 0.02, 0.05, "glass_pane")
+    for q in range(5):
+        fbox(f, 0.9 + (q - 2) * 0.78, 5.2, 0.08, 8.6, 0.07, 0.07, "roof_iron")
+    for q in range(9):
+        fbox(f, 0.9, 5.2 + q * 1.06, 3.2, 0.08, 0.07, 0.07, "roof_iron")
+    fbox(f, 2.62, 5.1, 0.14, 8.8, 0.02, 0.2, Y)
+    fbox(f, 1.6, 0.1, 1.5, 3.4, 0.02, 0.08, Y)
+    fbox(f, 1.6, 0.2, 1.2, 3.1, 0.1, 0.03, "roof_side")
+    export("amor")
+
+
+def casafelix():
+    """Purple house with teal trim on Avenida Central: garage block, set-back house with a porch, white geometric railings."""
+    reset()
+    w, d = math.dist((807.5, -9.4), (823.7, -11.1)), 32.8
+    P, T, W = "lit_plum", "lit_teal", "lit_white"
+    f = wall_frame(0, 0, 0)
+    gx, gw = -w / 2 + 3.1, 6.2
+
+    def grille(e, u, v, a, h, ornate):
+        """White frame, glass and wrought-iron bars."""
+        fbox(e, u, v, a + 0.24, h + 0.24, 0, 0.08, W)
+        fbox(e, u, v + 0.12, a, h, 0.08, 0.03, "glass_pane")
+        n = round(a / 0.32)
+        for i in range(1, n):
+            fbox(e, u - a / 2 + i * a / n, v + 0.12, 0.035, h, 0.2, 0.03, W)
+        for i in range(0, 5):
+            fbox(e, u, v + 0.12 + i * h / 4 - 0.02, a, 0.04, 0.2, 0.03, W)
+        if ornate:
+            for i in range(n):
+                for t in around(8):
+                    fbox(e, u - a / 2 + (i + 0.5) * a / n + 0.12 * math.cos(t), v + 0.12 + h * 0.875 + 0.12 * math.sin(t), 0.05, 0.05, 0.2, 0.04, W)
+
+    # Garage block.
+    box(gx, d / 2, -FOOT, gw, d, FOOT + 6.6, P)
+    for v, h, o in ((6.35, 0.35, 0.16), (5.35, 0.14, 0.12)):
+        fbox(f, gx, v, gw + 0.2, h, 0, o, T)
+    fbox(f, gx, 5.22, gw + 0.2, 0.13, 0, 0.22, W)
+    grille(f, gx + 0.3, 3.45, 3.3, 1.6, False)
+    fbox(f, gx + 0.3, 3.05, 4.1, 0.36, 0, 0.22, T)
+    fbox(f, gx + 0.3, 2.35, 4.7, 0.16, 0, 0.18, T)
+    fbox(f, gx + 0.3, -0.3, 4, 2.55, -0.05, 0.08, T)
+    for q in range(1, 5):
+        fbox(f, gx + 0.3, -0.3 + q * 0.51, 4, 0.04, 0.03, 0.01, "lit_tealdark")
+    fbox(f, gx + gw / 2 - 0.25, 0, 0.09, 5, 0, 0.12, T)
+    # House behind the garden, floor a metre above the street.
+    hx0, hx1 = gx + gw / 2, w / 2
+    box((hx0 + hx1) / 2, (d + 4.6) / 2, -FOOT, hx1 - hx0, d - 4.6, FOOT + 4.9, P)
+    bay, r = 3.9, 1.1
+    pts = [(hx1 - bay, 6), (hx1 - bay, 3), (hx1 - r, 3)] + [(hx1 - r + r * math.sin(t), 3 + r - r * math.cos(t)) for t in (math.pi / 2 * k / 6 for k in range(1, 7))] + [(hx1, 6)]
+    for z, h, g, m in ((-FOOT, FOOT + 4.9, 0, P), (4.75, 0.32, 0.12, T)):
+        prism([(x + (g if x > hx1 - 1.2 else -g if x < hx1 - bay + 0.1 else 0), y - (g if y < 5 else 0)) for x, y in pts], h, m, lambda a, b, o: (a, b, z + o))
+    e = wall_frame((hx0 + hx1 - bay) / 2, 4.6, 0)
+    run = hx1 - bay - hx0
+    fbox(e, 0, 4.75, run, 0.32, 0, 0.14, T)
+    fbox(e, 0, 3.45, run, 0.16, 0, 1.7, T)
+    fbox(e, 0, 3.33, run, 0.12, 0, 1.6, W)
+    grille(e, -run / 2 + 1.35, 1.15, 1.7, 1.9, True)
+    fbox(e, run / 2 - 1.3, 0.75, 1.1, 2.35, 0, 0.1, T)
+    fbox(e, run / 2 - 1.3, 0.85, 0.85, 2.1, 0.1, 0.04, "glass_pane")
+    for u in (-0.4, run / 2 - 0.35):
+        x, y, _ = e(u, 0, 1.45)
+        lathe(x, y, 0.7, [(0.15, 0), (0.15, 2.7)], T, 12)
+    b = wall_frame(hx1 - bay / 2 - 0.4, 3, 0)
+    grille(b, 0.35, 1.15, 1.5, 1.9, True)
+    prism([(0.17 * math.cos(t), 0.27 * math.sin(t)) for t in around(14)], 0.07, W, lambda a, c, o: b(-1.15 + a, 2.6 + c, o))
+    prism([(0.11 * math.cos(t), 0.2 * math.sin(t)) for t in around(14)], 0.1, "glass_pane", lambda a, c, o: b(-1.15 + a, 2.6 + c, o))
+    # Garden: terrace, wall with teal cap, railing of nested rectangles, steps with a sloping rail.
+    gate = 1.7
+    sx = hx1 - bay - gate / 2 - 0.1
+    box((hx0 + hx1) / 2, 3.4, -FOOT, hx1 - hx0, 3.2, FOOT + 0.7, "lit_cement")
+    box((hx0 + hx1) / 2, 1.2, -FOOT, hx1 - hx0, 2.2, FOOT + 0.3, "roof_hedge")
+    for a, c in ((hx0, sx - gate / 2), (sx + gate / 2, hx1)):
+        n, m = c - a, (a + c) / 2
+        box(m, 0.12, -FOOT, n, 0.24, FOOT + 0.95, P)
+        box(m, 0.12, 0.95, n + 0.04, 0.3, 0.09, T)
+        k = max(1, round(n / 1.25))
+        for i in range(k):
+            u, a2 = a + (i + 0.5) * n / k, n / k - 0.08
+            for g, h0 in ((0, 0), (0.17, 0.15), (0.34, 0.3)):
+                ww, hh = a2 - 2 * g, 0.92 - 2 * h0
+                for q in (-1, 1):
+                    fbox(f, u + q * (ww / 2 - 0.02), 1.06 + h0, 0.04, hh, -0.16, 0.04, W)
+                    fbox(f, u, 1.04 + h0 + (hh if q > 0 else 0), ww, 0.04, -0.16, 0.04, W)
+            fbox(f, u, 1.06, 0.04, 0.92, -0.16, 0.04, W)
+        for u in (a + 0.18, c - 0.18):
+            box(u, 0.12, -FOOT, 0.36, 0.36, FOOT + 1.12, P)
+    for q in range(5):
+        box(sx, 0.3 + q * 0.35, -FOOT, gate, 0.36, FOOT + 0.05 + q * 0.14, "lit_step")
+    for q in (-1, 1):
+        for k in range(7):
+            box(sx + q * (gate / 2 - 0.05), 0.3 + k * 0.28, 0.1 + k * 0.1, 0.04, 0.04, 0.95, W)
+        for h in (0.4, 0.98):
+            prism([(0.2, h + 0.05), (2.1, h + 0.72), (2.1, h + 0.77), (0.2, h + 0.1)], 0.05, W, lambda a, c, o: (sx + q * (gate / 2 - 0.05) + o, a, c))
+    for x, y, r, m in ((hx0 + 1, 1.3, 0.8, "roof_hedge"), (hx0 + 2.4, 1.2, 0.65, "roof_flower"), (hx0 + 3.6, 1.4, 0.95, "roof_hedge"), (hx1 - 1.8, 1.3, 0.7, "roof_hedge")):
+        dome(x, y, 0.3, r, r * 1.3, m, 10, 4)
+    # Lattice mast of the building next door, and a street sweeper's bin.
+    mx = -w / 2 - 0.55
+    box(mx, 0.1, -FOOT, 0.75, 0.6, FOOT + 3.9, "lit_mastblue")
+    for q in (-1, 1):
+        box(mx + q * 0.33, 0.1, 3.9, 0.09, 0.09, 5.2, "lit_mastblue")
+    for k in range(9):
+        prism([(-0.33, 0), (-0.25, 0), (0.33, 0.55), (0.25, 0.55)][:: 1 if k % 2 else -1], 0.05, "lit_mastblue", lambda a, c, o: (mx + (a if k % 2 else -a), 0.1 + o, 3.9 + k * 0.57 + c))
+    box(gx - 0.6, -2.1, -0.4, 0.62, 0.72, 1.05, "lit_bingreen", 0.03)
+    box(gx - 0.6, -2.1, 0.65, 0.68, 0.78, 0.09, "lit_bingreen", 0.02)
+    # Orange blossoms in the street trees, which the map places in front.
+    for k in range(40):
+        t, h = k * 2.4, 4.2 + (k * 7 % 6) * 0.42
+        r = 2.35 * math.sqrt(1 - ((h - 5) / 2.1) ** 2)
+        dome((1.5 if k % 2 else 8.6) + r * math.cos(t), -2 + r * math.sin(t), h, 0.13, 0.2, "lit_kidorange", 6, 2)
+    export("casafelix")
+
+
 if __name__ == "__main__":
-    for build in (senoritas, liceo, liceo_este, moro, amarilla, teresita, aduana, jade, estacion, ser, sasta, estadio, merced, hospital, centro_colon, arte, ninos, coca):
+    for build in (senoritas, liceo, liceo_este, moro, amarilla, teresita, aduana, jade, estacion, ser, sasta, estadio, merced, hospital, centro_colon, arte, ninos, coca, amor, casafelix):
         build()

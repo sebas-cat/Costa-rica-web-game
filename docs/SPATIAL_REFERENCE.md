@@ -72,6 +72,8 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Hospital Nacional de Niños | -1151 | -61 | 129 x 159 | 9.93385, -84.08750 |
 | Emergencias, Hospital de Niños | -1212 | -58 | label only | 9.93382, -84.08805 |
 | Mercado de la Coca-Cola | -986 | -274 | 92 x 64 | 9.93577, -84.08599 |
+| Amor de Barrio | 847 | -90 | 36 x 17 | 9.93412, -84.06928 |
+| Casa Félix | 818 | -6 | 20 x 35 | 9.93336, -84.06955 |
 
 ## Layout
 
@@ -124,6 +126,7 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Estación al Atlántico, Estadio Nacional | From published photos on mapped outlines. Stadium roof folds, seat pattern and entrance side (west) approximate | Medium |
 | Torre SER Escalante | Drawn finished, from the developer's picture | Medium |
 | Parque Francia | Round bench and tiles from owner photos; path lines and hedges by rule | Medium |
+| Amor de Barrio, Casa Félix | Street fronts from owner photos on mapped outlines (tagged Teatro La Esquina and Hotel La California); rear sides plain | High / Medium |
 | Hospital Nacional de Niños | Fronts from owner photos. Which streets they face is assumed: coloured front to Paseo Colón, emergencies to Calle 20 | Medium |
 | Edificio de Especialidades | Pink tower from an owner photo; position at the northwest of the hospital block and heights assumed | **Low** |
 | Mercado de la Coca-Cola | Built from two undated historic photos on the mapped outline; stalls, colours and signs invented | **Low** |

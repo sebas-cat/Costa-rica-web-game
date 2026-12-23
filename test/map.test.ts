@@ -85,7 +85,7 @@ test('terrain cuts ground areas without losing any, and pieces are planar', () =
 test('landmark sites are level', () => {
   const t = new Terrain(city.terrain);
   // These have walls that continue below ground, so they may stand on a slope.
-  const footed = ['cenac', 'tse', 'asamblea', 'asamblea-antigua', 'banco-nacional', 'la-flota', 'primavera', 'casas-c21', 'cnfl', 'senoritas', 'liceo', 'liceo-este', 'moro', 'amarilla', 'teresita', 'aduana', 'jade', 'sasta', 'estacion', 'merced', 'hospital', 'centro-colon', 'arte', 'ninos', 'coca'];
+  const footed = ['cenac', 'tse', 'asamblea', 'asamblea-antigua', 'banco-nacional', 'la-flota', 'primavera', 'casas-c21', 'cnfl', 'senoritas', 'liceo', 'liceo-este', 'moro', 'amarilla', 'teresita', 'aduana', 'jade', 'sasta', 'estacion', 'merced', 'hospital', 'centro-colon', 'arte', 'ninos', 'coca', 'amor', 'casafelix'];
   for (const l of landmarks) if (l.height && !footed.includes(l.id) && city.landmarks[l.id]) {
     const hs = city.landmarks[l.id].flatMap(([r]) => r.flatMap((_, i) => (i % 2 ? [] : [t.height(r[i] / 10, r[i + 1] / 10)])));
     assert.ok(Math.max(...hs) - Math.min(...hs) < 0.25, `${l.id} varies ${Math.max(...hs) - Math.min(...hs)}`);
@@ -130,6 +130,11 @@ test('quality steps down until smooth, but not when the device caps the rate', (
   assert.equal(run(() => 60), 0);
   assert.equal(run((step) => [30, 42, 55, 60][step]), 2, 'stops at the first smooth step');
   assert.equal(run(() => 30), 0, 'a fixed 30 gets full sharpness back');
+  const g = new Governor(3);
+  for (const fps of [20, 20, 60, 60, 60, 60, 60, 60]) g.sample(fps);
+  assert.equal(g.step, 0, 'recovers after a slow start');
+  for (const fps of [40, 40, 60, 60, 60, 60, 60, 60, 60]) g.sample(fps);
+  assert.equal(g.step, 1, 'does not swing back and forth');
   assert.equal(run(() => 12), 3, 'a very slow device ends at the lowest step');
 });
 

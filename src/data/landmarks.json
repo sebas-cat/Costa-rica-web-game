@@ -56,5 +56,7 @@
   {"id":"torre-mercedes","name":"Torre Mercedes","tier":2,"at":[-1357,246]},
   {"id":"ninos","name":"Hospital Nacional de Niños","tier":1,"match":{"type":"building","at":[-1190,70]},"height":18,"color":"#eceae4","eye":[-1190,156]},
   {"id":"emergencias","name":"Emergencias, Hospital de Niños","tier":2,"at":[-1212,58],"eye":[-1224,78]},
-  {"id":"coca","name":"Mercado de la Coca-Cola","tier":1,"match":{"type":"building","name":"Mercado La Coca Cola"},"height":9,"color":"#a79c8b","eye":[-1036,235]}
+  {"id":"coca","name":"Mercado de la Coca-Cola","tier":1,"match":{"type":"building","name":"Mercado La Coca Cola"},"height":9,"color":"#a79c8b","eye":[-1036,235]},
+  {"id":"amor","name":"Amor de Barrio","tier":1,"match":{"type":"building","name":"Teatro La Esquina"},"height":14,"color":"#6a6a67","eye":[872,66]},
+  {"id":"casafelix","name":"Casa Félix","tier":2,"match":{"type":"building","name":"Hotel La California"},"height":7,"color":"#50475a","eye":[809,-23]}
 ]

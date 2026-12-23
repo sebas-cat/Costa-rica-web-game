@@ -13,6 +13,7 @@ Loop 11: Paseo Colon and La Sabana, Estadio Nacional, Museo del Jade, Estacion a
 Loop 12: Paseo Colon with La Merced, Hospital San Juan de Dios, Centro Colon, Museo de Arte Costarricense; smoother map edges.
 Loop 13: about half the triangles per view, download cut from 13 MB to 3 MB, live at https://costa-rica-web-game.vercel.app (Vercel; not linked to GitHub yet, so each version is deployed by hand).
 Loop 14: about 30% less work per frame on tablets and automatic quality aimed at 60 fps; Hospital Nacional de Ninos, Edificio de Especialidades, Mercado de la Coca-Cola.
+Loop 15: Amor de Barrio and Casa Felix from owner photos; sharpness recovers by itself after a slow start.
 Loop 9: Teatro Nacional rebuilt, Mercado and Melico enriched, high quality mode for fast graphics cards.
 
 ```bash
