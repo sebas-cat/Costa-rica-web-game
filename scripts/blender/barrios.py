@@ -27,7 +27,7 @@ COLORS.update({
     "lit_chalk": 0xF3F2EE, "lit_chalktrim": 0xFFFFFF, "roof_domered": 0x9A3C3C, "roof_darkglass": 0x23282B,
     "lit_slate": 0x6E6E6C, "lit_slatelight": 0x7D7D7A, "lit_slatedark": 0x626261, "roof_seam": 0x4A4A49, "roof_black": 0x222426, "lit_yellowframe": 0xE8C22E, "lit_timberlight": 0xC79C6B,
     "lit_peach": 0xE3CBB8, "lit_peachlight": 0xEDDCCB, "lit_ochrestone": 0xC6BA98, "glass_blue": 0x4A6FA0, "glass_amber": 0xB98A3E, "glass_rose": 0x8A4550,
-    "lit_softcream": 0xE0D9CC, "roof_goldurn": 0xB08D4A, "lit_softyellow": 0xE6D7A6, "lit_brickmaroon": 0x9A5048, "lit_ochrecream": 0xDDC398, "sheet_orange": 0xC77B4E, "lit_lilacgrey": 0xB1B0BA,
+    "lit_bronzedark": 0x63503F, "lit_benchgreen": 0x2F7A55, "lit_softcream": 0xE0D9CC, "roof_goldurn": 0xB08D4A, "lit_softyellow": 0xE6D7A6, "lit_brickmaroon": 0x9A5048, "lit_ochrecream": 0xDDC398, "sheet_orange": 0xC77B4E, "lit_lilacgrey": 0xB1B0BA,
     "lit_busblue": 0x2F62A8, "lit_hotelblue": 0x3556A6, "lit_warmcream": 0xD8CBB2, "lit_panelgrey": 0x8E979F, "lit_warmtaupe": 0x8C837A, "lit_mosaicmint": 0xB4CDBF, "lit_orangebrick": 0xC07A50, "lit_salmon": 0xDDB09B, "lit_stonegrey": 0xA2A4A3,
     "lit_villayellow": 0xDDBB62, "lit_eave": 0xC9BFAC, "lit_neongold": 0xD9A93A, "lit_gunmetal": 0x565A60, "lit_kidpink": 0xC8607C, "lit_vividgreen": 0x4FA35A, "lit_rawconcrete": 0xA39C90, "lit_rawshade": 0x7B756B,
     "lit_chinared": 0x9A3432, "lit_chinapost": 0x3C4546, "sheet_chinatile": 0x8A9596, "lit_chinatilelight": 0xA5B0B2, "lit_chinastone": 0x747C7C, "lit_ballstone": 0xA7A298,
@@ -3740,39 +3740,127 @@ def aros():
     export("aros")
 
 
+def ball(p, r, mat, h=1.0, n=10):
+    x, y, z = p
+    lathe(x, y, z - r * h, [(r * math.sin(math.pi * q / 7) + 0.001, r * h * (1 - math.cos(math.pi * q / 7))) for q in range(8)], mat, n)
+
+
+def limb(points, radii, mat, n=9):
+    """Round, tapering limb through 3D points, with rounded joints."""
+    for (p, r0), (q, r1) in zip(zip(points, radii), list(zip(points, radii))[1:]):
+        d = [b - a for a, b in zip(p, q)]
+        side = (-d[1], d[0], 0) if abs(d[0]) + abs(d[1]) > 1e-6 else (1, 0, 0)
+        m = math.hypot(*side)
+        u = [c / m for c in side]
+        w = (d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0])
+        m = math.hypot(*w)
+        w = [c / m for c in w]
+        bm = bmesh.new()
+        rings = [[bm.verts.new([e[i] + r * (math.cos(t) * u[i] + math.sin(t) * w[i]) for i in range(3)]) for t in around(n)] for e, r in ((p, r0), (q, r1))]
+        for i in range(n):
+            bm.faces.new((rings[0][i], rings[0][(i + 1) % n], rings[1][(i + 1) % n], rings[1][i])).smooth = True
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        new_object(bm, mat)
+    for p, r in zip(points, radii):
+        ball(p, r, mat, n=n)
+
+
+def tubebench(f, z=0.0, w=2.4):
+    """The plaza's bench: black steel tubes on green tapered supports."""
+    for o in (-0.18, -0.04, 0.1, 0.24):
+        limb([f(-w / 2, z + 0.45, o), f(w / 2, z + 0.45, o)], [0.045, 0.045], "roof_iron", 8)
+    limb([f(-w / 2, z + 0.85, -0.3), f(w / 2, z + 0.85, -0.3)], [0.05, 0.05], "roof_iron", 8)
+    for u in (-w * 0.32, w * 0.32):
+        prism([(-0.3, -0.5), (0.3, -0.5), (0.2, 0.41), (-0.2, 0.41)], 0.12, "lit_benchgreen", lambda a, b, o: f(u - 0.06 + o, z + b, a))
+        limb([f(u, z + 0.4, -0.2), f(u, z + 0.85, -0.3)], [0.03, 0.03], "roof_iron", 6)
+
+
+def lennon(f, u, z=0.0):
+    """John Lennon after Villa Soberon's Havana bronze: legs crossed, one arm along the backrest, long hair and round glasses."""
+    B = "lit_bronzedark"
+    p = lambda a, b, o: f(u + a, z + b, o)
+    limb([p(0, 0.6, -0.06), p(0, 0.85, -0.12), p(0.02, 1.08, -0.12), p(0.02, 1.2, -0.08)], [0.17, 0.16, 0.18, 0.075], B)
+    limb([p(-0.19, 1.1, -0.1), p(0.22, 1.1, -0.12)], [0.085, 0.085], B)
+    limb([p(-0.09, 0.57, 0), p(-0.08, 0.56, 0.46), p(-0.03, 0.12, 0.6)], [0.1, 0.075, 0.055], B)
+    limb([p(-0.03, 0.05, 0.56), p(-0.05, 0.04, 0.82)], [0.055, 0.035], B)
+    limb([p(0.1, 0.6, 0), p(0.0, 0.74, 0.48), p(-0.28, 0.4, 0.62)], [0.1, 0.075, 0.055], B)
+    limb([p(-0.3, 0.34, 0.63), p(-0.46, 0.3, 0.76)], [0.055, 0.035], B)
+    limb([p(0.22, 1.1, -0.12), p(0.54, 0.94, -0.26), p(0.36, 0.84, -0.02)], [0.075, 0.06, 0.04], B)
+    limb([p(-0.2, 1.08, -0.1), p(-0.29, 0.84, 0.02), p(-0.06, 0.72, 0.26)], [0.075, 0.06, 0.04], B)
+    ball(p(0.02, 1.37, -0.05), 0.1, B, 1.28, 14)
+    limb([p(0.02, 1.36, 0.05), p(0.02, 1.33, 0.08)], [0.018, 0.02], B, 6)
+    for a in (-0.115, 0.115):
+        limb([p(0.02 + a * 0.5, 1.5, -0.08), p(0.02 + a, 1.38, -0.09), p(0.02 + a * 1.05, 1.2, -0.08)], [0.06, 0.055, 0.035], B, 7)
+    limb([p(0.02, 1.49, -0.11), p(0.02, 1.34, -0.17), p(0.02, 1.18, -0.17)], [0.075, 0.09, 0.06], B)
+    for a in (-0.043, 0.043):
+        for t in around(9):
+            fbox(f, u + 0.02 + a + 0.033 * math.cos(t), z + 1.392 + 0.033 * math.sin(t), 0.014, 0.014, 0.055, 0.012, "roof_iron")
+
+
+def cerati(f, z):
+    """"Siempre es hoy" by Martin Di Girolamo: white, 2.3 m, curly hair, scarf, guitar neck raised, left boot on a block."""
+    W, k = "lit_white", 2.3 / 1.8
+    p = lambda a, b, o: f(a * k, z + b * k, o * k)
+    c = lambda points, radii, n=9: limb([p(*q) for q in points], [r * k for r in radii], W, n)
+    c([(-0.09, 0.92, 0), (-0.13, 0.5, 0.05), (-0.14, 0.1, -0.02)], [0.095, 0.068, 0.058])
+    c([(0.09, 0.92, 0), (0.2, 0.53, 0.13), (0.2, 0.18, 0.14)], [0.095, 0.068, 0.058])
+    c([(-0.14, 0.05, 0), (-0.16, 0.04, 0.2)], [0.058, 0.04])
+    c([(0.2, 0.13, 0.16), (0.24, 0.1, 0.36)], [0.058, 0.04])
+    fbox(f, 0.24 * k, z, 0.16 * k, 0.06 * k, 0.2 * k, 0.2 * k, W)
+    c([(0, 0.88, 0), (0, 1.08, 0), (0, 1.32, 0), (0, 1.5, 0.01)], [0.155, 0.14, 0.18, 0.08], 12)
+    c([(-0.2, 1.42, 0), (0.2, 1.42, 0)], [0.08, 0.08])
+    c([(-0.22, 1.42, 0), (-0.35, 1.14, -0.02), (-0.02, 1.04, 0.24)], [0.078, 0.062, 0.042])
+    c([(0.22, 1.42, 0), (0.39, 1.18, 0.1), (0.34, 1.25, 0.3)], [0.078, 0.06, 0.042])
+    # Scarf: two loops and a tail over the right shoulder.
+    for h, r, tilt in ((1.47, 0.13, 0.02), (1.53, 0.105, -0.02)):
+        ts = around(9)
+        c([(r * math.cos(t), h - 0.03 * math.sin(t) + tilt * math.cos(t), r * math.sin(t)) for t in [*ts, ts[0]]], [0.045] * 10, 6)
+    c([(-0.1, 1.5, -0.08), (-0.25, 1.48, -0.16), (-0.31, 1.3, -0.2)], [0.05, 0.06, 0.04], 6)
+    # Head turned down to the guitar, with a mass of curls.
+    ball(p(0.03, 1.69, 0.04), 0.095 * k, W, 1.28, 14)
+    c([(0.05, 1.68, 0.13), (0.055, 1.65, 0.155)], [0.016, 0.018], 6)
+    for q in range(34):
+        t, h = q * 2.4, 0.02 + (q % 9) / 8 * 0.98
+        ring = math.sqrt(max(0.0, 1 - (h * 0.95) ** 2))
+        a, b, o = 0.03 + 0.115 * ring * math.cos(t), 1.7 + 0.125 * h, 0.02 + 0.115 * ring * math.sin(t)
+        if o < 0.07 or b > 1.79:
+            ball(p(a, b, o), 0.036 * k, W, 1, 6)
+    # Guitar held high: two-horned body, neck, head and tuners.
+    a = math.radians(33)
+    at = lambda x, y, o: p(-0.04 + x * math.cos(a) - y * math.sin(a), 0.98 + x * math.sin(a) + y * math.cos(a), 0.22 + o)
+    body = [(-0.24, 0), (-0.21, 0.13), (-0.08, 0.155), (0.02, 0.115), (0.12, 0.17), (0.2, 0.15), (0.13, 0.06), (0.13, -0.05), (0.19, -0.13), (0.1, -0.15), (0.01, -0.115), (-0.09, -0.16), (-0.21, -0.13)]
+    prism(body, 0.055 * k, W, lambda x, y, o: at(x, y, o / k))
+    prism([(0.1, -0.026), (0.62, -0.02), (0.62, 0.02), (0.1, 0.026)], 0.035 * k, W, lambda x, y, o: at(x, y, 0.045 + o / k))
+    prism([(0.61, -0.025), (0.77, -0.035), (0.8, 0.02), (0.62, 0.05)], 0.03 * k, W, lambda x, y, o: at(x, y, 0.04 + o / k))
+    for q in range(6):
+        ball(at(0.64 + q * 0.025, 0.06, 0.055), 0.012 * k, W, 1, 5)
+    for x in (-0.12, -0.04, 0.04):
+        prism([(x, -0.04), (x + 0.03, -0.04), (x + 0.03, 0.04), (x, 0.04)], 0.012 * k, "lit_cement", lambda q, y, o: at(q, y, 0.055 + o / k))
+
+
 def plazaartes():
     """Plaza de las Artes: seated Lennon, Artigas, Gardel and Cerati, curved benches round the big tree, playground, white bollards."""
     reset()
     s = Site("plaza-artes")
     Z, J = "lit_bronzebrown", "lit_ochrecream"
-    # John Lennon sitting at one end of a bench.
-    f = wall_frame(0, 0.6, 0)
-    fbox(f, 0, 0.42, 2.3, 0.1, -0.35, 0.6, Z)
-    fbox(f, 0, 0.6, 2.3, 0.55, -0.38, 0.07, Z)
-    for u in (-1, 1):
-        fbox(f, u, 0, 0.09, 0.45, -0.3, 0.5, Z)
-    u = -0.45
-    fbox(f, u, 0.52, 0.44, 0.72, -0.28, 0.27, Z, 0.08)
-    for d in (-0.12, 0.12):
-        fbox(f, u + d, 0.52, 0.17, 0.17, -0.1, 0.55, Z, 0.05)
-        fbox(f, u + d, 0, 0.14, 0.6, 0.32, 0.15, Z, 0.04)
-        fbox(f, u + d, 0, 0.13, 0.1, 0.35, 0.28, Z)
-    fbox(f, u + 0.45, 1, 0.55, 0.12, -0.28, 0.13, Z, 0.04)
-    x, y, _ = f(u, 0, -0.14)
-    lathe(x, y, 1.24, [(0.07, 0), (0.13, 0.1), (0.14, 0.22), (0.08, 0.33)], Z, 12)
-    for d in (-0.055, 0.055):
-        disc(f, u + d, 1.43, 0.045, 0, 0.02, "roof_iron", 10)
+    # Lennon sits with La Soledad behind him, at the north end of the bench.
+    f = wall_frame(0, 0.6, 250)
+    tubebench(f)
+    lennon(f, -0.62)
     # Standing statues and a bust.
-    for e, n, name in ((205, -173, "GARDEL"), (206, -182, "CERATI")):
-        x, y = s.loc(e, n)
-        z = s.rise(x, y)
-        box(x, y, z - 0.5, 1.2, 1.2, 1.1, "lit_basaltgrey")
-        figure(x, y, z + 0.6, 1.9, Z)
-        lettering(wall_frame(x, y - 0.61, 0), name, 0, z + 0.25, 0, 0.2, "lit_neongold")
-        if name == "CERATI":
-            g = wall_frame(x, y - 0.3, 0)
-            prism([(0.3 * math.cos(t) * (1.25 if math.sin(t) < 0 else 0.9), 0.32 * math.sin(t)) for t in around(12)], 0.08, Z, lambda a, b, o: g(a, z + 1.75 + b, o))
-            prism([(0.1, 0.1), (0.16, 0), (0.95, 0.5), (0.9, 0.58)], 0.06, Z, lambda a, b, o: g(a, z + 1.75 + b, o))
+    x, y = s.loc(205.3, -173.5)
+    z = s.rise(x, y)
+    box(x, y, z - 0.5, 1.2, 1.2, 1.1, "lit_basaltgrey")
+    figure(x, y, z + 0.6, 1.9, Z)
+    lettering(wall_frame(x, y - 0.61, 0), "GARDEL", 0, z + 0.25, 0, 0.2, "lit_neongold")
+    x, y = s.loc(205.7, -182.4)
+    z = s.rise(x, y)
+    g = wall_frame(x, y, 70)
+    fbox(g, 0, z - 0.5, 1.7, 1.15, -0.85, 1.7, "lit_basaltgrey", 0.03)
+    fbox(g, 0, z + 0.65, 1.2, 0.05, -0.6, 1.2, "lit_white")
+    cerati(g, z + 0.7)
+    lettering(g, "GUSTAVO CERATI", 0, z + 0.36, 0.85, 0.17, "lit_neongold")
+    lettering(g, "SIEMPRE ES HOY", 0, z + 0.12, 0.85, 0.11, "lit_white")
     x, y = s.loc(213, -161)
     z = s.rise(x, y)
     box(x, y, z - 0.5, 0.8, 0.8, 2.1, "lit_whitestone")
@@ -3783,12 +3871,33 @@ def plazaartes():
     z = s.rise(cx, cy)
     lathe(cx, cy, z - 0.6, [(3.6, 0), (3.6, 1.05), (3.3, 1.05), (3.3, 0.95)], J, 30)
     lathe(cx, cy, z + 0.3, [(3.3, 0), (0.4, 0.25)], "roof_hedge", 20)
-    for q in range(16):
-        t = -2.5 + q * 0.17
-        for r, h, m in ((6.6, 0.5, J), (6.95, 1.0, J)):
-            x, y = cx + r * math.cos(t), cy + r * math.sin(t)
-            g = wall_frame(x, y, math.degrees(t) + 90)
-            fbox(g, 0, z - 0.6, 1.2, 0.6 + h, -0.18, 0.4, m)
+    # Small amphitheatre: three curved steps behind the tree, open to the plaza.
+    for r, h in ((6.4, 0.42), (7.15, 0.84), (7.9, 1.26)):
+        n = 22
+        for q in range(n):
+            t = 1.95 + 2.5 * (q + 0.5) / n
+            g = wall_frame(cx + r * math.cos(t), cy + r * math.sin(t), math.degrees(t) + 90)
+            fbox(g, 0, z - 0.6, 2.5 * (r + 0.4) / n + 0.03, 0.6 + h, -0.38, 0.76, J)
+    # Circles of curved benches round planters, cream blocks by the playground, steel benches facing the church.
+    for e, n in ((209, -153), (207.5, -164), (211.5, -169.5)):
+        x, y = s.loc(e, n)
+        z = s.rise(x, y)
+        lathe(x, y, z - 0.6, [(1.15, 0), (1.15, 1.05), (0.95, 1.05), (0.95, 0.95)], J, 20)
+        for q in range(5):
+            t = q * 1.26
+            dome(x + 0.45 * math.cos(t), y + 0.45 * math.sin(t), z + 0.35, 0.42, 0.55, "roof_hedge", 7, 3)
+        for q in range(20):
+            if q % 5 == 4:
+                continue
+            t = 2 * math.pi * q / 20
+            g = wall_frame(x + 2.7 * math.cos(t), y + 2.7 * math.sin(t), math.degrees(t) + 90)
+            fbox(g, 0, z - 0.5, 0.95, 0.95, -0.24, 0.48, J)
+    for e, n, turn in ((197, -176, 10), (194, -175, 10), (186.5, -178, 100), (199.5, -179.5, 100)):
+        x, y = s.loc(e, n)
+        fbox(wall_frame(x, y, turn), 0, s.rise(x, y) - 0.5, 1.7, 0.95, -0.27, 0.54, J, 0.04)
+    for e, n in ((216.2, -149.5), (214.8, -157), (212.2, -176), (211, -184)):
+        x, y = s.loc(e, n)
+        tubebench(wall_frame(x, y, 98), s.rise(x, y))
     # Playground.
     x, y = s.loc(191, -183)
     z = s.rise(x, y)

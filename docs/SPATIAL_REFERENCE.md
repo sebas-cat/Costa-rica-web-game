@@ -107,7 +107,9 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Restaurante del Mar | 227 | -178 | 20 x 28 | 9.93491, -84.07493 |
 | Iglesia de La Soledad | 285 | 177 | 70 x 43 | 9.93170, -84.07440 |
 | Paseo de los Estudiantes | 203 | 310 | label only | 9.93050, -84.07515 |
-| Plaza de las Artes, John Lennon | 215 | 140 | 4 x 3 | 9.93203, -84.07504 |
+| Estatua de John Lennon | 215 | 140 | 4 x 3 | 9.93203, -84.07504 |
+| Estatua de Gustavo Cerati | 206 | 182 | label only | 9.93165, -84.07512 |
+| Plaza de las Artes | 199 | 157 | label only | 9.93188, -84.07519 |
 | Aros de la Plaza de las Artes | 203 | 142 | 14 x 16 | 9.93202, -84.07515 |
 | Casa San Pancracio | 233 | 213 | 29 x 24 | 9.93138, -84.07487 |
 | Centro Plaza Paseo de los Estudiantes | 196 | 207 | 23 x 27 | 9.93143, -84.07522 |
@@ -172,6 +174,8 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Paseo de las Damas west (IFED, San Marcos, hotel, CENAC halls, INS), Calle 9 (Key Largo, Del Mar, Hotel del Rey, Horseshoe, Tico Burguesas, PDM), Avenida 2 corner shops, CCSS towers | Fronts from owner Street View screenshots (May 2024) on mapped outlines; tower heights estimated, rear sides plain | High / Medium |
 | Barrio Chino gate, rail-yard steps and ramp, Calle 17 gatepost and billboard, bus shelter | From owner screenshots, placed by eye; gate width follows the mapped street | Medium |
 | La Soledad, Plaza de las Artes and the buildings around it | From published photos (micostaricadeantano.com 2017 and 2023, visitarcostarica.com) on mapped outlines. Statues at mapped points, their figures simplified. Colours may have changed since | High / Medium |
+| Lennon and Cerati statues | Poses from photos (ticosound.com, Infobae), at mapped points; Cerati's facing and base assumed | High / Medium |
+| Seating on the Plaza de las Artes | Types known (bench circles, rounded steps, steel benches); number and places approximate | **Low** |
 | Paving of Paseo de los Estudiantes and cycle path | Pattern and colours from photos; widths by rule, cycle route by eye across the plaza | Medium |
 | Shops along the Barrio Chino boulevard | Business names at mapped positions (may be out of date); sign boards, colours, fronts, tree and lamp spacing INVENTED | **Low** |
 | Paving of Paseo de las Damas, fire hydrants | Paving pattern from photos, widths by rule. 53 hydrants mapped, 2 from photos | Medium |
