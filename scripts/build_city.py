@@ -134,7 +134,7 @@ def terrain(marks_geo):
         h = np.apply_along_axis(lambda v: np.convolve(np.pad(v, 6, "edge"), kernel, "valid"), axis, h)
     h -= h[int(-y0 / step), int(-x0 / step)]
     groups = [["teatro", "plaza-mora", "plaza-cultura", "museo-oro"], ["catedral", "parque-central", "melico"], ["mercado"], ["templo", "aurola", "metalico", "espana"],
-              ["museo-nacional"], ["correos"], ["estadio"]]
+              ["museo-nacional"], ["correos"], ["monumento"], ["estadio"]]
     nodes = [(j, i, Point(x0 + i * step, y0 + j * step)) for j in range(ny) for i in range(nx)]
     flat = []
     for ids in groups:
@@ -217,15 +217,18 @@ def one_way(r):
     return any(a["access_type"] == "denied" and (a.get("when") or {}).get("heading") == "backward" for a in r["access_restrictions"] or [])
 
 
-def street_furniture(segments, solid, paved, central_lamps):
-    """Lane dashes, zebra crossings and streetlamps. Streets are mapped; these three are placed by rule, so INVENTED."""
+def street_furniture(segments, solid, paved, boulevard, signal_points, beds):
+    """Objects along the mapped streets. Traffic lights stand at mapped junctions; everything else is placed by rule, so INVENTED."""
+    rng = random.Random(1719)
     width = lambda r: ROAD_W.get(r["class"]) or PED_W[r["class"]]
     joins = defaultdict(list)
     for g, r in segments:
         for c in r["connectors"] if r["class"] in CARS or r["class"] == "pedestrian" else []:
             joins[c["connector_id"]].append(r)
     tree = shapely.STRtree(solid)
-    dashes, zebras, lamps = [], [], []
+    blocked = lambda q, r: len(tree.query(q.buffer(r), predicate="intersects")) > 0
+    turn = lambda x, y: round(math.degrees(math.atan2(y, x)), 1)
+    dashes, zebras, cars, street_lamps, walk_lamps = [], [], [], [], []
     core = box(-900, -520, 720, 520)
     for g, r in segments:
         w = width(r) if r["class"] in ROAD_W or r["class"] in PED_W else 0
@@ -248,6 +251,13 @@ def street_furniture(segments, solid, paved, central_lamps):
                         for off in (-3.5, 0, 3.5) if r["class"] == "trunk" else (0,):
                             dashes.append([round(p.x - ty * off, 1), round(p.y + tx * off, 1), round(math.degrees(math.atan2(ty, tx)), 1),
                                            int(off == 0 and not one_way(r))])
+            if r["class"] in ("residential", "tertiary"):
+                side = rng.choice((-1, 1)) * (w / 2 - 1.1)
+                for d in range(6, int(g.length) - 4, 6):
+                    p, (tx, ty) = g.interpolate(d), tangent(g, d)
+                    q = Point(p.x - ty * side, p.y + tx * side)
+                    if rng.random() < 0.42 and core.contains(q) and all(abs(d - at) > half + 9 for at, half in nodes) and not blocked(q, 2):
+                        cars.append([round(q.x, 1), round(q.y, 1), turn(tx, ty) + (180 if side > 0 else 0)])
         gap, side = (32, w / 2 + 1) if r["class"] in CARS else (40, w / 2 + 0.6) if r["class"] in PED_W else (0, 0)
         if not gap or name(r).startswith("Avenida Central"):
             continue
@@ -255,14 +265,43 @@ def street_furniture(segments, solid, paved, central_lamps):
             p, (tx, ty) = g.interpolate(d), tangent(g, d)
             s = side if i % 2 else -side
             q = Point(p.x - ty * s, p.y + tx * s)
-            if not paved.contains(q) and not len(tree.query(q.buffer(0.6), predicate="intersects")):
-                lamps.append(q)
-    keep = []
-    taken = shapely.STRtree([Point(p) for p in central_lamps])
-    for q in lamps:
-        if taken.query(q.buffer(8)).size == 0:
-            keep.append([round(q.x, 1), round(q.y, 1)])
-    return {"dashes": dashes, "zebras": zebras, "streetLamps": keep}
+            if paved.contains(q) or blocked(q, 0.6) or any(math.hypot(q.x - x, q.y - y) < 8 for x, y in boulevard):
+                continue
+            spot = [round(q.x, 1), round(q.y, 1)]
+            if r["class"] in CARS:
+                street_lamps.append([*spot, turn(p.x - q.x, p.y - q.y)])
+            else:
+                walk_lamps.append(spot)
+
+    # Traffic lights: the map marks a point on the roadway, the pole goes on the nearest clear kerb.
+    roads = [(g, width(r)) for g, r in segments if r["class"] in CARS]
+    index = shapely.STRtree([g for g, _ in roads])
+    signals = []
+    for s in signal_points:
+        g, w = roads[index.nearest(s)]
+        at = g.project(s)
+        for along, side in ((a, b) for a in (0, -7, 7, -10, 10, -13, 13) for b in (w / 2 + 0.7, -w / 2 - 0.7)):
+            d = at + along
+            if not 0 <= d <= g.length:
+                continue
+            p, (tx, ty) = g.interpolate(d), tangent(g, d)
+            q = Point(p.x - ty * side, p.y + tx * side)
+            if not paved.contains(q) and not blocked(q, 0.4) and all(math.hypot(q.x - x, q.y - y) > 5 for x, y, _ in signals):
+                signals.append([round(q.x, 1), round(q.y, 1), turn(p.x - q.x, p.y - q.y)])
+                break
+
+    # Benches face the path around the two parks whose beds are laid out.
+    benches = []
+    for bed in getattr(beds, "geoms", [beds]):
+        edge = bed.exterior
+        for d in range(6, int(edge.length), 16):
+            p, (tx, ty) = edge.interpolate(d), tangent(edge, d)
+            q = min((Point(p.x + ty * k, p.y - tx * k) for k in (0.7, -0.7)), key=lambda c: bed.contains(c))
+            if blocked(q, 1):
+                continue
+            benches.append([round(q.x, 1), round(q.y, 1), turn(q.x - p.x, q.y - p.y)])
+    return {"dashes": dashes, "zebras": zebras, "cars": cars, "signals": signals, "benches": benches,
+            "streetLamps": street_lamps, "lamps": boulevard + walk_lamps}
 
 
 def smooth(points, rounds=3):
@@ -279,8 +318,8 @@ ESPANA_PATHS = [
     [(0.55, 0.42), (0.48, 0.6), (0.56, 0.8), (0.5, 1)], [(0.5, 0), (0.52, 0.15), (0.46, 0.38)], [(0.17, 0.62), (0.35, 0.58), (0.5, 0.64)], [(0.6, 0.45), (0.78, 0.65), (0.8, 1)]]
 
 
-def park_beds(marks_geo):
-    """Planted beds. Parque Central (four beds round the quiosco) is INVENTED; Parque España is traced from a photo."""
+def park_beds(marks_geo, footways):
+    """Planted beds. Parque Nacional follows its mapped paths plus four INVENTED diagonals. Parque Central (four beds round the quiosco) is INVENTED; Parque España is traced from a photo."""
     park, c = marks_geo["parque-central"], marks_geo["quiosco"].centroid
     cross = [rotate(box(c.x - 5, c.y - 70, c.x + 5, c.y + 70), a, origin=c) for a in (-5.5, 84.5)]
     central = park.buffer(-9).difference(unary_union([*cross, c.buffer(17)])).buffer(-2).buffer(2)
@@ -291,7 +330,11 @@ def park_beds(marks_geo):
     square, corner = Point(at(0.2, 0.22)), Point(at(0.14, 0.92))
     beds = espana.buffer(-2.5).difference(unary_union([*paths, square.buffer(12), corner.buffer(9)])).buffer(-2).buffer(3.5).buffer(-1.5)
     island = shapely.affinity.scale(square.buffer(1), 4.6, 3.2)
-    return unary_union([central, beds, island]), [at(0.3, 0.95), at(0.06, 0.88)]
+    nacional, monument = marks_geo["parque-nacional"], marks_geo["monumento"].centroid
+    walks = [g.buffer(2.5) for g in footways if g.intersects(nacional)]
+    walks += [LineString([monument, end]).buffer(2.2) for end in ((583, 208), (582, 117), (768, 96), (775, 172))]
+    lawns = nacional.buffer(-2.5).difference(unary_union([*walks, monument.buffer(16)])).buffer(-1.5).buffer(1.5)
+    return unary_union([central, beds, island, lawns]), [at(0.3, 0.95), at(0.06, 0.88)]
 
 
 def trees(geo, marks_geo, landmarks, paved, buildings, beds, palms):
@@ -305,7 +348,7 @@ def trees(geo, marks_geo, landmarks, paved, buildings, beds, palms):
     keep_out = unary_union([paved.buffer(2), *[g.buffer(4) for g in buildings],
                             *[LineString([lm["eye"], marks_geo[lm["id"]].centroid.coords[0]]).buffer(6) for lm in landmarks if lm.get("height") and "eye" in lm],
                             *[Point(lm["eye"]).buffer(6) for lm in landmarks if "eye" in lm],
-                            marks_geo["parque-central"].difference(beds), marks_geo["espana"].difference(beds),
+                            marks_geo["parque-central"].difference(beds), *[marks_geo[i].difference(beds) for i in ("espana", "parque-nacional")],
                             marks_geo["templo"].buffer(8)])
     for park in parks:
         free = park.difference(keep_out).buffer(-1.5)
@@ -313,7 +356,7 @@ def trees(geo, marks_geo, landmarks, paved, buildings, beds, palms):
             continue
         shapely.prepare(free)
         x0, y0, x1, y1 = free.bounds
-        dense = park.intersects(marks_geo["espana"].centroid)  # tall, closed canopy in the photos
+        dense = any(park.contains(marks_geo[i].centroid) for i in ("espana", "parque-nacional"))  # tall, closed canopy in the photos
         step = 7 if dense else 10
         for i in range(int((x1 - x0) // step) + 1):
             for j in range(int((y1 - y0) // step) + 1):
@@ -321,7 +364,7 @@ def trees(geo, marks_geo, landmarks, paved, buildings, beds, palms):
                 if rng.random() < (0.9 if dense else 0.7) and free.contains(p):
                     pts.append(p)
     pts = [p for p in pts if marks_geo["museo-oro"].distance(p) > 1]
-    out = [[round(p.x, 1), round(p.y, 1), round(rng.uniform(12, 19) if marks_geo["espana"].contains(p) else rng.uniform(6, 13), 1)] for p in pts]
+    out = [[round(p.x, 1), round(p.y, 1), round(rng.uniform(12, 19) if marks_geo["espana"].contains(p) or marks_geo["parque-nacional"].contains(p) else rng.uniform(6, 13), 1)] for p in pts]
     # Royal palms seen in the photos of Parque España and the Aurola.
     return {"trees": out, "palms": [[round(x, 1), round(y, 1), h] for (x, y), h in zip([*palms, (126, 292), (150, 290)], (15, 14, 17, 13))]}
 
@@ -329,7 +372,8 @@ def trees(geo, marks_geo, landmarks, paved, buildings, beds, palms):
 def main():
     CACHE.mkdir(exist_ok=True)
     jobs = {"building": ("centro", CENTRO, "buildings", "building"), "segment": ("centro", CENTRO, "transportation", "segment"),
-            "land_use": ("centro", CENTRO, "base", "land_use"), "land": ("centro", CENTRO, "base", "land"), "sabana": ("sabana", SABANA, "base", "land_use")}
+            "land_use": ("centro", CENTRO, "base", "land_use"), "land": ("centro", CENTRO, "base", "land"),
+            "infrastructure": ("centro", CENTRO, "base", "infrastructure"), "sabana": ("sabana", SABANA, "base", "land_use")}
     with ThreadPoolExecutor(4) as ex:
         raw = dict(zip(jobs, ex.map(lambda a: fetch(*a), jobs.values())))
     raw["land_use"] += raw.pop("sabana")
@@ -390,14 +434,15 @@ def main():
         if cls == "pedestrian" and name(r).startswith("Avenida Central"):
             central += parts
 
-    paved, (beds, palms) = unary_union(road + ped), park_beds(marks_geo)
+    paved, (beds, palms) = unary_union(road + ped), park_beds(marks_geo, [g for g, r in geo["segment"] if r["class"] == "footway"])
     solid += [marks_geo[lm["id"]] for lm in landmarks if lm.get("height") and lm["id"] in marks_geo]
     segments = [(g, r) for g, r in geo["segment"] if r["subtype"] == "road" and g.length > 4]
-    boulevard = lamps(central)
+    signal_points = [g for g, r in geo["infrastructure"] if r["class"] == "traffic_signals"]
     city = {
         "ground": {"sidewalk": polys(unary_union(walk)), "park": polys(unary_union(parks)), "plaza": polys(unary_union(plazas)),
                    "pedestrian": polys(unary_union(ped)), "road": polys(unary_union(road)), "beds": polys(beds), "kerbs": polys(beds.difference(beds.buffer(-0.45)))},
-        "buildings": buildings, "landmarks": marks, "streets": street_labels(named), "lamps": boulevard, **street_furniture(segments, solid, paved, boulevard),
+        "buildings": buildings, "landmarks": marks, "streets": street_labels(named), 
+        **street_furniture(segments, solid, paved, lamps(central), signal_points, beds),
         **trees(geo, marks_geo, landmarks, paved, solid, beds, palms), "horizon": horizon(), "terrain": terrain(marks_geo)}
     out = ROOT / "public/data/city.json"
     out.write_text(json.dumps(city, separators=(",", ":"), ensure_ascii=False))

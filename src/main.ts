@@ -11,14 +11,16 @@ import { createGround } from './world/ground.ts';
 import { createHorizon } from './world/horizon.ts';
 import { createLamps } from './world/lamps.ts';
 import { createLandmarks, declutter, type PlacedLandmark } from './world/landmarks.ts';
+import { BLENDER_MODELS } from './world/landmarkModels.ts';
 import { loadModels } from './world/models.ts';
+import { createStreetObjects } from './world/streetObjects.ts';
 import { Terrain } from './world/terrain.ts';
 import { createTrees } from './world/trees.ts';
 
 async function start() {
   const res = await fetch('./data/city.json');
   if (!res.ok) throw new Error(`Map data failed to load (HTTP ${res.status})`);
-  const [city, imported] = await Promise.all([res.json() as Promise<City>, loadModels(['metalico', 'correos', 'melico', 'aurola'])]);
+  const [city, imported] = await Promise.all([res.json() as Promise<City>, loadModels(BLENDER_MODELS)]);
   const terrain = new Terrain(city.terrain);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true });
@@ -44,7 +46,7 @@ async function start() {
   const { group, placed } = createLandmarks(landmarkList as Landmark[], city, terrain, imported, (p) => panel.travel(nav.mode, p));
   const panel = createPanel(nav, sky, placed, go);
   scene.add(horizon.group, createGround(city, terrain), createBuildings(city.buildings, terrain),
-    createLamps(city.lamps, terrain, 5, 11, 0xffb85c), createLamps(city.streetLamps, terrain, 7.5, 13, 0xffa04a), createTrees(city, terrain), group);
+    createLamps(city.lamps, terrain, 5, 11, 0xffb85c), createLamps(city.streetLamps, terrain, 7.5, 13, 0xffa04a), createTrees(city, terrain), createStreetObjects(city, terrain), group);
   nav.aerial(placed[0].center, 1000);
 
   const resize = () => {

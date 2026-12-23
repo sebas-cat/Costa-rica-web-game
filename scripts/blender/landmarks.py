@@ -4,7 +4,7 @@
 
 Local frame: facing the main facade, +x right, -y toward the viewer, +z up, metres, origin at the facade's foot.
 Material names are "<finish>_<name>"; the web app reads finish (lit, roof, glass) and base colour from them.
-Footprints are mapped. Melico Salazar and Aurola follow photos from the project owner, the rest general knowledge. Nothing is surveyed.
+Footprints are mapped. Melico Salazar, Aurola, TSE, Asamblea (both) and Banco Nacional follow photos from the project owner, the rest general knowledge. Nothing is surveyed.
 """
 import math
 import random
@@ -19,6 +19,8 @@ COLORS = {
     "lit_stone": 0xC9CFC2, "lit_stonedark": 0xAEB6A9, "lit_white": 0xF0EFE6, "roof_zinc": 0x6F7B78, "roof_dark": 0x2B2F31,
     "lit_pink": 0xD6C3C1, "lit_terracotta": 0xC08A74, "roof_cream": 0xD9D5C6, "lit_grey": 0xC9C6BE, "roof_plinth": 0x55544F, "roof_brown": 0x54362B,
     "lit_offwhite": 0xE4E2DA, "roof_curtain": 0x5F97CC, "roof_side": 0x1D2126, "roof_flat": 0x9A9890,
+    "lit_brown": 0x7A6A66, "lit_concrete": 0xB4B3AD, "roof_joint": 0x8C8B86, "lit_ivory": 0xE8DFC2, "lit_ochre": 0xC9B277, "roof_glass": 0x6F8FA3,
+    "lit_pale": 0xD8DADC, "roof_rib": 0xA9ADB2, "roof_blue": 0x1F3A7A, "roof_white": 0xF2F2F2, "roof_flagred": 0xC8202B,
 }
 
 
@@ -364,7 +366,132 @@ def aurola(w=48.0, d=47.0):
     export("aurola")
 
 
+
+FOOT = 5  # these stand on sloping ground, so their walls continue below it
+
+
+def tse(w=70.4):
+    """Tribunal Supremo de Elecciones, from the photos: stepped brown blocks, concrete beams, dark glass, arched concrete porch."""
+    reset()
+    for x, bw, y, bd, top in ((0, 30, -0.5, 44, 27), (-17.2, 4.6, 1.5, 38, 23.7), (-21.6, 4.4, 3, 34, 19.4), (17, 4.2, 1.5, 38, 22)):
+        box(x, y + bd / 2, -FOOT, bw, bd, top + FOOT, "lit_brown")
+        box(x, y + bd / 2, top, bw - 1, bd - 1, 0.1, "roof_flat")
+    f = wall_frame(0, -0.5, 0)
+    fbox(f, 0, 0, 15, 10.6, 0.02, 0.1, "roof_side")
+    for u in (-5.6, -3.4, 3.4, 5.6):
+        fbox(f, u, 0.3, 2, 9.8, 0.1, 0.06, "glass_pane")
+    for u in (-2, 2):
+        fbox(f, u, 0, 0.5, 18.2, 0.1, 0.5, "lit_concrete")
+    for u in (-5, 5):
+        for v in (12, 15.2):
+            fbox(f, u, v, 5.6, 2.8, 0.02, 0.12, "glass_pane")
+    fbox(f, 0, 12, 3.3, 6, 0.02, 0.12, "glass_pane")
+    fbox(f, 0, 11, 7.2, 1, 0, 1.4, "lit_concrete", 0.1)
+    fbox(f, 0, 18.4, 30, 0.9, 0, 1.6, "lit_concrete", 0.1)
+    fbox(f, 0, 19.3, 31, 0.8, 0, 2.2, "lit_concrete", 0.1)
+    fbox(f, 0, 20.3, 21.4, 2.7, 0.02, 0.1, "roof_side")
+    for u in spread(10, 21):
+        fbox(f, u, 20.5, 1.7, 2.3, 0.1, 0.06, "glass_pane")
+    for x, v, y in ((-17.2, 20.4, 1.5), (-17.2, 13, 1.5), (-21.6, 15.8, 3), (-21.6, 12, 3), (17, 16, 1.5)):
+        fbox(wall_frame(x, y, 0), 0, v, 3.4, 2.4, 0.02, 0.12, "glass_pane")
+    # Free-standing porch with an arched opening.
+    prism([(-3.8, 0), (-1.8, 0)] + [(1.8 * math.cos(t), 2 + 1.8 * math.sin(t)) for t in (math.pi * (1 - k / 10) for k in range(11))] + [(1.8, 0), (3.8, 0), (3.8, 5.4), (-3.8, 5.4)],
+          0.6, "lit_concrete", lambda u, v, o: f(u, v, 3 + o))
+    lettering(f, "TRIBUNAL SUPREMO DE ELECCIONES", 0, 4.6, 3.6, 0.36, "roof_plinth")
+    # Flag on the plaza.
+    fx, fy = -13, -14
+    box(fx, fy, 0, 1.6, 1.6, 1.4, "lit_concrete", 0.1)
+    box(fx, fy, 1.4, 0.12, 0.12, 13, "roof_dark")
+    z = 14
+    for h, mat in ((0.35, "roof_blue"), (0.35, "roof_white"), (0.7, "roof_flagred"), (0.35, "roof_white"), (0.35, "roof_blue")):
+        z -= h
+        box(fx + 1.8, fy, z, 3.5, 0.04, h, mat)
+    export("tse")
+
+
+def asamblea(w=46.8, d=52.0, h=75.0):
+    """Legislative tower, from the photos: board-marked concrete monolith with scattered vertical slits."""
+    reset()
+    box(0, d / 2, -FOOT, w - 8, d - 8, FOOT + 6, "roof_side")
+    for sx in (-1, 1):
+        for y in (3, d / 2, d - 3):
+            box(sx * (w / 2 - 2), y, -FOOT, 2.4, 2.4, FOOT + 6, "lit_concrete")
+    box(0, d / 2, 6, w, d, h - 6, "lit_concrete")
+    box(0, d / 2, h, w - 3, d - 3, 0.1, "roof_flat")
+    box(-w / 4, d / 2, h, 14, 18, 3, "lit_concrete")
+    rng = random.Random(57)
+    for frame, length in ((wall_frame(0, 0, 0), w), (wall_frame(w / 2, d / 2, 90), d), (wall_frame(0, d, 180), w), (wall_frame(-w / 2, d / 2, 270), d)):
+        floors = 17
+        fh = (h - 8) / floors
+        for k in range(1, floors):
+            fbox(frame, 0, 6 + k * fh, length, 0.07, 0, 0.03, "roof_joint")
+            for u in spread(11, length - 5):
+                if rng.random() < 0.42:
+                    fbox(frame, u + rng.uniform(-1.4, 1.4), 6.4 + k * fh, 0.75, fh - 1, 0.01, 0.04, "glass_pane")
+    export("asamblea")
+
+
+def antigua(w=54.0):
+    """Original Asamblea building, from the photos: cream walls, big three-light arches, square tower with arched belvedere."""
+    reset()
+    f = wall_frame(0, 0, 0)
+    tx = -5
+    box(0, 3.5, -FOOT, w, 7, 9 + FOOT, "lit_ivory")  # front range: the mapped outline steps back behind it
+    hip_roof(0, 3.5, 9, w + 1.4, 8.4, 1.2, "roof_zinc")
+    box(tx, 2.2, -FOOT, 6.4, 6.4, 18.5 + FOOT, "lit_ivory")
+    t = wall_frame(tx, -1, 0)
+    for turn, ox, oy in ((0, 0, -3.2), (90, 3.2, 0), (180, 0, 3.2), (270, -3.2, 0)):
+        side = wall_frame(tx + ox, 2.2 + oy, turn)
+        for u in (-1.5, 0, 1.5):
+            window(side, u, 15, 1.1, 2, "lit_ochre", mullion=False)
+        fbox(side, 0, 14, 6.6, 0.35, 0, 0.2, "lit_ochre")
+    for u, h in ((-1.6, 5), (0, 6), (1.6, 5)):
+        window(t, u, 7, 1.1, h, "lit_ivory")
+    hip_roof(tx, 2.2, 18.5, 8.2, 8.2, 1.2, "roof_zinc")
+    # Upper floor arches and the arcade below, east of the tower; glazed gallery to the west.
+    for u in (-24, -17, -11.5):
+        window(f, u, 5, 4 if u != -11.5 else 2.6, 3.4, "lit_ochre")
+        fbox(f, u, 5, 0.35, 3.2, 0.2, 0.15, "lit_ivory")
+    fbox(f, -17.6, 3.9, 18, 0.5, 0, 1.6, "lit_ivory", 0.05)
+    for i in range(7):
+        column(-26 + i * 2.8, -1.4, 0, 0.18, 3.9, "lit_ivory")
+    for u in spread(5, 17):
+        window(f, u - 17.6, 0.3, 1.8, 3, "lit_ochre")
+    fbox(f, 12, 4.6, 26, 3.4, 0, 0.5, "roof_glass")
+    for i in range(14):
+        fbox(f, -1 + i * 2, 4.6, 0.12, 3.4, 0.5, 0.1, "lit_ivory")
+    export("asamblea-antigua")
+
+
+def banco(w=78.9, d=55.7):
+    """Banco Nacional, from the photo: slim pale slab with a recessed field of small windows. Its place on the block is assumed central."""
+    reset()
+    tw, td, y0, top, floors = 27, 14, d / 2 - 7, 74, 17
+    box(0, y0 + td / 2, 0, tw, td, top, "lit_pale")
+    for f, front in ((wall_frame(0, y0, 0), True), (wall_frame(0, y0 + td, 180), False)):
+        fbox(f, 0, 12, tw - 6, top - 19, 0.01, 0.05, "lit_offwhite")
+        for sx in (-1, 1):
+            fbox(f, sx * (tw / 2 - 1.5), 0, 3, top + 2, 0, 1.1, "lit_pale")
+        fbox(f, 0, top - 7, tw - 6, 6.5, 0, 0.6, "lit_pale")
+        fh = (top - 21) / floors
+        for k in range(floors):
+            for u in spread(10, tw - 7):
+                fbox(f, u, 13 + k * fh, 1.35, 1.35, 0.06, 0.05, "glass_pane" if (k * 7 + int(u * 3)) % 4 == 0 else "roof_side")
+        if front:
+            lettering(f, "BANCO NACIONAL", 0, top - 4.8, 0.62, 2.1, "roof_plinth")
+    for turn, sx in ((90, 1), (270, -1)):
+        side = wall_frame(sx * tw / 2, y0 + td / 2, turn)
+        for u in spread(9, td):
+            fbox(side, u, 0, 0.35, top, 0, 0.3, "roof_rib")
+    box(0, y0 + td / 2, top + 2, tw - 5, td - 2, 0.5, "roof_brown")
+    export("banco-nacional")
+
+
 metalico()
 correos()
 melico()
 aurola()
+tse()
+asamblea()
+antigua()
+banco()

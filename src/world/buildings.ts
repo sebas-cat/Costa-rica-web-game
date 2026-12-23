@@ -17,7 +17,7 @@ export function createBuildings(buildings: City['buildings'], terrain: Terrain) 
   const b = new PolyBuilder(terrain);
   buildings.forEach(([h, ...poly], i) => {
     const tall = h > 220;
-    b.extrude(poly, h / 10, new THREE.Color(pick(tall ? TOWERS : FACADES, i, 7919)), (i % 500) * 12, new THREE.Color(pick(tall ? SLABS : ZINC, i, 6101)));
+    b.extrude(poly, h / 10, new THREE.Color(pick(tall ? TOWERS : FACADES, i, 7919)), (i % 500) * 12, new THREE.Color(pick(tall ? SLABS : ZINC, i, 6101)), h <= 130);
   });
   const mesh = new THREE.Mesh(b.build(), buildingMaterial());
   mesh.castShadow = mesh.receiveShadow = true;

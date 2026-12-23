@@ -10,6 +10,10 @@
   {"id":"museo-nacional","name":"Museo Nacional","tier":1,"match":{"type":"building","name":"Museo Nacional de Costa Rica"},"height":13,"length":61,"color":"#d9a441","flood":0.6,"eye":[528,-52]},
   {"id":"correos","name":"Correos de Costa Rica","tier":1,"match":{"type":"building","name":"Correos de Costa Rica - San José"},"color":"#dfd6bd","height":21,"flood":0.7,"eye":[-291.5,215]},
   {"id":"metalico","name":"Edificio Metálico","tier":1,"match":{"type":"building","name":"Escuela Buenaventura Corrales"},"color":"#dfd6bd","height":15,"flood":0.6,"eye":[284,268]},
+  {"id":"asamblea","name":"Asamblea Legislativa","tier":1,"match":{"type":"building","name":"Asamblea Legislativa de la República de Costa Rica"},"height":78,"color":"#b4b3ad","eye":[571,120]},
+  {"id":"tse","name":"Tribunal Supremo de Elecciones","tier":1,"match":{"type":"building","name":"Tribunal Supremo de Elecciones"},"height":27,"color":"#7a6a66","eye":[574,160]},
+  {"id":"parque-nacional","name":"Parque Nacional","tier":1,"match":{"type":"land_use","name":"Parque Nacional"},"color":"#8a7f74","eye":[667,145]},
+  {"id":"banco-nacional","name":"Banco Nacional","tier":1,"match":{"type":"building","name":"Banco Nacional"},"height":76,"color":"#d8dadc","eye":[-305,335]},
   {"id":"espana","name":"Parque España","tier":1,"match":{"type":"land_use","name":"Parque España"},"color":"#77716a","eye":[347,319]},
   {"id":"avenida-central","name":"Avenida Central","tier":1,"at":[-150,75],"color":"#d98b73","eye":[-215,80]},
   {"id":"museo-oro","name":"Museo del Oro (below the plaza)","tier":1,"rect":{"center":[36,31],"size":[20,22],"bearing":5.5},"depth":3.6,"color":"#f2c230","eye":[53,33]},
@@ -20,7 +24,8 @@
   {"id":"estadio","name":"Estadio Nacional (future)","tier":3,"match":{"type":"land_use","name":"Estadio Nacional de Costa Rica"},"height":30,"color":"#c5ccd3","eye":[-3150,380]},
   {"id":"gran-hotel","name":"Gran Hotel Costa Rica","tier":2,"at":[-66,38]},
   {"id":"jade","name":"Museo del Jade","tier":2,"at":[458,-17]},
-  {"id":"asamblea","name":"Asamblea Legislativa","tier":2,"at":[528,53]},
-  {"id":"banco-nacional","name":"Banco Nacional","tier":2,"at":[-371,236]},
-  {"id":"cenac","name":"Centro Nacional de la Cultura","tier":2,"match":{"type":"building","name":"Centro Nacional de la Cultura"},"color":"#8fae98","roof":"#b4613f","height":6.5}
+  {"id":"cenac","name":"Centro Nacional de la Cultura","tier":2,"match":{"type":"building","name":"Centro Nacional de la Cultura"},"color":"#8fae98","roof":"#b4613f","height":6.5},
+  {"id":"monumento","name":"Monumento Nacional","tier":2,"rect":{"center":[680,154],"size":[6,6],"bearing":5.5},"height":8,"color":"#6d7a66"},
+  {"id":"plaza-tse","name":"Plaza de la Libertad Electoral","tier":2,"match":{"type":"land_use","name":"Plaza de la Libertad Electoral"},"color":"#93877b"},
+  {"id":"asamblea-antigua","name":"Asamblea, edificio principal","tier":2,"match":{"type":"building","name":"Oficina Administrativa"},"height":20,"color":"#e8dfc2","eye":[606,103]}
 ]

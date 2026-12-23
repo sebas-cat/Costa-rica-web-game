@@ -44,16 +44,19 @@ export class PolyBuilder {
     }
   }
 
-  /** Walls plus roof. `seed` shifts the window pattern so neighbours differ. */
-  extrude(poly: Polygon, height: number, c: THREE.Color, seed: number, roof = c) {
+  /** Walls plus roof. `seed` shifts the window pattern so neighbours differ. `pitched` puts a gable on four-cornered plans. */
+  extrude(poly: Polygon, height: number, c: THREE.Color, seed: number, roof = c, pitched = false) {
     const rings = poly.map(points);
     const [outer, ...holes] = rings;
     const mid = outer.reduce((a, p) => a.add(p), new THREE.Vector2()).divideScalar(outer.length);
     const floor = this.terrain.height(mid.x, mid.y);
 
-    const base = this.pos.length / 3;
-    for (const p of rings.flat()) this.vertex(p.x, floor + height, p.y, 0, 1, 0, roof, 0, -1);
-    for (const t of THREE.ShapeUtils.triangulateShape(outer, holes)) this.index.push(...t.map((i) => base + i));
+    if (pitched && outer.length === 4 && !holes.length) this.gable(outer, floor + height, c, roof);
+    else {
+      const base = this.pos.length / 3;
+      for (const p of rings.flat()) this.vertex(p.x, floor + height, p.y, 0, 1, 0, roof, 0, -1);
+      for (const t of THREE.ShapeUtils.triangulateShape(outer, holes)) this.index.push(...t.map((i) => base + i));
+    }
 
     for (const ring of rings) {
       let along = seed;
@@ -68,6 +71,23 @@ export class PolyBuilder {
         this.index.push(v, v + 1, v + 2, v, v + 2, v + 3);
         along += len;
       });
+    }
+  }
+
+  /** Low gable with its ridge along the longer side, starting at height y. */
+  private gable(plan: THREE.Vector2[], y: number, wall: THREE.Color, roof: THREE.Color) {
+    const len = (i: number) => plan[i].distanceTo(plan[(i + 1) % 4]);
+    const [p, q, r, s] = len(0) + len(2) >= len(1) + len(3) ? plan : [plan[1], plan[2], plan[3], plan[0]];
+    const rise = Math.min(q.distanceTo(r), s.distanceTo(p)) * 0.16;
+    const at = (v: THREE.Vector2, h: number) => new THREE.Vector3(v.x, h, v.y);
+    const [a, b] = [q.clone().lerp(r, 0.5), s.clone().lerp(p, 0.5)].map((v) => at(v, y + rise));
+    const [P, Q, R, S] = [p, q, r, s].map((v) => at(v, y));
+    for (const [face, color] of [[[P, Q, a, b], roof], [[R, S, b, a], roof], [[Q, R, a], wall], [[S, P, b], wall]] as const) {
+      // Points are (east, up, north), a left-handed frame, so the cross product is taken in reverse.
+      const n = new THREE.Vector3().crossVectors(face[2].clone().sub(face[0]), face[1].clone().sub(face[0])).normalize();
+      const base = this.pos.length / 3;
+      for (const v of face) this.vertex(v.x, v.y, v.z, n.x, n.y, n.z, color, 0, -1);
+      for (let i = 2; i < face.length; i++) this.index.push(base, base + i - 1, base + i);
     }
   }
 

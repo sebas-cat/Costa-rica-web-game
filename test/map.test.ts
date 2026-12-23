@@ -56,8 +56,9 @@ test('no phantom buildings on Plaza de la Cultura', () => {
 
 test('street furniture stays out of buildings', () => {
   const near = (r: Ring, x: number, y: number) => Math.abs(r[0] - x) < 2000 && Math.abs(r[1] - y) < 2000 && inside(r, x, y);
-  assert.ok(city.zebras.length > 100 && city.dashes.length > 1000 && city.streetLamps.length > 500);
-  for (const [e, n] of city.streetLamps) {
+  assert.ok(city.zebras.length > 100 && city.dashes.length > 1000 && city.streetLamps.length > 500 && city.cars.length > 300 && city.signals.length > 80);
+  for (const [e, n] of city.cars) assert.ok(!city.zebras.some((z) => Math.hypot(z[0] - e, z[1] - n) < 3.5), `car on a crossing at ${e}, ${n}`);
+  for (const [e, n] of [...city.streetLamps, ...city.cars, ...city.signals, ...city.benches]) {
     const hit = city.buildings.some(([, outer, ...yards]) => near(outer, e * 10, n * 10) && !yards.some((y) => inside(y, e * 10, n * 10)));
     assert.ok(!hit, `${e}, ${n}`);
   }
@@ -78,8 +79,9 @@ test('terrain cuts ground areas without losing any, and pieces are planar', () =
 
 test('landmark sites are level', () => {
   const t = new Terrain(city.terrain);
-  // The Centro Nacional is a plain block with deep footings, so it may stand on a slope.
-  for (const l of landmarks) if (l.height && l.id !== 'cenac' && city.landmarks[l.id]) {
+  // These have walls that continue below ground, so they may stand on a slope.
+  const footed = ['cenac', 'tse', 'asamblea', 'asamblea-antigua', 'banco-nacional'];
+  for (const l of landmarks) if (l.height && !footed.includes(l.id) && city.landmarks[l.id]) {
     const hs = city.landmarks[l.id].flatMap(([r]) => r.flatMap((_, i) => (i % 2 ? [] : [t.height(r[i] / 10, r[i + 1] / 10)])));
     assert.ok(Math.max(...hs) - Math.min(...hs) < 0.25, `${l.id} varies ${Math.max(...hs) - Math.min(...hs)}`);
   }

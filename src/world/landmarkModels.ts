@@ -303,6 +303,14 @@ export function museoOro(w: number, l: number, depth: number) {
   return { below: k.build(), above: top.build(), sign };
 }
 
+/** Monumento Nacional: stepped granite plinth with a bronze group. */
+function monumento(k: Kit) {
+  [[6, 0.4], [4.8, 0.8], [3.6, 1.2]].forEach(([size, top]) => k.box(0, 0, 0, size, top, size, 0xb9b5aa));
+  k.box(0, 1.2, 0, 2.6, 2.6, 2.6, 0xc6c2b6);
+  k.box(0, 3.8, 0, 3, 0.35, 3, 0xd2cec3);
+  for (const [x, z, h] of [[0, 0, 3.4], [0.9, 0.5, 2.7], [-0.9, 0.4, 2.6], [0.4, -0.9, 2.5], [-0.6, -0.8, 2.6]]) k.statue(x, 4, z, h, 0x4d5a48);
+}
+
 const CENTER_QUIOSCO: [number, number] = [-286.8, -53.7];
 const CENTER_TEMPLO: [number, number] = [190.2, 247.2];
 
@@ -311,6 +319,11 @@ export const MODELS: Record<string, Model> = {
   catedral: { facade: [[-232.8, -44.7], [-235.3, -71.4]], base: 10, roof: 0xb3afa6, build: catedral },
   mercado: { facade: [[-591.4, 118.9], [-515, 111.2]], build: mercado },
   'museo-nacional': { facade: [[568, -3], [561.3, -106]], base: 8, roof: 0x9c5a45, build: museoNacional },
+  monumento: { facade: [[680, 154], [680, 154]], build: monumento },
+  tse: { facade: [[536.8, 116], [542, 186.2]], base: 14, roof: 0x9a9890 },
+  asamblea: { facade: [[553, 77.5], [506.3, 80.7]] },
+  'asamblea-antigua': { facade: [[631, 76.6], [577.2, 81.3]], base: 8.6, roof: 0x9c9f9e },
+  'banco-nacional': { facade: [[-346.2, 194.8], [-339.4, 273.4]], base: 11, roof: 0xa19e97 },
   metalico: { facade: [[256.2, 296.3], [316.9, 291.3]] },
   melico: { facade: [[-290, 4], [-238.9, -2]] },
   aurola: { facade: [[114.3, 304.6], [162.2, 299.6]] },
@@ -318,6 +331,9 @@ export const MODELS: Record<string, Model> = {
   templo: { facade: [CENTER_TEMPLO, CENTER_TEMPLO], build: templo },
   quiosco: { facade: [CENTER_QUIOSCO, CENTER_QUIOSCO], build: quiosco },
 };
+
+/** Landmarks whose geometry comes from public/models. */
+export const BLENDER_MODELS = Object.keys(MODELS).filter((id) => !MODELS[id].build);
 
 /** Builds the model and positions it on the map. */
 export function placeModel({ facade: [l, r], build }: Model, material: THREE.Material, terrain: Terrain, depth = 0, imported?: THREE.BufferGeometry) {

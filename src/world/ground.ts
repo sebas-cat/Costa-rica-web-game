@@ -34,7 +34,7 @@ export function pavedMaterial(size: number, contrast: number, checker = false) {
 }
 
 const LAYERS: [keyof City['ground'], number, number, THREE.Material][] = [
-  ['sidewalk', -59, 0xb9b4aa, pavedMaterial(1, 0.18)],
+  ['sidewalk', -59, 0xc2b0a4, pavedMaterial(0.9, 0.3)],
   ['park', -58, 0x7f9f68, groundMaterial({ vertexColors: true })],
   ['pedestrian', -57, 0xc3a593, pavedMaterial(0.8, 0.22)],
   ['plaza', -56, 0xcdbda6, pavedMaterial(1.5, 0.18)],

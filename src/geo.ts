@@ -21,9 +21,13 @@ export interface City {
   landmarks: Record<string, Polygon[]>;
   /** [text, east, north, angle in degrees] */
   streets: [string, number, number, number][];
-  /** Avenida Central boulevard lamps, then every other street. */
+  /** Lamps on boulevards and park paths. */
   lamps: [number, number][];
-  streetLamps: [number, number][];
+  /** [east, north, angle in degrees]. Lamps, signals and benches face along the angle; cars drive along it. */
+  streetLamps: [number, number, number][];
+  signals: [number, number, number][];
+  benches: [number, number, number][];
+  cars: [number, number, number][];
   /** [east, north, travel angle in degrees, 1 = yellow centre line] */
   dashes: [number, number, number, number][];
   /** [east, north, travel angle in degrees, road width] */

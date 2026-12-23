@@ -5,6 +5,7 @@ Loop 1: blockout. Loop 2: landmark architecture and trees.
 Loop 3: facades, paving, road markings, streetlamps, photo-based landmark fronts.
 Loop 4: terrain, Blender-made landmarks, fewer draw calls.
 Loop 5: Melico Salazar, Hotel Aurola and Parque España from photos.
+Loop 6: street objects, pitched roofs, Asamblea, TSE, Banco Nacional and Parque Nacional.
 
 ```bash
 npm install
@@ -44,7 +45,7 @@ pip install bpy==5.3.1 && python scripts/blender/landmarks.py
 ```
 
 To use a model made by hand, export it to `public/models/<landmark id>.glb`, name its materials `lit_*`, `roof_*` or
-`glass_*`, and add the id to `loadModels` in `src/main.ts` and `MODELS` in `src/world/landmarkModels.ts`.
+`glass_*`, and add the id to `MODELS` in `src/world/landmarkModels.ts`.
 
 ## Data licence
 
