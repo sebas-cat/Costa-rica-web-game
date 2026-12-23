@@ -1,45 +1,37 @@
 import * as THREE from 'three';
 import type { City } from '../geo.ts';
 import { Kit } from './kit.ts';
+import { scatter } from './scatter.ts';
 import type { Terrain } from './terrain.ts';
 
 // Common car colours; the last one is the red of Costa Rican taxis.
-const PAINT = [0xf2f2f0, 0xc9ccd0, 0x8b9097, 0x2b2d31, 0x3b5a86, 0x7a2f2c, 0xd8d3c4, 0xc4201d];
+const PAINT = [0xf2f2f0, 0xc4c8cc, 0x81868d, 0x24262a, 0x2f4d7c, 0x74292a, 0xf2f2f0, 0xbb1f1b];
+/** How often each vehicle turns up. Vans are always white, taxis always sedans. */
+const TRAFFIC = ['car-hatch', 'car-sedan', 'car-suv', 'car-hatch', 'car-sedan', 'car-van', 'car-suv', 'car-hatch', 'car-pickup', 'car-sedan'];
+export const VEHICLES = [...new Set(TRAFFIC)];
 
-/** Parked cars, traffic lights and benches. Nothing moves. Models point along +x. */
-export function createStreetObjects({ cars, signals, benches }: City, terrain: Terrain) {
+const POLE_H = 9;
+
+/** Parked vehicles, traffic lights, benches and power lines. Nothing moves. Models point along +x. */
+export function createStreetObjects({ cars, signals, benches, poles }: City, terrain: Terrain, models: Record<string, THREE.BufferGeometry>) {
   const group = new THREE.Group();
-  const place = (spots: City['cars'], geo: THREE.BufferGeometry, material: THREE.Material = new THREE.MeshLambertMaterial({ vertexColors: true })) => {
-    const mesh = new THREE.InstancedMesh(geo, material, spots.length);
-    const up = new THREE.Vector3(0, 1, 0);
-    spots.forEach(([e, n, deg], i) => {
-      const [ne, nn, y] = terrain.normal(e, n);
-      const tilt = new THREE.Quaternion().setFromUnitVectors(up, new THREE.Vector3(ne, y, -nn));
-      const spin = new THREE.Quaternion().setFromAxisAngle(up, THREE.MathUtils.degToRad(deg));
-      mesh.setMatrixAt(i, new THREE.Matrix4().makeRotationFromQuaternion(tilt.multiply(spin)).setPosition(e, terrain.height(e, n), -n));
-    });
-    mesh.castShadow = mesh.receiveShadow = true;
-    group.add(mesh);
-    return mesh;
-  };
-
-  const parked = place(cars, car());
-  cars.forEach((_, i) => parked.setColorAt(i, new THREE.Color(PAINT[(i * 7919 >>> 3) % PAINT.length])));
-  place(signals, signalPost());
-  place(signals, signalLights(), new THREE.MeshBasicMaterial({ vertexColors: true }));
-  place(benches, bench());
+  const painted = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const kind = (i: number) => TRAFFIC[((i * 7919) >>> 3) % TRAFFIC.length];
+  for (const name of VEHICLES) {
+    if (!models[name]) continue;
+    const spots = cars.filter((_, i) => kind(i) === name);
+    group.add(scatter(spots, models[name], painted, terrain, {
+      far: 550, tilt: true, tint: (c, i) => c.set(name === 'car-van' ? 0xf2f2f0 : PAINT[((i * 6101) >>> 2) % (name === 'car-sedan' ? 8 : 7)]),
+    }));
+  }
+  group.add(
+    scatter(signals, signalPost(), painted, terrain, { far: 900 }),
+    scatter(signals, signalLights(), new THREE.MeshBasicMaterial({ vertexColors: true }), terrain, { far: 900 }),
+    scatter(benches, bench(), painted, terrain, { far: 350 }),
+    scatter(poles.flat(), utilityPole(), painted, terrain, { far: 700 }),
+    cables(poles, terrain),
+  );
   return group;
-}
-
-function car() {
-  const k = new Kit();
-  const glass = 0x1b2126, tyre = 0x17181a;
-  k.box(0, 0.3, 0, 4.2, 0.6, 1.7, 0xffffff);
-  const cabin = new THREE.CylinderGeometry(1.0, 1.42, 0.55, 4, 1).rotateY(Math.PI / 4).scale(1.15, 1, 0.8).translate(-0.2, 1.17, 0);
-  k.add(cabin, glass);
-  k.box(-0.2, 1.42, 0, 1.6, 0.06, 1.12, 0xffffff);
-  for (const x of [-1.3, 1.3]) k.add(new THREE.CylinderGeometry(0.32, 0.32, 1.72, 8).rotateX(Math.PI / 2).translate(x, 0.32, 0), tyre);
-  return k.build();
 }
 
 const HEADS: [number, number][] = [[4, 5.3], [0.35, 2.6]];
@@ -48,6 +40,7 @@ const HEADS: [number, number][] = [[4, 5.3], [0.35, 2.6]];
 function signalPost() {
   const k = new Kit();
   k.cylinder(0, 0, 0, 0.16, 5.9, 0x2fa84a, 'lit', 0.1, 8);
+  k.cylinder(0, 0, 0, 0.3, 0.25, 0xd9b13a, 'lit', 0.3, 8);
   k.box(2, 5.75, 0, 4.2, 0.12, 0.12, 0x2fa84a);
   for (const [x, y] of HEADS) k.box(x, y - 0.5, 0, 0.36, 1.05, 0.3, 0x141617);
   return k.build();
@@ -66,4 +59,29 @@ function bench() {
   k.box(-0.2, 0.46, 0, 0.07, 0.42, 1.7, 0xe6e2d8);
   for (const z of [-0.65, 0.65]) k.box(0, 0, z, 0.4, 0.38, 0.12, 0xb9b4a8);
   return k.build();
+}
+
+function utilityPole() {
+  const k = new Kit();
+  k.cylinder(0, 0, 0, 0.16, POLE_H, 0x77716a, 'lit', 0.1, 7);
+  k.box(0, POLE_H - 0.5, 0, 0.1, 0.12, 1.9, 0x5b4a3c);
+  k.cylinder(0.3, POLE_H - 2.3, 0, 0.22, 0.75, 0x8d9296, 'lit', 0.22, 8);
+  return k.build();
+}
+
+/** Sagging cables between neighbouring poles. */
+function cables(runs: City['poles'], terrain: Terrain) {
+  const pos: number[] = [];
+  const steps = 6;
+  for (const run of runs) for (let i = 1; i < run.length; i++) {
+    const [a, b] = [run[i - 1], run[i]].map(([e, n]) => new THREE.Vector3(e, terrain.height(e, n), -n));
+    const side = new THREE.Vector3(b.z - a.z, 0, a.x - b.x).normalize();
+    for (const [offset, height, sag] of [[-0.8, POLE_H - 0.35, 0.5], [0, POLE_H - 0.35, 0.6], [0.8, POLE_H - 0.35, 0.45], [0.12, POLE_H - 2, 0.9], [0.12, POLE_H - 2.3, 1.1]]) {
+      const at = (t: number) => a.clone().lerp(b, t).addScaledVector(side, offset).add(new THREE.Vector3(0, height - sag * 4 * t * (1 - t), 0));
+      for (let s = 0; s < steps; s++) pos.push(...at(s / steps), ...at((s + 1) / steps));
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  return new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x1d1f21, transparent: true, opacity: 0.75 }));
 }

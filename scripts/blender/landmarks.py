@@ -487,11 +487,6 @@ def banco(w=78.9, d=55.7):
     export("banco-nacional")
 
 
-metalico()
-correos()
-melico()
-aurola()
-tse()
-asamblea()
-antigua()
-banco()
+if __name__ == "__main__":
+    for build in (metalico, correos, melico, aurola, tse, asamblea, antigua, banco):
+        build()

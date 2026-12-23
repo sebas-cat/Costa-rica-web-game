@@ -28,6 +28,12 @@ export interface City {
   signals: [number, number, number][];
   benches: [number, number, number][];
   cars: [number, number, number][];
+  /** Open lines in decimetres with the road on their left. */
+  curbs: { yellow: Ring[]; plain: Ring[] };
+  /** Runs of power poles joined by cables. */
+  poles: [number, number][][];
+  /** Colours for photographed buildings, by index into `buildings`. */
+  looks: Record<string, Look>;
   /** [east, north, travel angle in degrees, 1 = yellow centre line] */
   dashes: [number, number, number, number][];
   /** [east, north, travel angle in degrees, road width] */
@@ -40,6 +46,8 @@ export interface City {
   /** Grid of heights in decimetres, row by row from the southwest corner. */
   terrain: { x0: number; y0: number; step: number; nx: number; ny: number; h: number[] };
 }
+
+export interface Look { wall: string; roof: string; dado?: string; fascia?: string }
 
 export interface Landmark {
   id: string;

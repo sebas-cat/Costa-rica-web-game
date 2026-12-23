@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { nightUniform } from '../lighting/dayNight.ts';
 import type { City } from '../geo.ts';
+import { NOISE } from './buildingMaterial.ts';
 import { PolyBuilder } from './geometry.ts';
 import type { Terrain } from './terrain.ts';
 
@@ -21,13 +22,16 @@ export function pavedMaterial(size: number, contrast: number, checker = false) {
     Object.assign(s.uniforms, { uTile: { value: size }, uContrast: { value: contrast }, uChecker: { value: checker ? 1 : 0 } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGround;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = mat2(.9954, .0958, -.0958, .9954) * position.xz;'); // 5.5 degrees
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTile, uContrast, uChecker; varying vec2 vGround;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTile, uContrast, uChecker; varying vec2 vGround;\n' + NOISE)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec2 t = vGround / uTile, f = fract(t);
         float fade = 1. - smoothstep(.15, .6, max(fwidth(t.x), fwidth(t.y)));
         float joint = 1. - step(.05, f.x) * step(.05, f.y);
         float square = mod(floor(t.x) + floor(t.y), 2.);
-        diffuseColor.rgb *= 1. - uContrast * mix(uChecker * .5 , mix(joint, square, uChecker), fade);`);
+        diffuseColor.rgb *= 1. - uContrast * mix(uChecker * .5 , mix(joint, square, uChecker), fade);
+        // Worn, patched surface.
+        float wear = noise2(vGround * .18) * .5 + noise2(vGround * .9) * .3 + noise2(vGround * 5.) * .2 * fade;
+        diffuseColor.rgb *= .84 + .32 * wear;`);
   };
   mat.customProgramCacheKey = () => 'paved';
   return mat;
@@ -38,7 +42,7 @@ const LAYERS: [keyof City['ground'], number, number, THREE.Material][] = [
   ['park', -58, 0x7f9f68, groundMaterial({ vertexColors: true })],
   ['pedestrian', -57, 0xc3a593, pavedMaterial(0.8, 0.22)],
   ['plaza', -56, 0xcdbda6, pavedMaterial(1.5, 0.18)],
-  ['road', -55, 0x54575c, groundMaterial({ vertexColors: true })],
+  ['road', -55, 0x54575c, pavedMaterial(4, 0)],
   ['beds', -52, 0x7f9f68, groundMaterial({ vertexColors: true })],
 ];
 
@@ -58,9 +62,11 @@ export function createGround(city: City, terrain: Terrain) {
     for (const p of city.ground[key]) b.ground(p, new THREE.Color(color));
     add(b.build(), material, order);
   }
-  // Raised stone edges of the park beds.
+  // Raised edges of park beds and sidewalks.
   const kerbs = new PolyBuilder(terrain);
-  for (const p of city.ground.kerbs) kerbs.extrude(p, 0.35, new THREE.Color(0xc4bdae), 0);
+  for (const p of city.ground.kerbs) kerbs.extrude(p, 0.35, new THREE.Color(0xc4bdae));
+  for (const line of city.curbs.yellow) kerbs.kerb(line, new THREE.Color(0xd8ae3c));
+  for (const line of city.curbs.plain) kerbs.kerb(line, new THREE.Color(0xb7b2a6));
   add(kerbs.build(), new THREE.MeshLambertMaterial({ vertexColors: true }), 0);
   add(roadPaint(city, terrain), groundMaterial({ vertexColors: true }), -51);
   group.add(streetNames(city.streets, terrain));
@@ -106,13 +112,19 @@ function rectangle(e: number, n: number, deg: number, w: number, h: number, shif
 }
 
 /** Lane dashes and zebra crossings. */
-function roadPaint({ dashes, zebras }: City, terrain: Terrain) {
+function roadPaint({ dashes, zebras, cars }: City, terrain: Terrain) {
   const b = new PolyBuilder(terrain);
   const white = new THREE.Color(0xd9d9d4), yellow = new THREE.Color(0xd9a93a);
   for (const [e, n, deg, isYellow] of dashes) b.drape(rectangle(e, n, deg, 3, 0.16), isYellow ? yellow : white);
   for (const [e, n, deg, width] of zebras) {
     const stripes = Math.floor(width / 1.1);
     for (let i = 0; i < stripes; i++) b.drape(rectangle(e, n, deg, 2.8, 0.55, (i - (stripes - 1) / 2) * (width / stripes)), white);
+  }
+  // Parking bays: a T at the end of each occupied bay.
+  for (const [e, n, deg] of cars) for (const [x, w, h] of [[3, 0.12, 1.9], [3, 0.7, 0.12]]) {
+    const [c, s] = [Math.cos(THREE.MathUtils.degToRad(deg)), Math.sin(THREE.MathUtils.degToRad(deg))];
+    const y = h > 1 ? 0 : 0.95;
+    b.drape(rectangle(e + c * x - s * y, n + s * x + c * y, deg, w, h), white);
   }
   return b.build();
 }

@@ -43,6 +43,11 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Monumento Nacional | 680 | -154 | 7 x 7 | 9.93469, -84.07080 |
 | Plaza de la Libertad Electoral | 546 | -165 | 53 x 102 | 9.93479, -84.07203 |
 | Asamblea, edificio principal | 605 | -48 | 67 x 66 | 9.93374, -84.07149 |
+| Barrio La California | 866 | -30 | label only | 9.93357, -84.06911 |
+| Bar La Flota | 848 | 9 | 16 x 11 | 9.93322, -84.06927 |
+| Antigua Bomba La Primavera | 882 | 4 | 24 x 24 | 9.93326, -84.06896 |
+| Casas de Calle 21 | 833 | -34 | 55 x 30 | 9.93361, -84.06940 |
+| CNFL, Plantel Calle 21 | 907 | -44 | 74 x 49 | 9.93370, -84.06873 |
 
 ## Layout
 
@@ -67,12 +72,14 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Streets, parks, plazas, landmark footprints | OpenStreetMap via Overture Maps 2026-12-16.0 | High |
 | Other footprints | OpenStreetMap, plus Google and Microsoft aerial detection | Medium |
 | Street widths | One width per street class, set from median facade-to-facade gaps | Medium |
-| Heights with a floor count (1,008 buildings) | OSM floors x 3.3 m | Medium |
-| Heights without one (5,432 buildings) | Guessed from footprint size | **Low** |
+| Heights with a floor count (1,048 buildings) | OSM floors x 3.3 m | Medium |
+| Heights without one (6,121 buildings) | Guessed from footprint size | **Low** |
 | Landmark heights | Estimates, no published figures found | **Low** |
 | Teatro, Mercado and Museo del Oro fronts | Modelled from photos supplied by the project owner; dimensions estimated | Medium |
 | Catedral, Templo, quiosco, Museo Nacional | Modelled on the real footprint from general knowledge, not photos or plans | **Low** |
-| Building colours, shopfronts, roofs | Invented | **Low** |
+| Building colours, shopfronts, signs, wear, roofs | Invented, except ten buildings in `src/data/looks.json` matched to owner photos | **Low** |
+| Calle 21: La Flota, La Primavera, white houses, CNFL | Modelled from owner photos on mapped footprints; the exact lots of the three gabled fronts are assumed | Medium |
+| Avenida Central east of Calle 19 | Changed from pedestrian to a street, following owner photos | Medium |
 | Lane markings, zebra crossings, streetlamps | Placed by rule along real streets | **Low** |
 | Parque Central beds | Invented | **Low** |
 | Trees outside parks | OpenStreetMap positions, invented sizes | Medium |
@@ -86,5 +93,5 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Banco Nacional tower position | Centred on its block, assumed | **Low** |
 | Parque Nacional | Mapped main paths and monument; four diagonal paths and all trees invented; monument simplified | Medium |
 | Traffic lights | Mapped junctions, moved to the nearest kerb | Medium |
-| Parked cars, benches, roof pitch | Placed by rule | **Low** |
+| Parked cars, benches, power lines, yellow kerbs, roof pitch | Placed by rule | **Low** |
 | Parque España paths, beds, palms | Traced by eye from an owner aerial photo; individual trees invented | Medium |

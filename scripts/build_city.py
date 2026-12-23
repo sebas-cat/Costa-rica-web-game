@@ -25,7 +25,7 @@ CACHE = ROOT / ".cache"
 RELEASE = "2026-12-16.0"
 LAT0, LON0 = 9.9333, -84.0770
 KX, KY = 109690, 110610  # metres per degree at this latitude; also in src/geo.ts
-CENTRO = (-84.0890, 9.9250, -84.0655, 9.9415)
+CENTRO = (-84.0890, 9.9250, -84.0630, 9.9415)  # east edge takes in Barrio La California
 SABANA = (-84.1160, 9.9290, -84.0935, 9.9420)
 
 # Carriageway widths (m). Façade-to-façade medians measured from this data:
@@ -229,7 +229,7 @@ def street_furniture(segments, solid, paved, boulevard, signal_points, beds):
     blocked = lambda q, r: len(tree.query(q.buffer(r), predicate="intersects")) > 0
     turn = lambda x, y: round(math.degrees(math.atan2(y, x)), 1)
     dashes, zebras, cars, street_lamps, walk_lamps = [], [], [], [], []
-    core = box(-900, -520, 720, 520)
+    core = box(-900, -520, 1400, 520)
     for g, r in segments:
         w = width(r) if r["class"] in ROAD_W or r["class"] in PED_W else 0
         if r["class"] in CARS:
@@ -304,6 +304,51 @@ def street_furniture(segments, solid, paved, boulevard, signal_points, beds):
             "streetLamps": street_lamps, "lamps": boulevard + walk_lamps}
 
 
+def kerb_lines(segments, zebras, ped):
+    """Edges of the carriageways as open lines with the road on their left, split into yellow (near junctions) and plain."""
+    cars = [(g, ROAD_W[r["class"]], r) for g, r in segments if r["class"] in CARS]
+    seen = defaultdict(int)
+    for _, _, r in cars:
+        for c in r["connectors"]:
+            seen[c["connector_id"]] += 1
+    road = unary_union([g.buffer(w / 2, quad_segs=3) for g, w, _ in cars])
+    edges = [LineString(ring.coords) for p in getattr(road, "geoms", [road]) for q in [orient(p, 1)] for ring in (q.exterior, *q.interiors)]
+    gaps = [rotate(box(x - 1.7, y - w, x + 1.7, y + w), a) for x, y, a, w in zebras]
+    gaps += [g.buffer(2.2) for g, r in segments if r["class"] == "service"]
+    openings = unary_union([*gaps, ped])
+    junctions = unary_union([g.interpolate(c["at"], normalized=True).buffer(16) for g, _, r in cars for c in r["connectors"] if seen[c["connector_id"]] > 2]
+                            + [g.buffer(8) for g, _, r in cars if zlib.crc32(r["id"].encode()) % 3 == 0])
+    out = {"yellow": [], "plain": []}
+    for e in edges:
+        e = e.simplify(0.08).difference(openings)
+        for key, part in (("yellow", e.intersection(junctions)), ("plain", e.difference(junctions))):
+            out[key] += [[round(v * 10) for xy in line.coords for v in xy] for line in getattr(part, "geoms", [part]) if line.geom_type == "LineString" and line.length > 0.5]
+    return out
+
+
+def utility_poles(segments, solid, paved):
+    """Runs of power poles along one side of smaller streets, 32 m apart. INVENTED."""
+    tree, core, runs = shapely.STRtree(solid), box(-900, -520, 1400, 520), []
+    for g, r in segments:
+        if r["class"] not in ("residential", "tertiary") or g.length < 60 or (zlib.crc32(r["id"].encode()) % 5 > 2 and not name(r).startswith("Calle 21")):
+            continue
+        side, run = ROAD_W[r["class"]] / 2 + 0.6, []
+        for d in [*range(16, int(g.length), 32), None]:
+            q = None
+            if d is not None:
+                p, (tx, ty) = g.interpolate(d), tangent(g, d)
+                q = Point(p.x + ty * side, p.y - tx * side)
+                if paved.contains(q) or len(tree.query(q.buffer(0.3), predicate="intersects")) or not core.contains(q):
+                    q = None
+            if q:
+                run.append([round(q.x, 1), round(q.y, 1)])
+            else:
+                if len(run) > 1:
+                    runs.append(run)
+                run = []
+    return runs
+
+
 def smooth(points, rounds=3):
     """Chaikin corner cutting."""
     for _ in range(rounds):
@@ -337,13 +382,20 @@ def park_beds(marks_geo, footways):
     return unary_union([central, beds, island, lawns]), [at(0.3, 0.95), at(0.06, 0.88)]
 
 
-def trees(geo, marks_geo, landmarks, paved, buildings, beds, palms):
+def trees(geo, marks_geo, landmarks, road, paved, buildings, beds, palms):
     """Mapped trees and tree rows, plus INVENTED ones filling parks, where the map has none."""
     rng = random.Random(506)
     pts = [g for g, r in geo["land"] if r["class"] == "tree"]
     for g, r in geo["land"]:
         if r["class"] == "tree_row":
             pts += [g.interpolate(d) for d in range(0, int(g.length) + 1, 8)]
+    # Street widths are estimates, so some mapped trees land on the asphalt: move those just past the kerb.
+    edge = road.boundary
+    for i, p in enumerate(pts):
+        if road.contains(p):
+            q = edge.interpolate(edge.project(p))
+            d = p.distance(q) or 1
+            pts[i] = Point(q.x + (q.x - p.x) / d * 1.2, q.y + (q.y - p.y) / d * 1.2)
     parks = [g for g, r in geo["land_use"] if r["class"] == "park" and not name(r).startswith("Plaza") and "Sabana" not in name(r)]
     keep_out = unary_union([paved.buffer(2), *[g.buffer(4) for g in buildings],
                             *[LineString([lm["eye"], marks_geo[lm["id"]].centroid.coords[0]]).buffer(6) for lm in landmarks if lm.get("height") and "eye" in lm],
@@ -380,6 +432,17 @@ def main():
     clip = box((CENTRO[0] - LON0) * KX, (CENTRO[1] - LAT0) * KY, (CENTRO[2] - LON0) * KX, (CENTRO[3] - LAT0) * KY)
     geo = {k: [(local(r), r) for r in rows] for k, rows in raw.items()}
 
+    # The map marks all of Avenida Central's east end as pedestrian; the owner's photos show traffic from Calle 19 on.
+    split = []
+    for g, r in geo["segment"]:
+        if r["class"] == "pedestrian" and name(r).startswith("Avenida Central") and g.bounds[2] > 800:
+            for part, cls in ((g.intersection(box(-5000, -5000, 775, 5000)), "pedestrian"), (g.intersection(box(775, -5000, 5000, 5000)), "residential")):
+                nodes = [(part.project(g.interpolate(c["at"], normalized=True)), g.interpolate(c["at"], normalized=True), c) for c in r["connectors"]]
+                split.append((part, {**r, "id": r["id"] + cls, "class": cls,
+                                     "connectors": [{**c, "at": d / part.length} for d, p, c in nodes if part.distance(p) < 0.5]}))
+        else:
+            split.append((g, r))
+    geo["segment"] = split
     landmarks = json.loads((ROOT / "src/data/landmarks.json").read_text())
     marks, marks_geo, taken = {}, {}, set()
     for lm in landmarks:
@@ -402,7 +465,8 @@ def main():
     # Aerial-image detectors mistake paving, statues and buses for roofs, so ML-only footprints lose to mapped open space and streets.
     open_space = unary_union([g for g, r in geo["land_use"] if r["class"] in ("park", "plaza", "garden")]
                              + [g.buffer(2) for g, r in geo["segment"] if r["class"] in ROAD_W and r["class"] != "service" or r["class"] == "pedestrian"])
-    buildings, solid, stats = [], [], defaultdict(int)
+    buildings, solid, stats, looks = [], [], defaultdict(int), {}
+    painted = json.loads((ROOT / "src/data/looks.json").read_text())
     for g, r in geo["building"]:
         ml = r["sources"][0]["dataset"] != "OpenStreetMap"
         if r["id"] in taken or (r["level"] or 0) < 0 or (ml and g.intersection(open_space).area > g.area * 0.3):
@@ -410,7 +474,10 @@ def main():
             continue
         stats["tagged height" if r["height"] or r["num_floors"] else "estimated height"] += 1
         solid.append(g)
-        buildings += [[round(height(r, g.area) * 10), *p] for p in polys(g)]
+        look = next((k for k in painted if g.contains(Point(k["at"]))), None)
+        if look:
+            looks[len(buildings)] = {k: v for k, v in look.items() if k in ("wall", "roof", "dado", "fascia")}
+        buildings += [[round((look["height"] if look else height(r, g.area)) * 10), *p] for p in polys(g)]
 
     road, walk, ped, named, central = [], [], [], defaultdict(list), []
     for g, r in geo["segment"]:
@@ -438,12 +505,15 @@ def main():
     solid += [marks_geo[lm["id"]] for lm in landmarks if lm.get("height") and lm["id"] in marks_geo]
     segments = [(g, r) for g, r in geo["segment"] if r["subtype"] == "road" and g.length > 4]
     signal_points = [g for g, r in geo["infrastructure"] if r["class"] == "traffic_signals"]
+    if len(looks) != len(painted):
+        sys.exit(f"only {len(looks)} of {len(painted)} painted buildings found")
+    street = street_furniture(segments, solid, paved, lamps(central), signal_points, beds)
     city = {
         "ground": {"sidewalk": polys(unary_union(walk)), "park": polys(unary_union(parks)), "plaza": polys(unary_union(plazas)),
                    "pedestrian": polys(unary_union(ped)), "road": polys(unary_union(road)), "beds": polys(beds), "kerbs": polys(beds.difference(beds.buffer(-0.45)))},
         "buildings": buildings, "landmarks": marks, "streets": street_labels(named), 
-        **street_furniture(segments, solid, paved, lamps(central), signal_points, beds),
-        **trees(geo, marks_geo, landmarks, paved, solid, beds, palms), "horizon": horizon(), "terrain": terrain(marks_geo)}
+        **street, "curbs": kerb_lines(segments, street["zebras"], unary_union(ped)), "poles": utility_poles(segments, solid, paved), "looks": looks,
+        **trees(geo, marks_geo, landmarks, unary_union(road), paved, solid, beds, palms), "horizon": horizon(), "terrain": terrain(marks_geo)}
     out = ROOT / "public/data/city.json"
     out.write_text(json.dumps(city, separators=(",", ":"), ensure_ascii=False))
     print(dict(stats), {k: len(v) for k, v in city.items()}, f"{out.stat().st_size / 1e6:.2f} MB")

@@ -311,6 +311,123 @@ function monumento(k: Kit) {
   for (const [x, z, h] of [[0, 0, 3.4], [0.9, 0.5, 2.7], [-0.9, 0.4, 2.6], [0.4, -0.9, 2.5], [-0.6, -0.8, 2.6]]) k.statue(x, 4, z, h, 0x4d5a48);
 }
 
+/** Corner bar on Calle 21, after the owner's photos: black walls, deep eave, wooden sign boards, billboard frame on the roof. */
+function laFlota(k: Kit, w: number) {
+  const black = 0x26272a, wood = 0xc9a777;
+  k.box(0, 4.1, -7, w + 2.6, 0.3, 16.4, 0x1c1d1f, 'roof');
+  k.gable(0, 4.4, -7, 14, 1.2, 9, 0x8f918f, 'roof');
+  for (const x of [-3, 1.6]) { k.box(x, 0.1, 0.08, 1.4, 2.5, 0.16, 0x111214); k.fence(x, 0.2, 0.2, 1.3, 2.2); }
+  k.box(-0.8, 1.1, 0.08, 1.8, 1.4, 0.16, 0x111214);
+  k.box(0, 2.75, 0.7, w - 0.6, 0.12, 1.4, 0x33353a, 'roof');
+  k.box(0, 0, 0.05, w, 0.8, 0.16, black);
+  const board = (bw: number) => createSign(bw, 1.1, 90, (c, cw, ch) => {
+    c.fillStyle = `#${wood.toString(16)}`;
+    c.fillRect(0, 0, cw, ch);
+    c.strokeStyle = '#a98658';
+    for (let y = 16; y < ch; y += 18) { c.beginPath(); c.moveTo(0, y); c.lineTo(cw, y); c.stroke(); }
+    c.fillStyle = '#17181a';
+    c.font = 'italic 700 66px Georgia, serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('La Flota', cw / 2, ch / 2);
+  });
+  const front = board(4);
+  front.position.set(-0.5, 3.5, 0.24);
+  const side = board(4.4);
+  side.position.set(-w / 2 - 0.24, 3.5, -5);
+  side.rotation.y = -Math.PI / 2;
+  // Billboard frame, left blank.
+  for (const x of [-4, 0, 4]) k.box(x, 4.4, -3, 0.15, 6.6, 0.15, 0x2b2d30, 'roof');
+  k.box(0, 6.4, -2.8, 10, 4.4, 0.2, 0xb9bcc0);
+  k.box(0, 6.2, -2.8, 10.3, 0.2, 0.4, 0x2b2d30, 'roof');
+  return [front, side];
+}
+
+/** Closed La Primavera petrol station: weathered canopies with red and blue bands, chain-link fence, planter bench. */
+function primavera(k: Kit) {
+  const canopy = (x: number, z: number, w: number, d: number, h: number) => {
+    k.box(x, h, z, w, 0.8, d, 0xcfccc4);
+    k.box(x, h + 0.12, z, w + 0.08, 0.18, d + 0.08, 0x2f5a9c);
+    k.box(x, h + 0.46, z, w + 0.08, 0.16, d + 0.08, 0xb23a35);
+    k.box(x, h - 0.02, z, w - 0.3, 0.05, d - 0.3, 0xa59f93, 'roof');
+    for (const s of [-1, 1]) k.cylinder(x + s * w * 0.28, -1, z, 0.28, h + 1, 0xb9b2a4);
+  };
+  canopy(0, -5.5, 11, 8, 4.6);
+  canopy(9, -17, 10, 9, 4.9);
+  k.box(1, -1, -16, 9, 4.4, 5, 0xc6c1b6);
+  k.box(1, 0.6, -13.4, 5, 2, 0.15, 0x33383c, 'glass');
+  for (const x of [-2, 2]) k.box(x, 0, -5.5, 0.7, 1.5, 0.5, 0x9b3b34);
+  // Mesh fence toward the street.
+  for (let x = -8; x <= 9; x += 2.4) k.cylinder(x, -0.5, 1.4, 0.04, 2.7, 0x9da2a5, 'lit', 0.04, 5);
+  for (const y of [0.1, 0.75, 1.4, 2.1]) k.box(0.4, y, 1.4, 17, 0.03, 0.03, 0x9da2a5);
+  for (let i = 0; i < 5; i++) k.cylinder(4 + (i % 3) * 0.9, 0, -1.5 - i * 0.6, 0.3, 0.9, i % 2 ? 0x6e4a35 : 0x2d3236, 'lit', 0.3, 9);
+  k.cylinder(-6.5, 0, 3.6, 1.5, 0.5, 0xb9b3a7, 'lit', 1.7, 18);
+  k.cylinder(-6.5, 0.5, 3.6, 1.4, 0.05, 0x5b4c3c, 'roof', 1.4, 18);
+}
+
+/** Calle 21 row: black timber gable over a terrace, then two white houses with gabled fronts and grey bases. */
+function casasCalle21(k: Kit, w: number) {
+  const white = 0xf0efeb, grey = 0x59606a, black = 0x202225, timber = 0xb98a5a;
+  const x0 = -w / 2 + 4.6;
+  k.box(0, -1, -33, w, 5, 40, 0xa9a59c);
+  for (const s of [-1, 1]) k.box(x0 + s * 4, -1, -0.2, 0.3, 5.4, 0.4, black);
+  k.gable(x0, 4.4, -5, 9, 3, 10.6, black, 'roof');
+  for (let i = 0; i < 9; i++) { const y = 0.25 + i * 0.29; k.box(x0, 4.4 + y, 0.36, (1 - y / 3) * 8.2, 0.12, 0.08, timber); }
+  for (let i = 0; i < 9; i++) k.box(x0 - 3.6 + i * 0.9, 0, 0.1, 0.06, 4.3, 0.06, black);
+  k.box(x0, 0, -4.6, 8, 4.3, 0.2, 0x33372f);
+  for (const o of [-3.2, 2.9]) k.add(new THREE.IcosahedronGeometry(0.75, 1).scale(1, 0.9, 0.8).translate(x0 + o, 0.65, 0.9), 0x47632f);
+  [x0 + 9, x0 + 17.4].forEach((x, i) => {
+    const z = i ? -1.6 : 0;
+    k.box(x, -1, z - 5, 6.4, 5, 10, white);
+    k.box(x, -1, z - 4.95, 6.6, 1.95, 10.1, grey);
+    k.box(x, 3.7, z - 4.9, 7, 0.3, 10.6, white);
+    k.gable(x, 4, z - 5, 6.4, 2.5, 10, white);
+    k.gable(x, 4.15, z - 4.95, 7.4, 2.75, 10.5, 0xb9bbb8, 'roof');
+    k.gable(x, 4.02, z + 0.22, 6.5, 2.45, 0.2, white);
+    k.opening(x, 1.4, z + 0.05, 2.4, 1.8, 0, 'plain', 0xffffff);
+    k.opening(x, 4.6, z + 0.34, 0.7, 1.1, 0, 'plain', 0xffffff);
+    if (i) k.balustrade(x - 4.9, 0, 0, 3.2, false, 0xe9e8e3);
+  });
+}
+
+/** CNFL yard on Calle 21: white two-storey front with blue painted cubes and an orange upright sign. */
+function cnfl(k: Kit, w: number) {
+  const n = 9;
+  for (let i = 0; i <= n; i++) k.box((i / n - 0.5) * w, 0, 0.1, 0.5, 8.6, 0.4, 0xeeeeea);
+  k.box(0, 8.2, 0.1, w, 0.5, 0.5, 0xeeeeea);
+  range(n, w / n).forEach((x, i) => {
+    k.opening(x, 5, 0.05, w / n - 1.8, 2, 0, 'plain', 0xdcdcd8);
+    if (i % 3 === 1) k.box(x, 0, 0.1, 2.4, 2.7, 0.15, 0x4d5257);
+    else k.opening(x, 1.2, 0.05, 2.2, 1.6, 0, 'plain', 0xdcdcd8);
+  });
+  const mural = createSign(w - 1, 1.5, 24, (c, cw, ch) => {
+    c.fillStyle = '#ecece8';
+    c.fillRect(0, 0, cw, ch);
+    for (let i = 0; i < 46; i++) {
+      const [x, y, r] = [((i * 97) % 100) / 100 * cw, 6 + ((i * 61) % 100) / 100 * (ch - 8), 6 + (i % 3) * 2];
+      ['#2f6fc0', '#1d3f86', '#8fc0ea'].forEach((col, side) => {
+        const a = Math.PI / 6 + side * (Math.PI * 2 / 3);
+        c.fillStyle = col;
+        c.beginPath();
+        c.moveTo(x, y);
+        for (const o of [0, Math.PI / 3, (Math.PI * 2) / 3]) c.lineTo(x + Math.cos(a + o) * r, y + Math.sin(a + o) * r);
+        c.fill();
+      });
+    }
+  });
+  mural.position.set(0, 3.9, 0.2);
+  const upright = createSign(1.1, 5, 60, (c, cw, ch) => {
+    c.fillStyle = '#e07a1f';
+    c.fillRect(0, 0, cw, ch);
+    c.fillStyle = '#17336b';
+    c.font = '800 52px system-ui, sans-serif';
+    c.textAlign = 'center';
+    [...'CNFL'].forEach((t, i) => c.fillText(t, cw / 2, 70 + i * 66));
+  });
+  upright.position.set(w / 2 - 6, 5.6, 0.9);
+  return [mural, upright];
+}
+
 const CENTER_QUIOSCO: [number, number] = [-286.8, -53.7];
 const CENTER_TEMPLO: [number, number] = [190.2, 247.2];
 
@@ -319,6 +436,10 @@ export const MODELS: Record<string, Model> = {
   catedral: { facade: [[-232.8, -44.7], [-235.3, -71.4]], base: 10, roof: 0xb3afa6, build: catedral },
   mercado: { facade: [[-591.4, 118.9], [-515, 111.2]], build: mercado },
   'museo-nacional': { facade: [[568, -3], [561.3, -106]], base: 8, roof: 0x9c5a45, build: museoNacional },
+  'la-flota': { facade: [[855, -14], [856, -5]], base: 4.1, roof: 0x55575a, build: laFlota },
+  primavera: { facade: [[870.5, 6], [869, -8]], build: primavera },
+  'casas-c21': { facade: [[858, 19], [861, 44]], build: casasCalle21 },
+  cnfl: { facade: [[874, 68], [870, 26]], base: 8.2, roof: 0x7f8a88, build: cnfl },
   monumento: { facade: [[680, 154], [680, 154]], build: monumento },
   tse: { facade: [[536.8, 116], [542, 186.2]], base: 14, roof: 0x9a9890 },
   asamblea: { facade: [[553, 77.5], [506.3, 80.7]] },

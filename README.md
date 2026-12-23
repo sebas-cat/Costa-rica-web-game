@@ -6,6 +6,7 @@ Loop 3: facades, paving, road markings, streetlamps, photo-based landmark fronts
 Loop 4: terrain, Blender-made landmarks, fewer draw calls.
 Loop 5: Melico Salazar, Hotel Aurola and Parque España from photos.
 Loop 6: street objects, pitched roofs, Asamblea, TSE, Banco Nacional and Parque Nacional.
+Loop 7: Barrio La California, and more realistic buildings, trees, vehicles, streets and sky.
 
 ```bash
 npm install
@@ -25,6 +26,7 @@ scripts/build_city.py     Real map data -> public/data/city.json
 scripts/blender/          Blender models -> public/models/*.glb
 public/data/city.json     Generated. Do not edit by hand
 src/data/landmarks.json   Landmark names, heights, colours, viewpoints. Edit this to tune landmarks
+src/data/looks.json       Real colours for photographed buildings, by map position
 src/geo.ts                Coordinate frame and data types
 src/world/                Ground, buildings, lamps, trees, horizon
 src/world/landmarkModels.ts  Landmark architecture, assembled from parts in kit.ts
@@ -34,14 +36,16 @@ src/ui/                   Control panel
 docs/SPATIAL_REFERENCE.md Coordinates, sources and confidence levels
 ```
 
-A landmark's height, colour and viewpoint apply on reload. Changing its `match` or `rect` needs a rerun of `scripts/build_city.py`.
+A landmark's height, colour and viewpoint apply on reload. Changing its `match` or `rect`, or `looks.json`, needs a rerun of `scripts/build_city.py`.
 
 ## Blender models
 
 Blender itself is not needed; its Python package is enough. It requires Python 3.13.
 
 ```bash
-pip install bpy==5.3.1 && python scripts/blender/landmarks.py
+pip install bpy==5.3.1
+python scripts/blender/landmarks.py
+python scripts/blender/vehicles.py
 ```
 
 To use a model made by hand, export it to `public/models/<landmark id>.glb`, name its materials `lit_*`, `roof_*` or

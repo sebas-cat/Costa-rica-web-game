@@ -72,7 +72,7 @@ function mass(polys: Polygon[], lm: Landmark, terrain: Terrain, imported?: THREE
   const base = model ? model.base : lm.height;
   if (base) {
     const b = new PolyBuilder(terrain);
-    for (const p of polys) b.extrude(p, base, new THREE.Color(lm.color), 0, new THREE.Color(model?.roof ?? lm.roof ?? lm.color));
+    for (const p of polys) b.extrude(p, base, new THREE.Color(lm.color), { roof: new THREE.Color(model?.roof ?? lm.roof ?? lm.color) });
     group.add(new THREE.Mesh(b.build(), material));
   }
   if (model) group.add(placeModel(model, material, terrain, lm.length, imported));

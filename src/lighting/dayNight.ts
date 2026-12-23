@@ -11,6 +11,8 @@ export const DAY_NIGHT = {
 
 /** Shared by every material that lights up after dark: 0 by day, 1 at night. */
 export const nightUniform = { value: 0 };
+/** Sky colours, also reflected in windows. */
+export const skyUniforms = { top: { value: new THREE.Color() }, horizon: { value: new THREE.Color() } };
 
 interface Look { alt: number; top: number; horizon: number; light: number; power: number; ambient: number; hills: number }
 // Keyed by sun altitude in degrees. Below -4 the directional light is the moon.
@@ -43,12 +45,24 @@ export class DayNight {
     this.light.shadow.mapSize.set(size, size);
     this.sky = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, depthTest: false,
-      uniforms: { top: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, sun: { value: new THREE.Vector3() }, glow: { value: new THREE.Color() } },
+      uniforms: { ...skyUniforms, night: nightUniform, sun: { value: new THREE.Vector3() }, glow: { value: new THREE.Color() } },
       vertexShader: `varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); }`,
-      fragmentShader: `uniform vec3 top, horizon, sun, glow; varying vec3 vDir;
+      fragmentShader: `uniform vec3 top, horizon, sun, glow; uniform float night; varying vec3 vDir;
+        float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+        float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+          return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+        float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * noise(p); p = p * 2.03 + 17.; a *= .5; } return s; }
         void main(){ vec3 d = normalize(vDir); float s = max(dot(d, sun), 0.);
           vec3 c = mix(horizon, top, pow(clamp(d.y * 1.6, 0., 1.), .55));
           c += glow * (pow(s, 6.) * .18 + smoothstep(.9994, .9997, s) * 3.);
+          // Cumulus over the valley, projected on a flat layer.
+          if (d.y > .02) {
+            vec2 p = d.xz / (d.y + .12) * 1.6;
+            float n = fbm(p), cover = smoothstep(.5, .72, n) * smoothstep(.02, .16, d.y);
+            float shade = smoothstep(.45, .85, fbm(p + sun.xz * .12));
+            vec3 white = mix(vec3(1.05), horizon * 1.1, .25) * (1. - .28 * shade) + glow * pow(s, 4.) * .25;
+            c = mix(c, mix(white * (.35 + .65 * max(max(horizon.r, horizon.g), horizon.b)), horizon * .5, night), cover * mix(.9, .35, night));
+          }
           gl_FragColor = vec4(c, 1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
