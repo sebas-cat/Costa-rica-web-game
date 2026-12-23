@@ -74,6 +74,18 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Mercado de la Coca-Cola | -986 | -274 | 92 x 64 | 9.93577, -84.08599 |
 | Amor de Barrio | 847 | -90 | 36 x 17 | 9.93412, -84.06928 |
 | Casa Félix | 818 | -6 | 20 x 35 | 9.93336, -84.06955 |
+| Biblioteca Nacional | 621 | -247 | 77 x 39 | 9.93553, -84.07134 |
+| Sistema Nacional de Bibliotecas | 672 | -241 | 30 x 32 | 9.93548, -84.07087 |
+| Edificio Sasso | 908 | -84 | 65 x 23 | 9.93406, -84.06873 |
+| Drink or Die y Vintage Archive | 849 | -58 | 29 x 28 | 9.93382, -84.06926 |
+| House Pub y Butt's | 822 | -60 | 28 x 28 | 9.93385, -84.06950 |
+| Edificio angosto, Avenida 1 | 827 | -101 | 9 x 32 | 9.93422, -84.06946 |
+| Parqueo, Avenida 1 | 806 | -103 | 39 x 34 | 9.93423, -84.06965 |
+| Mocapan y Casa Josefino | 813 | -141 | 46 x 25 | 9.93457, -84.06959 |
+| Esquina del mural, Calle 19 | 801 | -158 | 22 x 22 | 9.93473, -84.06970 |
+| Bodegas junto a la línea del tren | 822 | -243 | 45 x 33 | 9.93550, -84.06950 |
+| Portal del CENAC | 564 | -238 | 11 x 11 | 9.93545, -84.07186 |
+| Columnata de la Libertad Electoral | 556 | -197 | 21 x 21 | 9.93508, -84.07193 |
 
 ## Layout
 
@@ -126,6 +138,9 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Estación al Atlántico, Estadio Nacional | From published photos on mapped outlines. Stadium roof folds, seat pattern and entrance side (west) approximate | Medium |
 | Torre SER Escalante | Drawn finished, from the developer's picture | Medium |
 | Parque Francia | Round bench and tiles from owner photos; path lines and hedges by rule | Medium |
+| Biblioteca Nacional, its office wing, Edificio Sasso, Avenida 1 bars, Mocapan, Calle 19 mural corner, railway warehouses | Fronts from owner Street View screenshots (May 2024) on mapped outlines; order of the bars confirmed by mapped place names. Heights estimated, rear sides plain | High / Medium |
+| CENAC gate and walls, Libertad Electoral colonnade | From owner screenshots; not in the map data, so placed by eye at the corner of Avenida 3 and Calle 15 | Medium |
+| Murals and graffiti | Same colours and places, simplified or invented shapes and words | **Low** |
 | Amor de Barrio, Casa Félix | Street fronts from owner photos on mapped outlines (tagged Teatro La Esquina and Hotel La California); rear sides plain | High / Medium |
 | Hospital Nacional de Niños | Fronts from owner photos. Which streets they face is assumed: coloured front to Paseo Colón, emergencies to Calle 20 | Medium |
 | Edificio de Especialidades | Pink tower from an owner photo; position at the northwest of the hospital block and heights assumed | **Low** |

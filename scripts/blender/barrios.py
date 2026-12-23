@@ -26,6 +26,12 @@ COLORS.update({
     "lit_chalk": 0xF3F2EE, "lit_chalktrim": 0xFFFFFF, "roof_domered": 0x9A3C3C, "roof_darkglass": 0x23282B,
     "lit_slate": 0x6E6E6C, "lit_slatelight": 0x7D7D7A, "lit_slatedark": 0x626261, "roof_seam": 0x4A4A49, "roof_black": 0x222426, "lit_yellowframe": 0xE8C22E, "lit_timberlight": 0xC79C6B,
     "lit_peach": 0xE3CBB8, "lit_peachlight": 0xEDDCCB, "lit_ochrestone": 0xC6BA98, "glass_blue": 0x4A6FA0, "glass_amber": 0xB98A3E, "glass_rose": 0x8A4550,
+    "lit_basaltdark": 0x625E5A, "lit_basaltmid": 0x807B76, "lit_basaltgrey": 0x928D87, "lit_basaltbrown": 0x786F66, "lit_shuttershade": 0x6E7373, "roof_shutterbox": 0x3A3D42,
+    "lit_wire": 0x8D9294, "lit_aggregate": 0x6B6259, "lit_aggregatelight": 0x7A7067, "lit_goldframe": 0xB69A52, "lit_muralgold": 0xB9A048, "lit_palewall": 0xD6D3CD, "lit_taupe": 0x9A8C7F, "lit_bluetower": 0x4C93BC,
+    "lit_tagpeach": 0xE0906A, "lit_tagpurple": 0x4A3560, "lit_tagpink": 0xD08AA2, "lit_tagnavy": 0x2C4766, "lit_greentile": 0x3FBF92, "lit_greenjoint": 0x319B76, "lit_greyhouse": 0x9EA4AA, "lit_blackpaint": 0x33353A,
+    "lit_slateblue": 0x4B515E, "lit_tan": 0xCDA66C, "lit_goatblue": 0x5B7396, "lit_faded": 0xAF6C66, "lit_pubred": 0xA5403A, "lit_plankbrown": 0x5E3F30, "lit_oldyellow": 0xC9B88A, "lit_awningblue": 0x4A5C85,
+    "lit_greentrim": 0x5E8A72, "lit_muralblue": 0x3E86A8, "lit_muralsky": 0x9CC3D4, "lit_greenmural": 0x57A255, "lit_ochrewall": 0x92704A, "lit_ochredark": 0x7A5C3E, "lit_carvedstone": 0x9A8B76, "lit_carvedlight": 0xB3977F,
+    "lit_whitestone": 0xE6E3DB, "lit_plazastone": 0xA59B8E, "lit_bluestep": 0x9FA8B0, "lit_bronzebrown": 0x8A6450,
     "lit_darkconcrete": 0x7F7F7B, "lit_railyellow": 0xE5C21F, "lit_slat": 0xC08A48, "lit_slatlight": 0xD2A05C, "lit_slatdark": 0xA47238, "roof_frost": 0xC9CDCB,
     "lit_plum": 0x50475A, "lit_teal": 0x1F8C78, "lit_tealdark": 0x16695A, "lit_mastblue": 0x76808F, "lit_bingreen": 0x2F9A4A,
     "lit_kidyellow": 0xE8B23A, "lit_kidgreen": 0x8DBB45, "lit_kidblue": 0x2F86C4, "lit_kidorange": 0xD97B3A, "lit_kidred": 0xB8403C, "lit_kidindigo": 0x45459F, "lit_kidteal": 0x23808A, "lit_kidsky": 0x5FB4DA,
@@ -47,8 +53,14 @@ class Site:
         self.w = math.hypot(c - a, d - b)
         ux, uy = (c - a) / self.w, (d - b) / self.w
         mx, my = (a + c) / 2, (b + d) / 2
+        self.loc = lambda x, y: ((x - mx) * ux + (y - my) * uy, -(x - mx) * uy + (y - my) * ux)
         rings = CITY[key][0]
         self.rings = [[((x - mx) * ux + (y - my) * uy, -(x - mx) * uy + (y - my) * ux) for x, y in zip((v / 10 for v in r[::2]), (v / 10 for v in r[1::2]))] for r in rings]
+
+    def edge(self, left, right):
+        """Frame and length of a wall between two map points, given left to right as seen from outside."""
+        (ax, ay), (bx, by) = self.loc(*left), self.loc(*right)
+        return wall_frame((ax + bx) / 2, (ay + by) / 2, math.degrees(math.atan2(by - ay, bx - ax))), math.dist((ax, ay), (bx, by))
 
     def block(self, top, mat, base=-FOOT):
         """Solid with the outline's courtyards left open."""
@@ -1465,9 +1477,13 @@ def amor(d=13.6):
     # West stair tower, and the glazed one on Calle 21 with a concrete fin and yellow edge.
     box(-w / 2 + 2.9, 4, -FOOT, 5.8, 9.4, FOOT + 13.6, C)
     f = wall_frame(-w / 2 + 2.9, -0.7, 0)
-    fbox(f, 1.4, 5.3, 2.4, 7.7, 0.02, 0.05, K)
-    for v in (7.4, 10.4):
-        fbox(f, -1.5, v, 1, 0.8, 0.02, 0.05, "glass_pane")
+    for q in range(1, 5):
+        fbox(f, q * 1.16 - 2.9, 0, 0.05, 13.6, 0, 0.03, K)
+    fbox(f, 0.5, 6.9, 4.4, 1, 0.02, 0.06, "glass_pane")
+    for q in range(5):
+        fbox(f, -1.7 + q * 1.1, 6.9, 0.08, 1, 0.08, 0.05, K)
+    prism([(0, 4.15), (1.9, 4.5), (1.9, 5.1), (0, 5.3)], 5.9, C, lambda a, b, z: f(-2.95 + z, b, a))
+    shutter(f, 0.5, 0, 4.2, 3, "lit_blackpaint")
     box(w / 2 - 2, d - 2.6, -FOOT, 6, 5.2, FOOT + 14.2, C)
     f = wall_frame(w / 2 + 1, d - 2.6, 90)
     fbox(f, 0.9, 5.2, 3.2, 8.6, 0.02, 0.05, "glass_pane")
@@ -1583,6 +1599,785 @@ def casafelix():
     export("casafelix")
 
 
+
+def rubble(f, n, v0, v1, seed=0):
+    """Dark volcanic stone wall: irregular lighter and darker stones."""
+    fbox(f, 0, v0, n, v1 - v0, 0, 0.05, "lit_basaltdark")
+    cols, rows = max(1, round(n / 1.35)), max(1, round((v1 - v0) / 0.85))
+    for i in range(cols):
+        for j in range(rows):
+            k = (i * 7919 + j * 104729 + seed) % 97
+            a, c = n / cols, (v1 - v0) / rows
+            u, v = (i + 0.5) * a - n / 2 + (k % 5 - 2) * 0.04, v0 + (j + 0.5) * c
+            pts = [((a * 0.47 - 0.05 * ((k >> q) % 3)) * math.cos(t), (c * 0.52 - 0.04 * ((k >> q) % 2)) * math.sin(t)) for q, t in enumerate(around(6, 0.3 + k % 4 * 0.2))]
+            prism(pts, 0.03 + 0.012 * (k % 4), ("lit_basaltmid", "lit_basaltgrey", "lit_basaltmid", "lit_basaltbrown")[k % 4], lambda p, q, o: f(max(-n / 2, min(n / 2, u + p)), max(v0, min(v1, v + q)), 0.05 + o))
+
+
+def shutter(f, u, v, w, h, mat="sheet_shutter", out=0.02):
+    """Roller shutter with its box."""
+    fbox(f, u, v, w, h, out, 0.05, mat)
+    for q in range(1, int(h / 0.28)):
+        fbox(f, u, v + q * 0.28, w, 0.03, out + 0.05, 0.02, "lit_shuttershade")
+    fbox(f, u, v + h, w + 0.2, 0.42, out, 0.4, "roof_shutterbox", 0.04)
+
+
+def bars(f, u, v, w, h, out=0.02, mat="roof_iron", step=0.2):
+    """Dark window behind security bars."""
+    fbox(f, u, v, w, h, out, 0.05, "glass_pane")
+    for q in range(max(2, round(w / step))):
+        fbox(f, u + ((q + 0.5) / max(2, round(w / step)) - 0.5) * w, v, 0.035, h, out + 0.1, 0.04, mat)
+    for q in (0, 0.5, 1):
+        fbox(f, u, v + q * h - 0.02, w + 0.06, 0.05, out + 0.1, 0.05, mat)
+
+
+def tag(f, u, v, w, h, fill, line, out=0.03, seed=1):
+    """Spray-painted lettering: a fat outline, a fill leaning over it, and a highlight. The words are invented."""
+    text = ("SOL", "RIO", "SJO", "PURA", "NOVA", "CALI")[seed % 6]
+    size = h * 1.3
+    lean = lambda k, dy: (lambda a, b, o: f(u + (a - u) * min(1.25, w / (len(text) * size * 0.62)) * k + (b - v) * 0.22, b + dy, o))
+    for du, dv in ((-0.05, 0), (0.05, 0), (0, 0.05), (0, -0.05), (0.09, -0.08)):
+        lettering(lean(1, dv * h), text, u + du * h, v + h * 0.03, out, size, line)
+    lettering(lean(1, 0), text, u, v + h * 0.03, out + 0.03, size, fill)
+
+
+def mesh_fence(f, n, h, v=0.0, mat="lit_wire"):
+    for i in range(round(n / 2.4) + 1):
+        fbox(f, (i / round(n / 2.4) - 0.5) * n, v - 1, 0.07, h + 1, 0, 0.07, mat)
+    for q in (0.05, h / 2, h):
+        fbox(f, 0, v + q, n, 0.05, 0.01, 0.05, mat)
+    for i in range(int(n / 0.6)):
+        for d in (-1, 1):
+            u = (i + 0.5) * 0.6 - n / 2
+            prism([(u - d * 0.5, v), (u - d * 0.5 + 0.03, v), (u + d * 0.5 + 0.03, v + h), (u + d * 0.5, v + h)][::d], 0.015, mat, lambda a, b, o: f(max(-n / 2, min(n / 2, a)), b, 0.03 + o))
+
+
+def parked(x, y, turn, paint):
+    """Plain car for private yards."""
+    f = wall_frame(x, y, turn)
+    fbox(f, 0, 0.3, 4.1, 0.6, -0.85, 1.7, paint, 0.1)
+    prism([(-1.4, 0.88), (1.1, 0.88), (0.7, 1.42), (-1.1, 1.42)], 1.5, "roof_side", lambda a, b, o: f(a, b, o - 0.75))
+    fbox(f, -0.2, 1.4, 1.75, 0.06, -0.72, 1.44, paint)
+    for u in (-1.25, 1.25):
+        for o in (-0.88, 0.74):
+            disc(f, u, 0.32, 0.32, o, 0.14, "roof_side", 12)
+
+
+def biblioteca():
+    """Biblioteca Nacional, 1971: volcanic stone base with iron railing, gold-framed glass behind dark lattice screens, two ribbed concrete floors overhanging."""
+    reset()
+    s = Site("biblioteca")
+    w, d, T = s.w, 34.2, 2.4
+    A, Au = "lit_aggregate", "lit_goldframe"
+    s.block(T, "lit_basaltdark")
+    front, west, east = wall_frame(0, 0, 0), wall_frame(-w / 2, d / 2, 270), wall_frame(w / 2, d / 2, 90)
+    rubble(front, w, -2.6, T)
+    rubble(west, d, -3.4, T, 5)
+    for f, n in ((front, w), (west, d), (east, d)):
+        fbox(f, 0, T, n, 0.12, -0.35, 0.45, "lit_basaltgrey")
+        for i in range(int(n / 0.28)):
+            u = (i + 0.5) * 0.28 - n / 2
+            if f is not east and (f is not front or abs(u) > 5.4):
+                fbox(f, u, T, 0.035, 1.05, -0.15, 0.035, "roof_iron")
+        for q in (0.15, 0.75, 1.05):
+            for sx in (-1, 1):
+                fbox(f, sx * (n / 4 + 2.7) if f is front else sx * n / 4, T + q, n / 2 - 5.4 if f is front else n / 2, 0.05, -0.16, 0.05, "roof_iron")
+    # Ground floor: gold frame, glass and lattice screens.
+    box(0, d / 2 + 1.4, T, w - 5, d - 5, 6.1, "roof_side")
+    for f, n in ((wall_frame(0, 3.9, 0), w - 5), (wall_frame(-w / 2 + 2.5, d / 2 + 1.4, 270), d - 5)):
+        k = round(n / 5.8)
+        fbox(f, 0, T, n, 0.7, 0, 0.12, Au)
+        for i, u in enumerate(spread(k, n)):
+            if n > 40 and abs(u) < 4.5:
+                continue
+            fbox(f, u, T + 0.7, n / k - 0.3, 5, 0.02, 0.05, "glass_pane")
+            fbox(f, u - n / k / 2, T, 0.55, 6.1, 0, 0.5, Au if i % 2 else "roof_side")
+            for q in (-0.25, 0.25):
+                fbox(f, u + q * n / k, T + 0.7, 0.07, 5, 0.07, 0.07, Au)
+            for v in (1.9, 3.4, 4.8):
+                fbox(f, u, T + v, n / k - 0.4, 0.07, 0.07, 0.07, Au)
+            # Screen hung in front.
+            sw, sh, v0 = n / k - 1, 2.6, T + 1.9
+            for q in (0, 1):
+                fbox(f, u, v0 + q * sh, sw, 0.1, 1.5, 0.1, "roof_iron")
+                fbox(f, u + (q - 0.5) * sw, v0, 0.1, sh + 0.05, 1.5, 0.1, "roof_iron")
+            for q in (-0.28, 0.28):
+                fbox(f, u + q * sw, v0 + sh, 0.13, 1.7, 1.5, 0.1, "roof_iron")
+            cols, rows = 7, 5
+            for a in range(cols):
+                for c in range(rows):
+                    x, y = u + ((a + 0.5) / cols - 0.5) * sw, v0 + (c + 0.5) * sh / rows
+                    for m in (-1, 1):
+                        ax, ay = sw / cols / 2 * m, sh / rows / 2
+                        prism([(x - ax, y - ay - 0.05), (x + ax, y + ay - 0.05), (x + ax, y + ay + 0.05), (x - ax, y - ay + 0.05)][::m], 0.05, "roof_iron", lambda p, q, o: f(p, q, 1.52 + o))
+    # Two upper floors in halves either side of the entrance, over a white soffit.
+    z0, z1 = 8.75, 14.6
+    halves = [(-1, -w / 2 - 1.4, -5), (1, 5, w / 2 + 1.4)]
+    box(0, 9 + d / 2, z0, 12, d - 18, z1 - z0 - 0.3, A)
+    for sx, x0, x1 in halves:
+        cx, hw = (x0 + x1) / 2, x1 - x0
+        box(cx, d / 2 - 0.3, z0, hw, d + 2, z1 - z0, A)
+        box(cx, d / 2 - 0.3, z0 - 0.28, hw - 0.9, d + 1.1, 0.3, "lit_white")
+        box(cx, d / 2 - 0.3, z1, hw + 0.5, d + 2.5, 0.14, "roof_slab")
+        y0, y1 = -1.3, d + 0.7
+        sides = [(wall_frame(cx, y0, 0), hw), (wall_frame(cx, y1, 180), hw)]
+        sides.append((wall_frame(x0, d / 2 - 0.3, 270) if sx < 0 else wall_frame(x1, d / 2 - 0.3, 90), d + 2))
+        sides.append((wall_frame(x1, 4, 90) if sx < 0 else wall_frame(x0, 4, 270), 10.6))
+        for f, n in sides:
+            k = round(n / 1.55)
+            for i in range(k + 1):
+                u = (i / k - 0.5) * (n - 0.2)
+                fbox(f, u, z0 - 0.4, 0.2, z1 - z0 + 0.4, 0, 0.36, A)
+                if i < k:
+                    m = u + n / k / 2
+                    for v in (z0 - 0.02, z0 + 2.85, z1 - 0.16):
+                        fbox(f, m, v, n / k, 0.16, 0, 0.24, "lit_aggregatelight")
+                    # Scalloped lower edge.
+                    prism([(-0.6, 0), (0.6, 0), (0.42, -0.24), (-0.42, -0.24)], 0.22, A, lambda a, b, o: f(m + a, z0 + b, o))
+                    for v in (z0 + 0.75, z0 + 3.6):
+                        fbox(f, m, v, 0.52, 1.6, 0, 0.1, Au)
+                        fbox(f, m, v + 0.08, 0.36, 1.44, 0.1, 0.03, "glass_pane")
+    # Entrance: tall glass between gold pillars, burst mural, white beam.
+    f = wall_frame(0, 3.4, 0)
+    fbox(f, 0, T, 9.6, 11.6, 0, 0.1, "glass_pane")
+    for u in (-4.8, -2.4, 0, 2.4, 4.8):
+        fbox(f, u, T, 0.1, 11.6, 0.1, 0.1, Au)
+    for v in range(1, 8):
+        fbox(f, 0, T + v * 1.5, 9.6, 0.09, 0.1, 0.1, Au)
+    for u in (-3.6, 3.6):
+        fbox(f, u, T, 0.9, 12.2, 2.6, 0.9, Au)
+    fbox(f, 0, 8.3, 10, 0.9, 0.2, 0.4, "lit_white")
+    fbox(f, 0, 14, 10.4, 0.5, 0, 3.6, "lit_white")
+    fbox(f, 0, 7.5, 3.6, 4.2, 2.9, 0.15, "lit_cement")
+    fbox(f, 0, 7.65, 3.3, 3.9, 3.05, 0.03, "lit_muralgold")
+    for i, t in enumerate(around(22)):
+        l = 1.1 + 0.55 * ((i * 7) % 4) / 3
+        prism([(0.16 * math.cos(t + 1.5), 0.16 * math.sin(t + 1.5)), (l * math.cos(t), l * math.sin(t)), (0.16 * math.cos(t - 1.5), 0.16 * math.sin(t - 1.5))], 0.03, "lit_white" if i % 2 else "lit_cement", lambda a, b, o: f(a, 9.6 + b, 3.08 + o))
+    # Wide white steps with gold handrails.
+    steps = 13
+    for i in range(steps):
+        box(0, -2.6 + i * 0.4 - 0.2, -FOOT, 17 - i * 0.55, 5.4 - i * 0.4 + 0.4, FOOT + (i + 1) * T / steps, "lit_step")
+    for sx in (-1, 1):
+        prism([(-5, 1), (0, T + 1), (0, T + 1.12), (-5, 1.12)], 0.14, Au, lambda a, b, o: (sx * 2.9 + o, a, b))
+        for y in (-4.6, -2.4, -0.3):
+            box(sx * 2.95, y, 0, 0.07, 0.07, 1 + T * (y + 5) / 5, "roof_iron")
+    # Calle 15 side: little yellow canopies over red grilles in the stone.
+    for u in spread(6, d - 4):
+        fbox(west, u, 0.4, 2, 0.22, 0.1, 0.9, "lit_goldframe")
+        fbox(west, u, -1.5, 1.3, 1.7, 0.1, 0.05, "lit_cement")
+        for q in range(4):
+            prism([(0.12, -1.3 + q * 0.28), (0.6, -1.5 + q * 0.28), (0.6, -1.42 + q * 0.28), (0.12, -1.22 + q * 0.28)], 1.2, "lit_kidred", lambda a, b, o: west(u - 0.6 + o, b, a))
+    flag(6.5, -1.2, 6)
+    export("biblioteca")
+
+
+def sinabi():
+    """Library offices beside it: pale walls, wide brown parapet, barred strip windows, blue stair tower; painted panel on the pavement."""
+    reset()
+    s = Site("sinabi")
+    s.block(9.4, "lit_palewall")
+    s.block(9.5, "roof_slab", 9.4)
+    for f, n, (x, y) in s.walls(6):
+        fbox(f, 0, 7.9, n + 1, 1.9, 0, 0.75, "lit_taupe")
+        k = max(1, round(n / 6))
+        for u in spread(k, n):
+            for v in (3, 6.2):
+                bars(f, u, v, n / k - 1.4, 1.3)
+            fbox(f, u, 0.3, n / k - 1.4, 1.3, 0.02, 0.05, "glass_pane")
+            fbox(f, u - n / k / 2 + 0.1, 0, 0.12, 7.9, 0, 0.04, "lit_cement")
+    box(-4.5, 0.6, -FOOT, 4.2, 4.4, FOOT + 11.9, "lit_bluetower")
+    f = wall_frame(-2.4, 0.6, 90)
+    for v in (3.4, 7.2):
+        bars(f, -1, v, 1, 1.3)
+    f = wall_frame(0, 0, 0)
+    fbox(f, -9, 2.7, 4.6, 0.9, 0, 1.6, "lit_taupe")
+    fbox(f, -9, 0, 3.4, 2.7, 0.1, 0.05, "roof_side")
+    # Low stone wall and iron fence to the corner of Calle 17.
+    g = wall_frame(6, -2.6, 0)
+    fbox(g, 0, -FOOT, 16, FOOT + 0.7, -0.35, 0.35, "lit_basaltdark")
+    rubble(g, 16, -0.4, 0.7, 3)
+    for i in range(80):
+        fbox(g, (i - 39.5) * 0.2, 0.7, 0.03, 1.5, -0.2, 0.03, "roof_iron")
+    for v in (0.95, 1.9):
+        fbox(g, 0, v, 16, 0.05, -0.21, 0.05, "roof_iron")
+    # Advertising panel, painted orange, with a tag.
+    p = wall_frame(3, -5.6, 14)
+    fbox(p, 0, 0.8, 3.3, 3.6, -0.2, 0.4, "lit_cement")
+    fbox(p, 0, 0.95, 3, 3.3, 0.2, 0.02, "lit_kidorange")
+    prism([(0.1, 0), (1.5, 0), (1.5, 3.3), (1.25, 2.3), (0.6, 1.3)], 0.02, "lit_cream", lambda a, b, o: p(a, 0.95 + b, 0.22 + o))
+    tag(p, 0, 1.15, 2.6, 1, "lit_tagpeach", "lit_tagpurple", 0.24)
+    for u in (-1.1, 1.1):
+        fbox(p, u, -1, 0.8, 1.8, -0.2, 0.4, "lit_cement")
+    export("sinabi")
+
+
+def sasso():
+    """Edificio Sasso, corner of Calle 21: white slab block with grouped windows; corner shop in green tile over a red band."""
+    reset()
+    s = Site("sasso")
+    w, d = s.w, 16.5
+    W = "lit_offwhite"
+    shop = 13.5
+    x0 = -w / 2 + 11
+    box((x0 + w / 2) / 2, d / 2, -FOOT, w / 2 - x0, d, FOOT + 19.6, W)
+    box((x0 + w / 2) / 2, d / 2, 19.6, w / 2 - x0 + 1, d + 1, 0.4, W)
+    for f, n in ((wall_frame((x0 + w / 2) / 2, 0, 0), w / 2 - x0), (wall_frame((x0 + w / 2) / 2, d, 180), w / 2 - x0), (wall_frame(x0, d / 2, 270), d), (wall_frame(w / 2, d / 2, 90), d)):
+        k = round(n / 8.2)
+        for u in spread(k, n):
+            for q in range(4):
+                v = 7.2 + q * 3.1
+                fbox(f, u, v - 0.25, n / k, 0.22, 0, 0.16, W)
+                for du, ww in ((-0.27, 2.6), (0.23, 2.6)):
+                    fbox(f, u + du * n / k, v, ww, 1.7, 0.01, 0.05, "glass_pane")
+                    for m in (-1, 0, 1):
+                        fbox(f, u + du * n / k + m * ww / 3, v, 0.07, 1.7, 0.06, 0.05, "lit_white")
+                for du in (-0.02, 0.45):
+                    fbox(f, u + du * n / k, v, 1.3, 1.65, 0.01, 0.05, "lit_cement")
+            if f is not None:
+                shutter(f, u - 1.9, 0, 3.2, 2.7)
+                fbox(f, u + 1.9, 0, 3.2, 2.7, 0.02, 0.05, "glass_pane")
+        fbox(f, 0, 3.7, n, 0.5, 0, 0.9, "lit_cement")
+        fbox(f, 0, 4.7, n, 1.2, 0.01, 0.05, "glass_pane")
+    # Corner shop.
+    cx = -w / 2 + shop / 2
+    box(cx - 0.3, d / 2 - 0.2, -FOOT, shop + 0.6, d + 1.2, FOOT + 2.9, "roof_side")
+    box(cx - 0.4, d / 2 - 0.2, 2.9, shop + 1.2, d + 1.8, 0.35, "lit_kidred")
+    box(cx - 0.3, d / 2 - 0.2, 3.25, shop + 0.6, d + 1.2, 3.1, "lit_greentile")
+    for f, n in ((wall_frame(cx - 0.3, -0.8, 0), shop + 0.6), (wall_frame(-w / 2 - 0.6, d / 2 - 0.2, 270), d + 1.2)):
+        for q in range(1, 10):
+            fbox(f, 0, 3.25 + q * 0.31, n, 0.025, 0, 0.012, "lit_greenjoint")
+        for q in range(int(n / 0.62)):
+            fbox(f, (q + 0.5) * 0.62 - n / 2, 3.25, 0.025, 3.1, 0, 0.012, "lit_greenjoint")
+        for i, u in enumerate(spread(round(n / 2.7), n)):
+            fbox(f, u, 0.75, 2.3, 1.95, 0.01, 0.05, "glass_pane")
+            fbox(f, u, 0.85, 1.9, 1.7, 0.06, 0.02, "lit_kidyellow" if i % 3 != 2 else "lit_cement")
+            disc(f, u - 0.35, 1.9, 0.5, 0.08, 0.02, "lit_kidblue" if i % 2 else "lit_kidred", 14)
+            for q in range(6):
+                fbox(f, u, 0.9 + q * 0.32, 2.2, 0.05, 0.11, 0.02, "lit_white")
+    export("sasso")
+
+
+def drinkordie():
+    """South side of Avenida 1, from Calle 21: Drink or Die, the grey Vintage Archive house with its red fascia, a corrugated lock-up."""
+    reset()
+    s = Site("av1-bares")
+    w, d = s.w, 25.4
+    f = wall_frame(0, 0, 0)
+    G, K = "lit_greyhouse", "lit_blackpaint"
+    # Drink or Die.
+    a, b = -w / 2, -w / 2 + 8.2
+    m = (a + b) / 2
+    box(m, d / 2, -FOOT, b - a, d, FOOT + 5.4, "lit_slateblue")
+    fbox(f, m, 5.2, b - a, 0.35, 0, 0.7, "lit_cement")
+    fbox(f, m, 3.1, b - a, 0.35, 0, 1.3, "roof_shutterbox")
+    fbox(f, m, -1, b - a, 4.1, 0, 0.1, K)
+    for i, u in enumerate(m + q for q in spread(3, b - a)):
+        ww = (b - a) / 3 - 0.35
+        v0 = 0 if i == 1 else 0.6
+        shutter(f, u, v0, ww, 2.05 - v0, K, 0.1)
+        fbox(f, u, 2.2, ww, 0.7, 0.11, 0.05, K)
+        if i != 1:
+            for k in range(3):
+                disc(f, u - 0.5 + k * 0.5, 1.75 - 0.1 * k, 0.28, 0.17, 0.02, "lit_tan", 12)
+            prism([(-0.55, 1.5), (0.55, 1.5), (0.08, 0.75), (-0.08, 0.75)], 0.02, "lit_tan", lambda p, q, o: f(u + p, q, 0.18 + o))
+            for k in range(4):
+                prism([(-0.9, 0.7 + k * 0.1), (0.9, 0.95 - k * 0.06), (0.9, 0.98 - k * 0.06), (-0.9, 0.73 + k * 0.1)], 0.02, "lit_tan", lambda p, q, o: f(u + p, q, 0.17 + o))
+        else:
+            prism([(-0.5, 0.75), (0.1, 0.55), (0.75, 1.1), (0.4, 1.65), (-0.45, 1.6)], 0.02, "lit_goatblue", lambda p, q, o: f(u + p, q, 0.18 + o))
+            prism([(-0.6, 1.55), (0.45, 1.6), (0.2, 2), (-0.35, 2.02)], 0.02, "lit_cement", lambda p, q, o: f(u + p, q, 0.2 + o))
+            prism([(0, 0.7), (0.3, 0.75), (0.25, 1.05), (-0.05, 0.95)], 0.02, "lit_kidred", lambda p, q, o: f(u + p, q, 0.2 + o))
+            for text, du, v in (("OR", -0.75, 1.1), ("DIE", -0.7, 0.35), ("13", 0.75, 1.6)):
+                lettering(f, text, u + du, v, 0.17, 0.35, "lit_kidorange")
+    lettering(f, "DRINK", m, 2.28, 0.17, 0.72, "lit_tan")
+    g = wall_frame(b - 1.2, -0.75, 20)
+    fbox(g, 0, 3.75, 2.2, 1.45, 0, 0.18, "lit_white")
+    fbox(g, 0, 3.82, 2.06, 1.31, 0.18, 0.02, "lit_slateblue")
+    lettering(g, "DRINK", 0, 4.68, 0.19, 0.42, "lit_kidorange")
+    lettering(g, "OR DIE", 0, 4.42, 0.19, 0.18, "lit_kidorange")
+    disc(g, 0, 4.2, 0.2, 0.19, 0.03, "lit_goatblue", 10)
+    lettering(g, "FOOD & DRINKS", 0, 3.87, 0.19, 0.17, "lit_kidorange")
+    # Grey house: two bays and a deep recess under a slanted red fascia.
+    a, b = b, b + 13.2
+    m = (a + b) / 2
+    r0, r1 = a + 6, a + 9.8
+    box((a + r0) / 2, d / 2, -FOOT, r0 - a, d, FOOT + 7.6, G)
+    box((r1 + b) / 2, d / 2, -FOOT, b - r1, d, FOOT + 7.6, G)
+    box((r0 + r1) / 2, d / 2 + 1.9, -FOOT, r1 - r0, d - 3.8, FOOT + 7.6, G)
+    lathe(r0 - 0.2, 0.95, 0, [(0.95, 0), (0.95, 7.5)], G, 16)
+    fbox(f, m, 7.4, b - a + 0.3, 0.25, -4.2, 4.5, "roof_maroon")
+    prism([(0.1, 7.4), (0.75, 7.55), (0.35, 8.5), (-0.4, 8.5)], b - a + 0.3, "lit_faded", lambda p, q, o: f(a - 0.15 + o, q, p))
+    fbox(f, m, 3.5, b - a, 0.14, 0, 0.16, G)
+    fbox(f, a + 3.1, 4.35, 3.7, 2.7, 0.01, 0.06, "glass_pane")
+    for q in range(5):
+        fbox(f, a + 3.1 + (q - 2) * 0.92, 4.35, 0.08, 2.7, 0.07, 0.06, "roof_iron")
+    for v in (4.35, 5.7, 7):
+        fbox(f, a + 3.1, v, 3.76, 0.09, 0.07, 0.06, "roof_iron")
+    for du in (-1.4, 1.4):
+        for q in range(7):
+            fbox(f, a + 3.1 + du, 4.42 + q * 0.18, 0.8, 0.11, 0.08, 0.08, "lit_white")
+    fbox(f, a + 3.1, 3.72, 1.7, 0.5, 0, 0.35, K)
+    lettering(f, "VINTAGE ARCHIVE", a + 3.1, 3.9, 0.36, 0.17, "lit_white")
+    fbox(f, a + 3.2, 0.95, 2.9, 1.8, 0.01, 0.05, "glass_pane")
+    for q in range(12):
+        fbox(f, a + 2 + q * 0.21, 1.05, 0.17, 0.75, 0.07, 0.03, ("lit_kidteal", "lit_blackpaint", "lit_kidgreen", "lit_cement", "lit_slateblue")[q % 5])
+    fbox(f, a + 3.2, 2.75, 3.1, 0.55, 0.01, 0.45, "roof_shutterbox", 0.04)
+    tag(f, a + 0.95, 1.5, 1.1, 0.42, "lit_white", "lit_greyhouse")
+    e = wall_frame((r0 + r1) / 2, 3.8, 0)
+    for u in (-0.9, -0.15):
+        bars(e, u, 4.4, 0.55, 2.5)
+    bars(e, -0.6, 0.3, 1.5, 2.6)
+    e = wall_frame(r1, 1.9, 270)
+    fbox(e, 0, 0.3, 2.9, 1.9, 0.01, 0.02, "lit_white")
+    for q in range(20):
+        fbox(e, -1.25 + (q % 5) * 0.6, 0.4 + (q // 5) * 0.45, 0.42, 0.34, 0.03, 0.01, "lit_blackpaint" if (q * 7) % 3 else "lit_cement")
+    n = 26
+    c = wall_frame(r0 - 0.3, -0.05, 12)
+    prism([(1.15 * math.cos(t), 0.36 * math.sin(t)) for t in around(n)], 0.1, K, lambda p, q, o: c(p, 3.95 + q, 0.05 + o))
+    lettering(c, "CLEAROOM", 0, 3.85, 0.16, 0.32, "lit_white")
+    fbox(f, (r0 + r1) / 2, 0, r1 - r0, 0.95, -0.2, 0.2, G)
+    tag(f, (r0 + r1) / 2 - 0.6, 0.2, 1.5, 0.55, "lit_greyhouse", "lit_blackpaint", 0.02, 3)
+    u = (r1 + b) / 2
+    fbox(f, u, 4.3, 2.5, 2.4, 0.01, 0.05, "glass_pane")
+    for q in (-1, -0.33, 0.33, 1):
+        fbox(f, u + q * 1.2, 4.3, 0.08, 2.4, 0.06, 0.06, "roof_iron")
+    fbox(f, u, 5.5, 2.5, 0.08, 0.06, 0.06, "roof_iron")
+    fbox(f, u, 2.75, 1.5, 0.75, 0, 0.3, K)
+    lettering(f, "NINETY FOUR P", u, 2.92, 0.31, 0.16, "lit_white")
+    fbox(f, u, 0, 1.7, 2.3, 0.01, 0.05, "glass_pane")
+    for sx in (-1, 1):
+        fbox(f, u + sx * 1.1, 0, 0.5, 2.3, 0.01, 0.25, K)
+        tag(f, u + sx * 1.1, 0.4, 0.45, 0.7, "lit_kidred", "lit_kidgreen", 0.27, 2)
+        tag(f, u + sx * 1.1, 1.3, 0.45, 0.6, "lit_tagpurple", "lit_white", 0.27, 4)
+        lathe(b if sx > 0 else r1, -0.1, 0, [(0.07, 0), (0.07, 7.4)], G, 8)
+    # Corrugated lock-up and the brick entrance beside it.
+    a, b = b, w / 2
+    m = (a + b) / 2
+    box(m, d / 2, -FOOT, b - a, d, FOOT + 3.2, "lit_cement")
+    prism([(a, 3.2), (b, 3.2), (b, 4.9), (a, 6)], 0.12, "sheet_shutter", lambda p, q, o: f(p, q, o))
+    for q in range(int((b - a) / 0.24)):
+        fbox(f, a + q * 0.24, 3.2, 0.05, 1.8, 0.12, 0.04, "lit_shuttershade")
+    fbox(f, m, 3, b - a, 0.16, 0, 0.9, "lit_white")
+    shutter(f, a + 1.85, 0, 3.3, 2.5)
+    fbox(f, b - 0.95, 0, 1.4, 1.1, 0.01, 0.06, "lit_brickdark")
+    bars(f, b - 0.95, 1.1, 1.3, 1.6, 0.02, "lit_kidred")
+    export("av1-bares")
+
+
+def housepub():
+    """Avenida 1, further west: House Pub, Butt's, the little yellow soda, then a fenced car park."""
+    reset()
+    s = Site("av1-pubs")
+    w, d = s.w, 25.3
+    f = wall_frame(0, 0, 0)
+    K, R = "lit_blackpaint", "lit_pubred"
+    a, b = -w / 2, -w / 2 + 8.6
+    m = (a + b) / 2
+    box(m, d / 2 + 0.6, -FOOT, b - a, d - 1.2, FOOT + 6.6, "lit_cream")
+    prism([(1.7, 6.5), (1.7, 6.75), (-d / 2, 8.3), (-d / 2, 6.5)], b - a + 0.5, "sheet_rust", lambda p, q, o: f(a - 0.25 + o, q, p))
+    fbox(f, m, 6.1, b - a, 0.45, 0, 1.6, K)
+    for u in (a + 0.25, a + 4.4, b - 0.25):
+        fbox(f, u, -1, 0.45, 7.3, 0, 0.7, R)
+    for u in (a + 2.3, a + 6.2):
+        fbox(f, u, 3.1, 3.4, 3, -0.6, 0.05, "lit_white")
+        fbox(f, u, 3.1, 3.4, 0.15, -0.6, 1, K)
+    shutter(f, a + 2.3, 0, 3.4, 2.5)
+    shutter(f, a + 5.75, 0, 2.6, 2.5)
+    fbox(f, b - 0.95, 0, 0.95, 2.9, 0.02, 0.05, K)
+    for q in range(4):
+        for k in range(5):
+            fbox(f, b - 1.28 + q * 0.22, 0.2 + k * 0.52 + (q % 2) * 0.2, 0.1, 0.34, 0.07, 0.02, "lit_white")
+    # Hanging board of planks.
+    for u, ww, v in ((a + 4.4, 2.1, 3.4), (b - 1.1, 1.3, 3)):
+        for q in range(7):
+            fbox(f, u, v + q * 0.37, ww, 0.35, 0.72, 0.14, "lit_slatdark" if q % 2 else "lit_plankbrown")
+        disc(f, u, v + 2.05, 0.3, 0.87, 0.03, "lit_kidorange", 14)
+        for text, dv in (("HOUSE", 1.45), ("PUB", 1.15), ("LA CALI", 0.87)):
+            lettering(f, text, u, v + dv, 0.87, 0.34 if ww > 2 else 0.24, "lit_white")
+        fbox(f, u, v + 0.05, ww + 0.05, 0.7, 0.87, 0.03, R)
+        lettering(f, "PILSEN", u, v + 0.25, 0.91, 0.36 if ww > 2 else 0.24, "lit_white")
+    # Butt's.
+    a, b = b, b + 8.4
+    m = (a + b) / 2
+    box(m, d / 2, -FOOT, b - a, d, FOOT + 3.3, "lit_slateblue")
+    prism([(1.4, 3), (1.4, 3.15), (-1, 3.75), (-1, 3.3)], b - a, "roof_shutterbox", lambda p, q, o: f(a + o, q, p))
+    fbox(f, a + 0.95, 0, 1.5, 2.6, 0.02, 0.06, K)
+    prism([(-0.6, 1.2), (0.6, 1.2), (0.5, 2.2), (0.15, 1.9), (0, 2.5), (-0.25, 1.95), (-0.5, 2.4)], 0.02, "lit_kidorange", lambda p, q, o: f(a + 0.95 + p, q, 0.08 + o))
+    prism([(-0.35, 1.2), (0.35, 1.2), (0.25, 1.8), (0, 1.6), (-0.2, 2)], 0.02, "lit_kidyellow", lambda p, q, o: f(a + 0.95 + p, q, 0.1 + o))
+    fbox(f, a + 0.95, 0.25, 0.75, 0.75, 0.08, 0.02, "lit_white")
+    for p, q in ((-0.2, 0.42), (0.2, 0.82), (0, 0.62)):
+        disc(f, a + 0.95 + p, q, 0.08, 0.1, 0.02, K, 10)
+    shutter(f, a + 2.5, 0, 1.2, 2.3, K)
+    for q in range(6):
+        prism([(-0.3, 0), (0.3, 0.18), (0.05, 0.32), (-0.2, 0.3)][::1 if q % 2 else 1], 0.02, "lit_kidred" if q % 2 else "lit_white", lambda p, v, o: f(a + 2.5 + p, 0.25 + q * 0.32 + v, 0.09 + o))
+    bars(f, a + 4.1, 1, 1.3, 1.6)
+    fbox(f, a + 5.25, 0, 0.8, 2.6, 0.02, 0.08, K)
+    bars(f, a + 6.3, 0, 0.8, 2.6, 0.02, "lit_kidorange", 0.14)
+    bars(f, a + 7.5, 0.9, 0.9, 1.7, 0.02, "lit_kidred")
+    for u, ww, tilt in ((a + 1.7, 1.6, 0), (a + 3.8, 2.5, 0), (a + 5.9, 1.5, 0)):
+        fbox(f, u, 3.75, ww, 2.1 if ww > 2 else 1.7, 0.4, 0.2, K, 0.03)
+        fbox(f, u, 3.95, ww - 0.3, 1.7 if ww > 2 else 0.7, 0.6, 0.03, "lit_slateblue")
+    lettering(f, "BUTTS", a + 3.8, 4.55, 0.64, 0.95, "lit_kidred")
+    prism([(-1, 0), (0.7, 0.12), (1.05, 0.45), (0.65, 0.02), (-1, -0.12)], 0.04, "lit_kidred", lambda p, q, o: f(a + 3.8 + p, 4.35 + q, 0.64 + o))
+    for u in (a + 1.7, a + 5.9):
+        lettering(f, "Pilsen", u, 4.15, 0.64, 0.36, "lit_white")
+    # Soda.
+    a, b = b, b + 3.6
+    m = (a + b) / 2
+    box(m, 4, -FOOT, b - a, 8, FOOT + 3.4, "lit_kidyellow")
+    fbox(f, m, 3, b - a, 1.1, 0, 0.6, "lit_cement")
+    fbox(f, b - 1, 3.05, 2, 1, 0.6, 0.06, "lit_kidyellow")
+    for text, v in (("SODA CAFETERÍA", 3.62), ("LA FUENTE DE VIDA", 3.25)):
+        lettering(f, text, b - 1, v, 0.67, 0.2, "lit_plankbrown")
+    shutter(f, a + 0.8, 0, 1.1, 2.3, "lit_kidorange")
+    fbox(f, a + 2.3, 0, 1.3, 2.4, 0.02, 0.05, "roof_side")
+    fbox(f, a + 2.3, 0.3, 1.1, 0.9, 0.07, 0.05, "lit_kidred")
+    # Car park.
+    a, b = b, w / 2
+    box((a + b) / 2, d / 2, -FOOT, b - a, d, FOOT + 0.05, "roof_slab")
+    mesh_fence(wall_frame((a + b) / 2, 0, 0), b - a, 2.3)
+    mesh_fence(wall_frame(w / 2, d / 2, 90), d, 2.3)
+    for k, m in enumerate(("lit_white", "lit_cement", "lit_blackpaint", "lit_kidred")):
+        parked((a + b) / 2, 4 + k * 5.4, 90, m)
+    fbox(f, (a + b) / 2, 2.5, 1.7, 1.2, 0, 0.08, "lit_white")
+    lettering(f, "Parqueo", (a + b) / 2, 3.15, 0.09, 0.36, "lit_kidred")
+    lettering(f, "Público", (a + b) / 2, 2.7, 0.09, 0.36, "lit_kidred")
+    export("av1-pubs")
+
+
+def angosto():
+    """Narrow weathered building beside Amor de Barrio: yellowed plaster, lattice window, tagged shutter."""
+    reset()
+    s = Site("av1-angosto")
+    w = s.w
+    s.block(9.8, "lit_oldyellow")
+    f = wall_frame(0, 0, 0)
+    fbox(f, 0, 7.6, w, 0.22, 0, 0.1, "lit_cement")
+    fbox(f, 0, 3.9, w, 1.7, 0.01, 0.03, "lit_cement")
+    fbox(f, 0, 5.55, w, 0.12, 0, 0.1, "lit_mastblue")
+    fbox(f, -0.6, 5.7, 4.4, 1.8, 0.02, 0.05, "glass_pane")
+    for q in range(14):
+        for m in (-1, 1):
+            u = -2.6 + q * 0.31
+            prism([(u, 5.7), (u + 0.03, 5.7), (u + 0.03 + m * 0.6, 7.5), (u + m * 0.6, 7.5)][::m], 0.03, "lit_brickdark", lambda a, b, o: f(max(-2.8, min(1.6, a)), b, 0.08 + o))
+    for q in range(5):
+        fbox(f, -2.8 + q * 1.1, 5.7, 0.09, 1.8, 0.08, 0.06, "lit_brickdark")
+    tag(f, -0.4, 4.05, 3.6, 1.4, "lit_tagpeach", "lit_tagpurple", 0.05, 2)
+    for u in (-2, 0, 2):
+        bars(f, u, 3, 1.5, 0.7, 0.02, "lit_brickdark")
+    fbox(f, 0, 2.7, w, 0.26, 0, 0.8, "lit_mastblue")
+    fbox(f, -w / 2 + 0.75, 0, 1.1, 2.6, 0.02, 0.08, "lit_mastblue")
+    for q in range(4):
+        fbox(f, -w / 2 + 0.75, 0.2 + q * 0.6, 0.85, 0.45, 0.1, 0.03, "lit_oldyellow")
+    shutter(f, 0.75, 0, 4, 2.3, "lit_brickdark")
+    tag(f, 0.75, 0.2, 3.7, 1.9, "lit_tagpink", "lit_tagnavy", 0.1, 5)
+    export("av1-angosto")
+
+
+def carport(cars=("lit_blackpaint", "lit_cement", "lit_white", "lit_slateblue", "lit_kidred")):
+    """Assembly's car park on Avenida 1: open steel sheds behind a mesh fence."""
+    reset()
+    s = Site("av1-parqueo")
+    w, d = s.w, 30.5
+    s.block(0.06, "roof_slab")
+    f = wall_frame(0, 0, 0)
+    fbox(f, 0, -FOOT, w, FOOT + 0.5, -0.2, 0.2, "lit_cement")
+    fbox(f, w / 2 - 6, 0.5, 11, 0.8, -0.1, 0.06, "sheet_rust")
+    mesh_fence(f, w, 2.4, 0.4, "lit_brickdark")
+    mesh_fence(wall_frame(-w / 2, d / 2, 270), d, 2.4, 0.2, "lit_brickdark")
+    for y in (7, 23):
+        prism([(-5, 3.1), (5, 3.7), (5, 3.82), (-5, 3.22)], w - 2, "sheet_rust", lambda a, b, o: (-w / 2 + 1 + o, y + a, b))
+        for i in range(7):
+            for q in (-4, 4):
+                box((i / 6 - 0.5) * (w - 3), y + q, 0, 0.14, 0.14, 3.2 + q * 0.05, "lit_brickdark")
+        for i in range(11):
+            if (i * 5 + int(y)) % 7:
+                parked((i - 5) * 2.9, y, 90, cars[(i * 3 + int(y)) % 5])
+    export("av1-parqueo")
+
+
+def scrolls(f, n, v, h, mat="lit_white"):
+    """Cast-iron railing with paired scrolls."""
+    fbox(f, 0, v, n, 0.06, 0, 0.06, mat)
+    fbox(f, 0, v + h, n, 0.08, 0, 0.08, mat)
+    k = max(1, round(n / 1.15))
+    for i in range(k):
+        u, r = ((i + 0.5) / k - 0.5) * n, h * 0.23
+        for sx in (-1, 1):
+            for sv in (0.27, 0.73):
+                for t in around(9):
+                    fbox(f, u + sx * r * 1.05 + r * math.cos(t), v + h * sv + r * math.sin(t) - 0.03, 0.07, 0.07, 0.01, 0.04, mat)
+        fbox(f, u - n / k / 2, v, 0.05, h, 0.01, 0.05, mat)
+
+
+def mocapan():
+    """Casa Josefino on Calle 19: cafe under a blue awning with white arches, stone garden wall with scrolled railing, white house behind, public car park sign."""
+    reset()
+    s = Site("mocapan")
+    w = s.w
+    W, B = "lit_white", "lit_awningblue"
+    f = wall_frame(0, 0, 0)
+    # House behind, green-trimmed.
+    back = max(y for _, y in s.rings[0])
+    s.rings[0] = [(x, max(y, 5.2)) for x, y in s.rings[0]]
+    s.block(7.2, W)
+    for g, n, (x, y) in s.walls(5):
+        fbox(g, 0, 7, n + 0.6, 0.35, 0, 0.6, "lit_greentrim")
+        for u in spread(max(1, round(n / 3.6)), n):
+            fbox(g, u, 4.6, 1.7, 1.4, 0.02, 0.05, "glass_pane")
+            fbox(g, u, 1, 1.5, 1.8, 0.02, 0.05, "glass_pane")
+    hip_roof(0, 5.2 + (back - 5.2) * 0.32, 7.3, w * 0.8, (back - 5.2) * 0.5, 2, "sheet_clay")
+    box(-3, 12, 7.2, 6, 5, 2.6, "lit_greentrim")
+    # Cafe on the right half.
+    a, b = -0.5, w / 2 - 0.3
+    m = (a + b) / 2
+    box(m, 2.9, -FOOT, b - a, 5, FOOT + 0.45, "lit_cement")
+    box(m, 4.6, 0.4, b - a, 1.2, 3.2, W)
+    box(m, 3.3, 3.35, b - a, 4.2, 0.2, W)
+    prism([(0, 3), (0.12, 3), (-0.9, 4.05), (-1, 3.95)], b - a + 0.4, B, lambda p, q, o: f(a - 0.2 + o, q, p))
+    lettering(f, "mocapan", m - 1.6, 3.3, 0.05, 0.75, W)
+    n = 4
+    for i in range(n + 1):
+        u = a + 0.15 + (b - a - 0.3) * i / n
+        fbox(f, u, 0.4, 0.24, 2.9, -0.35, 0.24, W)
+        if i < n:
+            c, r = u + (b - a - 0.3) / n / 2, (b - a - 0.3) / n / 2 - 0.12
+            if i == n - 1:
+                for t in (math.pi * (q + 0.5) / 12 for q in range(12)):
+                    for rr in (r, r - 0.25):
+                        fbox(f, c + rr * math.cos(t), 1.85 + rr * math.sin(t), 0.16, 0.16, -0.3, 0.1, W)
+                for q in range(3):
+                    fbox(f, c, -0.4, 2 - q * 0.1, 0.55 + q * 0.14, -0.1 - q * 0.3, 0.4, "lit_step")
+            else:
+                fbox(f, c, 0.45, 2 * r, 0.12, -0.33, 0.2, W)
+                scrolls(wall_frame(c, 0.3, 0), 2 * r, 0.55, 0.62)
+                fbox(f, c, 1.35, 2 * r, 1.9, -0.32, 0.04, "glass_pane")
+                for q in (-0.5, 0, 0.5):
+                    fbox(f, c + q * 2 * r, 1.35, 0.08, 1.9, -0.28, 0.06, B)
+    rubble(wall_frame(m - 1.2, -0.02, 0), b - a - 2.6, -0.6, 0.45)
+    for u in (m, m + 1.5, b - 1.2):
+        lathe(u, 1.6, 2.45, [(0.05, 0.9), (0.06, 0.45), (0.32, 0.4), (0.38, 0.15), (0.2, 0)][::-1], "roof_maroon", 12)
+    # Garden and railing on the left half, with the JOSEFINO banner.
+    a, b = -w / 2, -0.7
+    m, n = (a + b) / 2, b - a
+    box(m, 2.7, -FOOT, n, 5, FOOT + 0.3, "roof_hedge")
+    fbox(f, m, -FOOT, n, FOOT + 0.8, -0.3, 0.3, "lit_basaltdark")
+    rubble(wall_frame(m, 0, 0), n, -0.6, 0.8, 9)
+    scrolls(wall_frame(m, 0.1, 0), n, 0.85, 0.8)
+    for i in range(round(n / 0.45)):
+        fbox(f, a + 0.2 + i * 0.45, 1.65, 0.09, 1.4, -0.2, 0.05, W)
+    fbox(f, m, 2.9, n, 0.06, -0.2, 0.06, "lit_kidyellow")
+    fbox(f, m + 0.8, 1.35, 4.9, 1.7, 0.1, 0.04, "lit_plankbrown")
+    lettering(f, "JOSEFINO", m + 0.8, 2, 0.15, 0.9, W)
+    lettering(f, "GASTRONOMÍA, ARTE, MODA, SALUD Y ENTRETENIMIENTO", m + 0.8, 1.72, 0.15, 0.15, W)
+    for x in (a + 1.2, a + 4, b - 1):
+        dome(x, 2.4, 0.3, 0.9, 1.5, "roof_hedge", 10, 4)
+    # Sign of the car park next door.
+    g = wall_frame(w / 2 + 2.4, -0.1, 0)
+    for u in (-1.2, 1.2):
+        fbox(g, u, -1, 0.08, 5, -0.05, 0.08, "lit_brickdark")
+    fbox(g, 0, 3.2, 3.3, 2, 0.04, 0.1, "lit_slateblue")
+    for text, v, m in (("PARQUEO", 4.55, "lit_tan"), ("PÚBLICO", 3.95, "lit_tan"), ("SA-RE", 3.35, W)):
+        lettering(g, text, 0, v, 0.15, 0.58, m)
+    mesh_fence(wall_frame(w / 2 + 5.6, 0.1, 0), 10, 2.4)
+    export("mocapan")
+
+
+def esquina():
+    """Corner of Calle 19 and Paseo de las Damas: rounded two-storey corner covered in a geometric mural, columned porch, white fence."""
+    reset()
+    s = Site("esquina-mural")
+    w = s.w
+    W = "lit_white"
+    s.block(7, W)
+    s.block(7.15, "roof_slab", 7)
+    paints = ("lit_muralblue", "lit_kidred", "lit_muralsky", "lit_greenmural", "lit_cement", "lit_blackpaint", "lit_kidorange")
+    edges = [(f, n) for f, n, (x, y) in s.walls(1.5) if x < 1.5 and y < 8]
+    k = 0
+    for f, n in edges:
+        for i in range(max(5, round(n * 4.5))):
+            k += 1
+            u, v, m = ((k * 37) % 89 / 89 - 0.5) * (n - 1.2), 0.3 + (k * 53) % 97 / 97 * 5.7, paints[(k * 5) % 7]
+            if k % 4 == 0:
+                for t in around(4, 0.6 * k):
+                    prism([(0, 0), (0.5 * math.cos(t - 0.3), 0.5 * math.sin(t - 0.3)), (0.75 * math.cos(t), 0.75 * math.sin(t)), (0.5 * math.cos(t + 0.3), 0.5 * math.sin(t + 0.3))], 0.02, m, lambda a, b, o: f(max(-n / 2, min(n / 2, u + a)), max(0, v + b), 0.03 + o))
+            elif k % 4 == 1:
+                for q in range(5):
+                    fbox(f, max(-n / 2 + 0.5, min(n / 2 - 0.5, u)), v + q * 0.16, 0.9, 0.07, 0.03, 0.02, "lit_blackpaint" if k % 8 == 1 else m)
+            else:
+                a = 0.7 + (k % 4) * 0.4
+                prism([(-a, 0), (a * 0.3, 0), (a, a), (-a * 0.3, a)], 0.015 + 0.004 * (k % 3), m, lambda p, q, o: f(max(-n / 2, min(n / 2, u + p)), v + q, 0.02 + o))
+        fbox(f, 0, 7, n, 0.3, 0, 0.12, "lit_cement")
+    # Porch side toward the cafe: columns, balcony slab, fence.
+    f = wall_frame(w / 4 + 0.6, 0, 0)
+    n = w / 2 - 1.4
+    fbox(f, 0, 0, n, 3.3, 0.01, 0.04, "roof_side")
+    for u in spread(3, n):
+        fbox(f, u, 0.2, 1.1, 2.5, 0.05, 0.05, "glass_pane")
+        fbox(f, u, 4.4, 1.5, 1.5, 0.02, 0.05, "glass_pane")
+    fbox(f, 0, 3.3, n + 0.4, 0.4, 0, 1.8, W)
+    for i in range(4):
+        x, y, _ = f((i / 3 - 0.5) * n, 0, 1.6)
+        lathe(x, y, -1, [(0.17, 0), (0.17, 4.3)], W, 12)
+    g = wall_frame(w / 4 + 0.6, -2.4, 0)
+    fbox(g, 0, -FOOT, n + 1, FOOT + 0.8, -0.2, 0.2, W)
+    for i in range(6):
+        fbox(g, (i / 5 - 0.5) * (n + 1), 0, 0.35, 2, -0.25, 0.35, W)
+    for i in range(int(n / 0.18)):
+        fbox(g, (i + 0.5) * 0.18 - n / 2, 0.8, 0.03, 1.5, -0.12, 0.03, "roof_iron")
+    # Red bus-lane sign on the pavement.
+    p = wall_frame(w / 2 - 1, -5, 0)
+    fbox(p, 0, -1, 0.08, 4.2, -0.05, 0.08, "lit_cement")
+    fbox(p, 0, 1.6, 0.85, 1.75, 0.03, 0.04, "lit_white")
+    fbox(p, 0, 2.7, 0.85, 0.65, 0.07, 0.01, "lit_kidred")
+    for text, v, sz, m in (("VÍA", 3.05, 0.2, W), ("EXCLUSIVA", 2.8, 0.14, W), ("SOLO", 2.4, 0.2, "lit_kidred"), ("INGRESO A", 2.2, 0.13, "lit_kidred"), ("HOSPITAL", 2.02, 0.13, "lit_kidred")):
+        lettering(p, text, 0, v, 0.08, sz, m)
+    export("esquina-mural")
+
+
+def almacen():
+    """Hospital warehouse behind the railway yard: concrete panels with green squares, orange loading bays under a canopy."""
+    reset()
+    s = Site("almacen")
+    s.block(9, "lit_concrete")
+    s.block(9.1, "roof_slab", 9)
+    for f, n, (x, y) in s.walls(10):
+        for i in range(round(n / 2.6)):
+            fbox(f, (i + 0.5) * 2.6 - n / 2, 0, 0.09, 9, 0, 0.06, "lit_cement")
+        for u, v, a, h in ((-0.33, 5, 2.2, 1.9), (-0.18, 4.6, 2.2, 1.9), (0.06, 3.9, 5, 5), (0.24, 5.2, 1.9, 1.7), (0.38, 4.4, 2.4, 2.4)):
+            fbox(f, u * n, v, a, h, 0.02, 0.12, "lit_greenmural")
+        if n > 30:
+            for u in spread(4, n - 4):
+                shutter(f, u, 0, 5, 2.6, "lit_kidorange")
+            fbox(f, 0, 3.1, n - 2, 0.16, 0, 3, "sheet_rust")
+            for i in range(6):
+                fbox(f, (i / 5 - 0.5) * (n - 3), 0, 0.16, 3.1, 2.8, 0.16, "lit_railyellow")
+    export("almacen")
+
+
+def cenacgate():
+    """CENAC, the old liquor factory of 1887: carved stone gateway, ochre walls with sundial, battered stone buttress along Calle 15."""
+    reset()
+    s = Site("cenac-portal")
+    w = s.w
+    O, G, C = "lit_ochrewall", "lit_carvedstone", "lit_cream"
+    f = wall_frame(0, 0, 0)
+
+    def wall(g, n, h, a=None):
+        fbox(g, 0, -FOOT, n, FOOT + h, -0.5, 0.5, O)
+        fbox(g, 0, h, n + 0.1, 0.35, -0.6, 0.72, C, 0.04)
+        fbox(g, 0, -1, n, 1.5, 0, 0.08, "lit_ochredark")
+
+    # Either side of the gate.
+    gx = -4.6
+    wall(wall_frame((-w / 2 + gx - 2.9) / 2, 0, 0), gx - 2.9 + w / 2, 4.6)
+    wall(wall_frame((gx + 2.9 + w / 2) / 2, 0, 0), w / 2 - gx - 2.9, 5.4)
+    for u, m in ((gx - 4.1, "lit_cement"), (gx + 4, "lit_tagpink")):
+        fbox(f, u, 1.1, 1.3, 3, 0.05, 0.04, m)
+        fbox(f, u, 1.5, 0.8, 1.2, 0.09, 0.02, "lit_white")
+    # Gateway.
+    g = wall_frame(gx, 0, 0)
+    opening = [(1.55 * math.cos(math.pi * q / 14), 2.9 + 1.0 * math.sin(math.pi * q / 14)) for q in range(15)]
+    prism([(-2.9, 0), (-1.55, 0)] + opening[::-1] + [(1.55, 0), (2.9, 0), (2.9, 5), (-2.9, 5)], 1.3, G, lambda a, b, o: g(a, b, o - 0.6))
+    for sx in (-1, 1):
+        for q in range(8):
+            fbox(g, sx * 2.25, 0.1 + q * 0.6, 1.4 if q % 2 else 1.15, 0.55, 0.7, 0.12, G, 0.03)
+        fbox(g, sx * 2.35, -0.6, 1.5, 0.9, 0.6, 0.35, G)
+        fbox(g, sx * 2.45, 5.35, 0.85, 1.9, -0.4, 0.95, G)
+        fbox(g, sx * 2.45, 7.2, 1.1, 0.25, -0.5, 1.15, G)
+        x, y, _ = g(sx * 2.45, 0, 0.07)
+        dome(x, y, 7.45, 0.45, 0.5, G, 8, 4)
+        x, y, _ = g(sx * 1.95, 0, 1.1)
+        lathe(x, y, 3.3, [(0.05, 0), (0.17, 0.15), (0.2, 0.5), (0.05, 0.75)], "glass_globe", 6)
+    fbox(g, 0, 5, 6.3, 0.4, -0.7, 1.6, G, 0.05)
+    crest = [(-2, 0), (2, 0), (1.85, 1), (1.25, 1.5), (1.1, 2.2)] + [(1.1 * math.cos(math.pi * q / 10), 2.2 + 0.6 * math.sin(math.pi * q / 10)) for q in range(1, 10)] + [(-1.1, 2.2), (-1.25, 1.5), (-1.85, 1)]
+    prism(crest, 0.8, G, lambda a, b, o: g(a, 5.4 + b, o - 0.3), 0.04)
+    disc(g, 0, 7, 0.62, 0.5, 0.14, "lit_ochredark", 16)
+    disc(g, 0, 7, 0.42, 0.62, 0.08, G, 12)
+    for sx in (-1, 1):
+        disc(g, sx * 1.2, 6.1, 0.34, 0.5, 0.12, G, 12)
+    x, y, _ = g(0, 0, 0.1)
+    urn(x, y, 8.2, G, 0.9)
+    for q in range(12):
+        fbox(g, (q - 5.5) * 0.26, 0, 0.045, 3.2, -0.2, 0.045, "roof_iron")
+    for v in (0.3, 1.6, 2.9):
+        fbox(g, 0, v, 3.1, 0.06, -0.21, 0.06, "roof_iron")
+    # Plaque and sundial.
+    fbox(f, 3.4, 2.4, 1.9, 1.6, 0.05, 0.05, "lit_ochredark")
+    for text, v in (("CENTRO", 3.5), ("NACIONAL", 3.2), ("DE LA", 2.9), ("CULTURA", 2.6)):
+        lettering(f, text, 3.4, v, 0.11, 0.28, "lit_kidorange")
+    prism([(-1.35, 0), (1.35, 0), (1.35, 2.7), (0.9, 3), (0, 3.15), (-0.9, 3), (-1.35, 2.7)], 0.14, "lit_carvedlight", lambda a, b, o: f(7 + a, 1.75 + b, o))
+    fbox(f, 7, 2.05, 1.9, 2.35, 0.14, 0.03, "lit_cement")
+    for q in range(9):
+        t = math.pi * (1.1 + 0.8 * q / 8)
+        prism([(0, 0), (1.5 * math.cos(t - 0.03), 1.5 * math.sin(t - 0.03)), (1.5 * math.cos(t + 0.03), 1.5 * math.sin(t + 0.03))], 0.02, "lit_white", lambda a, b, o: f(7 + max(-0.95, min(0.95, a)), 4 + max(-1.95, b), 0.17 + o))
+    fbox(f, 7, 0.7, 1.9, 0.95, 0, 0.12, "lit_cement")
+    # Calle 15: stone buttress leaning in, then ochre wall.
+    e, n = s.edge((570.8, 244.5), (573.6, 298.8))
+    wall(e, n, 6)
+    a = -n / 2 + 8
+    prism([(2, -FOOT), (1.7, 0), (0.35, 6.2), (0, 6.2), (0, -FOOT)], 16, "lit_basaltmid", lambda p, q, o: e(a - 8 + o, q, p))
+    fbox(e, a, 6.2, 16.2, 0.35, -0.1, 0.65, C)
+    for i in range(16):
+        for j in range(9):
+            k = (i * 31 + j * 17) % 7
+            v = 0.1 + j * 0.68
+            prism([(1.72 - v * 0.2178, v), (1.77 - v * 0.2178, v), (1.77 - (v + 0.6) * 0.2178, v + 0.6), (1.72 - (v + 0.6) * 0.2178, v + 0.6)], 0.92, ("lit_basaltgrey", "lit_basaltmid", "lit_basaltbrown")[k % 3], lambda p, q, o: e(a - 7.95 + i + o, q, p))
+    for q in range(4):
+        x, y, _ = e(-n / 2 + 1 + q * 1.3, 0, 3.4)
+        lathe(x, y, -1, [(0.05, 0), (0.04, 7.5)], "lit_cement", 6)
+    # Avenida 3: lower ochre wall, red sheet roofs behind.
+    e, n = s.edge((530, 234.3), (557.2, 231.2))
+    wall(e, n, 4.4)
+    for u in spread(4, n):
+        fbox(e, u, 1.2, 1.6, 2, 0.02, 0.05, "lit_ochredark")
+    x, y, _ = e(0, 0, -3)
+    export("cenac-portal")
+
+
+def columnata():
+    """Plaza de la Libertad Electoral: curved white colonnade, broad steps between ramps, bronze-brown monument, flags."""
+    reset()
+    W = "lit_whitestone"
+    R, n = 13.5, 7
+    mid = 7.5  # the arc is deepest here, its ends reach toward the street
+    at = lambda t, r: (r * math.sin(t), mid + 4.6 - r * math.cos(t) * -1 - R)
+    span = [(-0.92 + 1.84 * i / (n - 1)) for i in range(n)]
+    for i, t in enumerate(span):
+        x, y = at(t, R)
+        lathe(x, y, 1, [(0.52, 0), (0.52, 0.2), (0.44, 0.25), (0.42, 5.3), (0.55, 5.4), (0.55, 5.6)], W, 18)
+    # Entablature following the curve.
+    m = 36
+    ts = [-1.02 + 2.04 * i / m for i in range(m + 1)]
+    for r0, r1, z, h in ((R - 0.5, R + 0.5, 6.6, 0.55), (R - 0.72, R + 0.72, 7.15, 0.4), (R - 0.95, R + 0.95, 7.55, 0.22)):
+        pts = [at(t, r1) for t in ts] + [at(t, r0) for t in reversed(ts)]
+        prism(pts, h, W, lambda a, b, o: (a, b, z + o))
+    # Stage, steps and side walls with slanted ramps.
+    prism([at(t, R + 1.6) for t in ts] + [at(1.02, 3), at(-1.02, 3)], FOOT + 1, "lit_plazastone", lambda a, b, o: (a, b, -FOOT + o))
+    for i in range(6):
+        box(0, 2.6 + i * 0.36, -FOOT, 9.5 - i * 0.2, 1, FOOT + 0.16 + i * 0.16, "lit_bluestep")
+    lettering(wall_frame(0, 2.4, 0), "PLAZA DE LA LIBERTAD ELECTORAL", 0, 0.62, 0.05, 0.3, "roof_iron")
+    for sx in (-1, 1):
+        box(sx * 9.5, 4, -FOOT, 7.4, 1.2, FOOT + 1.9, "lit_taupe")
+        box(sx * 9.5, 4, 1.9, 7.6, 1.4, 0.16, W)
+        for q in range(4):
+            prism([(0, 0.2 + q * 0.42), (2.6, 0.7 + q * 0.42), (2.6, 0.86 + q * 0.42), (0, 0.36 + q * 0.42)], 1.5, W, lambda a, b, o: (sx * (5.2 + a), 2.1 + o, b))
+        box(sx * 6.4, 2.6, -FOOT, 3, 1.7, FOOT + 0.35, "lit_taupe")
+        for q in range(4):
+            x, y = sx * (14.5 + q * 1.2), 4.5 + q * 0.4
+            lathe(x, y, -1, [(0.05, 0), (0.035, 7.4)], "lit_cement", 6)
+            z = 6.3
+            for t, c in ((0.22, "roof_blue"), (0.22, "roof_white"), (0.44, "roof_flagred"), (0.22, "roof_white"), (0.22, "roof_blue")):
+                z -= t
+                prism([(0, 0), (1.5, -0.55), (1.5, -0.55 + t), (0, t)], 0.03, c, lambda a, b, o: (x + a, y + o, z + b))
+        # Leaning tablets.
+        for q in range(3):
+            box(sx * (14 + q * 1.5), 1.6 + q * 0.5, -1, 0.5, 0.3, 2 - q * 0.25, W)
+    # Monument: folded brown form on a white block.
+    box(0, 8.6, 1, 2.6, 2, 1.2, W)
+    for k, (dx, r, h) in enumerate(((-0.25, 0.95, 3.5), (0.45, 0.7, 2.7))):
+        lathe(dx, 8.6 + k * 0.15, 2.2, [(r * 0.75, 0), (r, h * 0.25), (r * 0.62, h * 0.55), (r * 0.72, h * 0.78), (r * 0.25, h)], "lit_bronzebrown", 7)
+    export("columnata")
+
+
 if __name__ == "__main__":
-    for build in (senoritas, liceo, liceo_este, moro, amarilla, teresita, aduana, jade, estacion, ser, sasta, estadio, merced, hospital, centro_colon, arte, ninos, coca, amor, casafelix):
+    for build in (senoritas, liceo, liceo_este, moro, amarilla, teresita, aduana, jade, estacion, ser, sasta, estadio, merced, hospital, centro_colon, arte, ninos, coca, amor, casafelix, biblioteca, sinabi, sasso, drinkordie, housepub, angosto, carport, mocapan, esquina, almacen, cenacgate, columnata):
         build()

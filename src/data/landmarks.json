@@ -58,5 +58,17 @@
   {"id":"emergencias","name":"Emergencias, Hospital de Niños","tier":2,"at":[-1212,58],"eye":[-1224,78]},
   {"id":"coca","name":"Mercado de la Coca-Cola","tier":1,"match":{"type":"building","name":"Mercado La Coca Cola"},"height":9,"color":"#a79c8b","eye":[-1036,235]},
   {"id":"amor","name":"Amor de Barrio","tier":1,"match":{"type":"building","name":"Teatro La Esquina"},"height":14,"color":"#6a6a67","eye":[872,66]},
-  {"id":"casafelix","name":"Casa Félix","tier":2,"match":{"type":"building","name":"Hotel La California"},"height":7,"color":"#50475a","eye":[809,-23]}
+  {"id":"casafelix","name":"Casa Félix","tier":2,"match":{"type":"building","name":"Hotel La California"},"height":7,"color":"#50475a","eye":[809,-23]},
+  {"id":"biblioteca","name":"Biblioteca Nacional","tier":1,"match":{"type":"building","name":"Biblioteca Nacional Miguel Obregón Lizano"},"height":15,"color":"#6b6259","eye":[604,214]},
+  {"id":"sinabi","name":"Sistema Nacional de Bibliotecas","tier":2,"match":{"type":"building","name":"Sistema Nacional de Bibliotecas"},"height":12,"color":"#d6d3cd","eye":[694,212]},
+  {"id":"sasso","name":"Edificio Sasso","tier":2,"match":{"type":"building","name":"Edificio Sasso"},"height":20,"color":"#e4e2da","eye":[858,75]},
+  {"id":"av1-bares","name":"Drink or Die y Vintage Archive","tier":2,"match":{"type":"building","at":[849,58]},"height":8.5,"color":"#9ea4aa","eye":[866,79]},
+  {"id":"av1-pubs","name":"House Pub y Butt's","tier":2,"match":{"type":"building","at":[822,61]},"height":8,"color":"#4b515e","eye":[841,79]},
+  {"id":"av1-angosto","name":"Edificio angosto, Avenida 1","tier":2,"match":{"type":"building","at":[827,101]},"height":10,"color":"#c9b88a"},
+  {"id":"av1-parqueo","name":"Parqueo, Avenida 1","tier":2,"match":{"type":"building","name":"Transportes - Asamblea Legislativa"},"height":4,"color":"#8f918f","eye":[815,80]},
+  {"id":"mocapan","name":"Mocapan y Casa Josefino","tier":2,"match":{"type":"building","name":"Hostel Casa del Parque"},"height":9.5,"color":"#eceae4","eye":[779,133]},
+  {"id":"esquina-mural","name":"Esquina del mural, Calle 19","tier":2,"match":{"type":"building","at":[801,158]},"height":7,"color":"#eceae4","eye":[781,156]},
+  {"id":"almacen","name":"Bodegas junto a la línea del tren","tier":2,"match":{"type":"building","name":"HCG - Almacén Local de Medicamentos"},"height":9,"color":"#b9afa3","eye":[797,186]},
+  {"id":"cenac-portal","name":"Portal del CENAC","tier":1,"rect":{"center":[564,237.8],"size":[14,2],"bearing":-44},"height":8,"color":"#92704a","eye":[579,226]},
+  {"id":"columnata","name":"Columnata de la Libertad Electoral","tier":2,"rect":{"center":[556,197],"size":[20,9],"bearing":45},"height":8,"color":"#e6e3db","eye":[575,209]}
 ]

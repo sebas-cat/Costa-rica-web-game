@@ -309,6 +309,18 @@ function cnfl(k: Kit, w: number) {
     if (i % 3 === 1) k.box(x, 0, 0.1, 2.4, 2.7, 0.15, 0x4d5257);
     else k.opening(x, 1.2, 0.05, 2.2, 1.6, 0, 'plain', 0xdcdcd8);
   });
+  // Mural of grey, blue and black shards on the corner with Avenida 1, on both walls.
+  const shards = [0x8f9499, 0x6f9cc4, 0x2c2f33, 0xe9e9e6, 0x5c6166, 0xb9cfe2];
+  for (const side of [0, 1]) for (let i = 0; i < 26; i++) {
+    const [a, r] = [((i * 41) % 26) / 26 * Math.PI * 2, 2 + ((i * 17) % 5) * 0.45];
+    const [cx, cy] = [side ? 5.2 : 4.2, 3.4];
+    const tri = new THREE.Shape([[0, 0], [Math.cos(a - 0.2) * r * 0.6, Math.sin(a - 0.2) * r * 0.6], [Math.cos(a) * r, Math.sin(a) * r], [Math.cos(a + 0.2) * r * 0.6, Math.sin(a + 0.2) * r * 0.6]]
+      .map(([x, y]) => new THREE.Vector2(x * 1.35, y)));
+    const g = new THREE.ExtrudeGeometry(tri, { depth: 0.03 + (i % 4) * 0.01, bevelEnabled: false }).translate(0, cy, 0);
+    if (side) g.rotateY(-Math.PI / 2).translate(-w / 2 - 0.4, 0, -cx);
+    else g.translate(-w / 2 + cx, 0, 0.55);
+    k.add(g, shards[i % 6], 'lit');
+  }
   const mural = createSign(w - 1, 1.5, 24, (c, cw, ch) => {
     c.fillStyle = '#ecece8';
     c.fillRect(0, 0, cw, ch);
@@ -370,6 +382,18 @@ export const MODELS: Record<string, Model> = {
   hospital: { facade: [[-900.8, -102.5], [-871.9, 130.2]] },
   'centro-colon': { facade: [[-2172.6, 278.3], [-2118.1, 274.3]] },
   ninos: { facade: [[-1086.8, 121.1], [-1203.9, 132.7]] },
+  biblioteca: { facade: [[582.5, 232.3], [657.2, 227.4]] },
+  sinabi: { facade: [[657.2, 227.4], [685.6, 225.2]] },
+  sasso: { facade: [[874.9, 79.2], [938.7, 73]] },
+  'av1-bares': { facade: [[863.2, 69.4], [836.6, 71.9]] },
+  'av1-pubs': { facade: [[836.6, 71.9], [810.6, 74.5]] },
+  'av1-angosto': { facade: [[822.5, 86.1], [828.9, 85.4]] },
+  'av1-parqueo': { facade: [[788.7, 89.5], [822.5, 86.1]] },
+  mocapan: { facade: [[791.7, 151.7], [789.9, 131.6]] },
+  'esquina-mural': { facade: [[791.7, 167.9], [791.2, 151.8]] },
+  almacen: { facade: [[800, 238.9], [837.9, 226.7]] },
+  'cenac-portal': { facade: [[557.2, 231.2], [570.8, 244.5]] },
+  columnata: { facade: [[563.8, 189.2], [548.2, 204.8]] },
   amor: { facade: [[828.9, 85.4], [863.3, 81.8]] },
   casafelix: { facade: [[807.5, -9.4], [823.7, -11.1]] },
   coca: { facade: [[-1031.8, 251], [-945.7, 241.7]] },

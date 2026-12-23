@@ -85,7 +85,7 @@ test('terrain cuts ground areas without losing any, and pieces are planar', () =
 test('landmark sites are level', () => {
   const t = new Terrain(city.terrain);
   // These have walls that continue below ground, so they may stand on a slope.
-  const footed = ['cenac', 'tse', 'asamblea', 'asamblea-antigua', 'banco-nacional', 'la-flota', 'primavera', 'casas-c21', 'cnfl', 'senoritas', 'liceo', 'liceo-este', 'moro', 'amarilla', 'teresita', 'aduana', 'jade', 'sasta', 'estacion', 'merced', 'hospital', 'centro-colon', 'arte', 'ninos', 'coca', 'amor', 'casafelix'];
+  const footed = ['cenac', 'tse', 'asamblea', 'asamblea-antigua', 'banco-nacional', 'la-flota', 'primavera', 'casas-c21', 'cnfl', 'senoritas', 'liceo', 'liceo-este', 'moro', 'amarilla', 'teresita', 'aduana', 'jade', 'sasta', 'estacion', 'merced', 'hospital', 'centro-colon', 'arte', 'ninos', 'coca', 'amor', 'casafelix', 'biblioteca', 'sinabi', 'sasso', 'av1-bares', 'av1-pubs', 'av1-angosto', 'av1-parqueo', 'mocapan', 'esquina-mural', 'almacen', 'cenac-portal', 'columnata'];
   for (const l of landmarks) if (l.height && !footed.includes(l.id) && city.landmarks[l.id]) {
     const hs = city.landmarks[l.id].flatMap(([r]) => r.flatMap((_, i) => (i % 2 ? [] : [t.height(r[i] / 10, r[i + 1] / 10)])));
     assert.ok(Math.max(...hs) - Math.min(...hs) < 0.25, `${l.id} varies ${Math.max(...hs) - Math.min(...hs)}`);
