@@ -32,5 +32,16 @@
   {"id":"la-flota","name":"Bar La Flota","tier":2,"match":{"type":"building","name":"Bar La Flota"},"height":5,"color":"#2c2d30","eye":[866,-20]},
   {"id":"primavera","name":"Antigua Bomba La Primavera","tier":2,"match":{"type":"building","name":"Antigua Bomba La Primavera"},"height":6,"color":"#c9c4ba"},
   {"id":"casas-c21","name":"Casas de Calle 21","tier":2,"match":{"type":"building","name":"La Concha de La Lora"},"height":7,"color":"#8d8a84","eye":[867,22]},
-  {"id":"cnfl","name":"CNFL, Plantel Calle 21","tier":2,"match":{"type":"building","name":"CNFL - Plantel Calle 21"},"height":8.5,"color":"#e4e4e0","eye":[864,14]}
+  {"id":"cnfl","name":"CNFL, Plantel Calle 21","tier":2,"match":{"type":"building","name":"CNFL - Plantel Calle 21"},"height":8.5,"color":"#e4e4e0","eye":[864,14]},
+  {"id":"senoritas","name":"Colegio Superior de Señoritas","tier":1,"match":{"type":"building","at":[-20,-205]},"height":16,"color":"#c9ac78","flood":0.5,"eye":[-45,-127]},
+  {"id":"liceo","name":"Liceo de Costa Rica","tier":1,"match":{"type":"building","at":[105,-870]},"height":12,"color":"#ddc27a","eye":[106,-913]},
+  {"id":"liceo-este","name":"Liceo de Costa Rica (east block)","tier":2,"match":{"type":"building","at":[190,-885]},"height":12,"color":"#e9dcb4"},
+  {"id":"amon","name":"Barrio Amón","tier":1,"at":[268,476],"eye":[206,487.5]},
+  {"id":"otoya","name":"Barrio Otoya","tier":1,"at":[499,458],"eye":[513,532]},
+  {"id":"moro","name":"Castillo del Moro","tier":1,"match":{"type":"building","name":"Castillo del Moro"},"height":16,"color":"#dcc08a","eye":[4,688]},
+  {"id":"amarilla","name":"Casa Amarilla","tier":1,"match":{"type":"building","name":"Casa Amarilla"},"height":9,"color":"#ecd488","flood":0.5,"eye":[403,346]},
+  {"id":"escalante","name":"Barrio Escalante","tier":1,"at":[1490,200],"eye":[1476,74]},
+  {"id":"teresita","name":"Iglesia Santa Teresita","tier":1,"match":{"type":"building","name":"Parroquia Santa Teresita del Niño Jesús"},"height":26,"color":"#f0efeb","flood":0.6,"eye":[1101,353]},
+  {"id":"aduana","name":"Antigua Aduana","tier":1,"match":{"type":"building","name":"Antigua Aduana"},"height":10,"color":"#a5664c","eye":[1122,232]},
+  {"id":"estacion","name":"Estación al Atlántico","tier":2,"at":[890,152]}
 ]

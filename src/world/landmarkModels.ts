@@ -339,6 +339,13 @@ export const MODELS: Record<string, Model> = {
   melico: { facade: [[-290, 4], [-238.9, -2]] },
   aurola: { facade: [[114.3, 304.6], [162.2, 299.6]] },
   correos: { facade: [[-315.1, 192.2], [-308.3, 270.8]] },
+  senoritas: { facade: [[18.8, -144.7], [-60.6, -134.3]] },
+  liceo: { facade: [[86.5, -892.5], [120.1, -895.9]] },
+  'liceo-este': { facade: [[188.9, -906.9], [226.3, -911.2]] },
+  moro: { facade: [[-13.5, 654.1], [-11.3, 670.7]] },
+  amarilla: { facade: [[397.2, 363], [417.8, 359.6]] },
+  teresita: { facade: [[1124.2, 355.6], [1118.1, 337.6]] },
+  aduana: { facade: [[1111, 319.4], [1054, 173]] },
   // Round models sit on the middle of this short line and face west.
   templo: { facade: [[190.2, 248], [190.2, 246.4]] },
   quiosco: { facade: [[-286.8, -53], [-286.8, -54.4]] },

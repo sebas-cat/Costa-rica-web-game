@@ -48,6 +48,17 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Antigua Bomba La Primavera | 882 | 4 | 24 x 24 | 9.93326, -84.06896 |
 | Casas de Calle 21 | 833 | -34 | 55 x 30 | 9.93361, -84.06940 |
 | CNFL, Plantel Calle 21 | 907 | -44 | 74 x 49 | 9.93370, -84.06873 |
+| Colegio Superior de Señoritas | -24 | 174 | 87 x 79 | 9.93173, -84.07722 |
+| Liceo de Costa Rica | 89 | 858 | 83 x 85 | 9.92555, -84.07618 |
+| Liceo de Costa Rica (east block) | 192 | 882 | 78 x 59 | 9.92533, -84.07525 |
+| Barrio Amón | 268 | -476 | label only | 9.93760, -84.07456 |
+| Barrio Otoya | 499 | -458 | label only | 9.93744, -84.07245 |
+| Castillo del Moro | -20 | -665 | 17 x 21 | 9.93931, -84.07718 |
+| Casa Amarilla | 411 | -380 | 27 x 41 | 9.93674, -84.07326 |
+| Barrio Escalante | 1490 | -200 | label only | 9.93511, -84.06342 |
+| Iglesia Santa Teresita | 1143 | -336 | 51 x 38 | 9.93634, -84.06658 |
+| Antigua Aduana | 1093 | -212 | 121 x 215 | 9.93522, -84.06704 |
+| Estación al Atlántico | 890 | -152 | label only | 9.93467, -84.06889 |
 
 ## Layout
 
@@ -72,8 +83,8 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Streets, parks, plazas, landmark footprints | OpenStreetMap via Overture Maps 2026-12-16.0 | High |
 | Other footprints | OpenStreetMap, plus Google and Microsoft aerial detection | Medium |
 | Street widths | One width per street class, set from median facade-to-facade gaps | Medium |
-| Heights with a floor count (1,048 buildings) | OSM floors x 3.3 m | Medium |
-| Heights without one (6,121 buildings) | Guessed from footprint size | **Low** |
+| Heights with a floor count (1,868 buildings) | OSM floors x 3.3 m | Medium |
+| Heights without one (9,305 buildings) | Guessed from footprint size | **Low** |
 | Landmark heights | Estimates, no published figures found | **Low** |
 | Teatro, Mercado and Museo del Oro fronts | Modelled from photos supplied by the project owner and visitarcostarica.com; dimensions estimated | Medium |
 | Catedral, Templo, quiosco, Museo Nacional, Correos, Edificio Metálico | Modelled in Blender from published photos (Ministry of Culture, Museo Nacional, visitarcostarica.com, Wikimedia Commons); dimensions estimated, unseen sides simplified | Medium |
@@ -93,4 +104,8 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Parque Nacional | Mapped main paths and monument; four diagonal paths and all trees invented; monument simplified | Medium |
 | Traffic lights | Mapped junctions, moved to the nearest kerb | Medium |
 | Parked cars, benches, power lines, yellow kerbs, roof pitch | Placed by rule | **Low** |
+| Colegio de Señoritas, Liceo de Costa Rica | Fronts from owner photos on mapped outlines. Which Liceo wall carries the entrance is assumed (Avenida 20). Rear of the Colegio simplified | Medium |
+| Castillo del Moro, Casa Amarilla, Santa Teresita, Antigua Aduana | From published photos (Ministry of Culture, Mi Costa Rica de Antaño) on mapped outlines; unseen sides simplified | Medium |
+| House colours and roofs in Escalante and Amón-Otoya | Invented, in each barrio's usual palette | **Low** |
+| Railway | Mapped line; ballast and rails drawn by rule | High |
 | Parque España paths, beds, palms | Traced by eye from an owner aerial photo; individual trees invented | Medium |

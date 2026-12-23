@@ -8,5 +8,6 @@
   {"note":"Flats with orange panels, C. 21","at":[847,3],"height":10.5,"wall":"#e6dfcf","roof":"#a19e97","fascia":"#d8622f"},
   {"note":"La Chicha, C. 21","at":[851,15],"height":7.5,"wall":"#dcd8cf","roof":"#8f918f","fascia":"#1d1d1f"},
   {"note":"Blue-grey house, Av. Central","at":[830,-40],"height":4.5,"wall":"#8fa0b5","roof":"#7a4436"},
-  {"note":"Dark corrugated club front, Av. Central","at":[813,-40],"height":6,"wall":"#4d525a","roof":"#9c5a45","fascia":"#4b7fb0"}
+  {"note":"Dark corrugated club front, Av. Central","at":[813,-40],"height":6,"wall":"#4d525a","roof":"#9c5a45","fascia":"#4b7fb0"},
+  {"note":"Casa Verde, Barrio Amón","at":[250,502],"height":8.5,"wall":"#6d9679","roof":"#5b5f5c","dado":"#8c8f88"}
 ]

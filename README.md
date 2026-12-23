@@ -8,6 +8,7 @@ Loop 5: Melico Salazar, Hotel Aurola and Parque España from photos.
 Loop 6: street objects, pitched roofs, Asamblea, TSE, Banco Nacional and Parque Nacional.
 Loop 7: Barrio La California, and more realistic buildings, trees, vehicles, streets and sky.
 Loop 8: six landmarks rebuilt from photos, solid walls, museum ramp, speed.
+Loop 10: Escalante, Amon-Otoya, Colegio Superior de Senoritas, Liceo de Costa Rica, railway, smaller downloads.
 Loop 9: Teatro Nacional rebuilt, Mercado and Melico enriched, high quality mode for fast graphics cards.
 
 ```bash
@@ -48,6 +49,8 @@ Blender itself is not needed; its Python package is enough. It requires Python 3
 pip install bpy==5.3.1
 python scripts/blender/landmarks.py
 python scripts/blender/vehicles.py
+python scripts/blender/barrios.py
+sh scripts/blender/shrink.sh
 ```
 
 To use a model made by hand, export it to `public/models/<landmark id>.glb`, name its materials `lit_*`, `roof_*` or

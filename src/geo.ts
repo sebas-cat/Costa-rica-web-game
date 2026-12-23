@@ -15,7 +15,7 @@ export type Ring = number[];
 export type Polygon = Ring[];
 
 export interface City {
-  ground: Record<'sidewalk' | 'park' | 'plaza' | 'pedestrian' | 'road' | 'beds' | 'kerbs', Polygon[]>;
+  ground: Record<'sidewalk' | 'park' | 'plaza' | 'pedestrian' | 'road' | 'beds' | 'kerbs' | 'rail', Polygon[]>;
   /** [height in decimetres, outer, ...holes] */
   buildings: [number, ...Ring[]][];
   landmarks: Record<string, Polygon[]>;
@@ -30,6 +30,8 @@ export interface City {
   cars: [number, number, number][];
   /** Open lines in decimetres with the road on their left. */
   curbs: { yellow: Ring[]; plain: Ring[] };
+  /** Railway rails, open lines in decimetres. */
+  rails: Ring[];
   /** Runs of power poles joined by cables. */
   poles: [number, number][][];
   /** Colours for photographed buildings, by index into `buildings`. */

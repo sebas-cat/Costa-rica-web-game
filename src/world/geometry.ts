@@ -61,8 +61,8 @@ export class PolyBuilder {
   }
 
   /** Raised stone edge along a line that has the road on its left. */
-  kerb(line: number[], c: THREE.Color) {
-    const [w, h] = [0.24, 0.13];
+  kerb(line: number[], c: THREE.Color, w = 0.24) {
+    const h = 0.13;
     const pts = points(line);
     for (let i = 1; i < pts.length; i++) {
       const [a, b] = [pts[i - 1], pts[i]];

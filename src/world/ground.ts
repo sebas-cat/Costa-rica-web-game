@@ -43,6 +43,7 @@ const LAYERS: [keyof City['ground'], number, number, THREE.Material][] = [
   ['pedestrian', -57, 0xc3a593, pavedMaterial(0.8, 0.22)],
   ['plaza', -56, 0xcdbda6, pavedMaterial(1.5, 0.18)],
   ['road', -55, 0x54575c, pavedMaterial(4, 0)],
+  ['rail', -54, 0x8a7d6d, pavedMaterial(0.6, 0.3)],
   ['beds', -52, 0x7f9f68, groundMaterial({ vertexColors: true })],
 ];
 
@@ -67,6 +68,7 @@ export function createGround(city: City, terrain: Terrain) {
   for (const p of city.ground.kerbs) kerbs.extrude(p, 0.35, new THREE.Color(0xc4bdae));
   for (const line of city.curbs.yellow) kerbs.kerb(line, new THREE.Color(0xd8ae3c));
   for (const line of city.curbs.plain) kerbs.kerb(line, new THREE.Color(0xb7b2a6));
+  for (const line of city.rails) kerbs.kerb(line, new THREE.Color(0x8b8580), 0.08);
   add(kerbs.build(), new THREE.MeshLambertMaterial({ vertexColors: true }), 0);
   add(roadPaint(city, terrain), groundMaterial({ vertexColors: true }), -51);
   group.add(streetNames(city.streets, terrain));

@@ -25,7 +25,7 @@ CACHE = ROOT / ".cache"
 RELEASE = "2026-12-16.0"
 LAT0, LON0 = 9.9333, -84.0770
 KX, KY = 109690, 110610  # metres per degree at this latitude; also in src/geo.ts
-CENTRO = (-84.0890, 9.9250, -84.0630, 9.9415)  # east edge takes in Barrio La California
+CENTRO = (-84.0890, 9.9215, -84.0580, 9.9420)  # takes in Amon-Otoya, Escalante and the Liceo de Costa Rica
 SABANA = (-84.1160, 9.9290, -84.0935, 9.9420)
 
 # Carriageway widths (m). Façade-to-façade medians measured from this data:
@@ -33,6 +33,7 @@ SABANA = (-84.1160, 9.9290, -84.0935, 9.9420)
 ROAD_W = {"trunk": 14, "secondary": 10, "tertiary": 8.5, "residential": 7.5, "service": 4}
 PED_W = {"pedestrian": 14, "footway": 2.5, "steps": 2.5}
 SIDEWALK = 2.5
+CORE = box(-900, -930, 2050, 850)  # where streets get cars, crossings and poles
 CARS = {"trunk", "secondary", "tertiary", "residential"}
 
 
@@ -119,7 +120,7 @@ def terrain(marks_geo):
     The source sees rooftops as ground, so it is smoothed. Landmark sites are levelled (models have flat bases)
     and the outer 400 m fades to 0 to meet the flat surroundings.
     """
-    step, x0, y0, nx, ny = 50, -4000, -2000, 121, 81
+    step, x0, y0, nx, ny = 50, -4000, -2000, 133, 81
     tx, ty = (int(v) for v in tile(14, LAT0 + 2000 / KY, LON0 - 4000 / KX))
     H = dem(14, tx, ty, 6)
 
@@ -229,7 +230,7 @@ def street_furniture(segments, solid, paved, boulevard, signal_points, beds):
     blocked = lambda q, r: len(tree.query(q.buffer(r), predicate="intersects")) > 0
     turn = lambda x, y: round(math.degrees(math.atan2(y, x)), 1)
     dashes, zebras, cars, street_lamps, walk_lamps = [], [], [], [], []
-    core = box(-900, -520, 1400, 520)
+    core = CORE
     for g, r in segments:
         w = width(r) if r["class"] in ROAD_W or r["class"] in PED_W else 0
         if r["class"] in CARS:
@@ -326,9 +327,17 @@ def kerb_lines(segments, zebras, ped):
     return out
 
 
+def rails(segments_all):
+    """Railway track: ballast areas, and both rails as open lines."""
+    lines = [g for g, r in segments_all if r["subtype"] == "rail" and g.length > 4]
+    pairs = [side for g in lines for side in (g.parallel_offset(0.55, "left"), g.parallel_offset(0.55, "right"))]
+    flat = [p for s in pairs for p in getattr(s, "geoms", [s]) if not p.is_empty]
+    return polys(unary_union([g.buffer(1.5) for g in lines])), [[round(v * 10) for xy in p.simplify(0.05).coords for v in xy] for p in flat]
+
+
 def utility_poles(segments, solid, paved):
     """Runs of power poles along one side of smaller streets, 32 m apart. INVENTED."""
-    tree, core, runs = shapely.STRtree(solid), box(-900, -520, 1400, 520), []
+    tree, core, runs = shapely.STRtree(solid), CORE, []
     for g, r in segments:
         if r["class"] not in ("residential", "tertiary") or g.length < 60 or (zlib.crc32(r["id"].encode()) % 5 > 2 and not name(r).startswith("Calle 21")):
             continue
@@ -507,12 +516,13 @@ def main():
     signal_points = [g for g, r in geo["infrastructure"] if r["class"] == "traffic_signals"]
     if len(looks) != len(painted):
         sys.exit(f"only {len(looks)} of {len(painted)} painted buildings found")
+    ballast, rail_lines = rails([(g.intersection(clip), r) for g, r in geo["segment"] if r["subtype"] == "rail" and g.intersection(clip).geom_type == "LineString"])
     street = street_furniture(segments, solid, paved, lamps(central), signal_points, beds)
     city = {
         "ground": {"sidewalk": polys(unary_union(walk)), "park": polys(unary_union(parks)), "plaza": polys(unary_union(plazas)),
-                   "pedestrian": polys(unary_union(ped)), "road": polys(unary_union(road)), "beds": polys(beds), "kerbs": polys(beds.difference(beds.buffer(-0.45)))},
+                   "pedestrian": polys(unary_union(ped)), "road": polys(unary_union(road)), "beds": polys(beds), "rail": ballast, "kerbs": polys(beds.difference(beds.buffer(-0.45)))},
         "buildings": buildings, "landmarks": marks, "streets": street_labels(named), 
-        **street, "curbs": kerb_lines(segments, street["zebras"], unary_union(ped)), "poles": utility_poles(segments, solid, paved), "looks": looks,
+        **street, "curbs": kerb_lines(segments, street["zebras"], unary_union(ped)), "poles": utility_poles(segments, solid, paved), "looks": looks, "rails": rail_lines,
         **trees(geo, marks_geo, landmarks, unary_union(road), paved, solid, beds, palms), "horizon": horizon(), "terrain": terrain(marks_geo)}
     out = ROOT / "public/data/city.json"
     out.write_text(json.dumps(city, separators=(",", ":"), ensure_ascii=False))
