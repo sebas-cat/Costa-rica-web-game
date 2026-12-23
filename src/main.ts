@@ -6,6 +6,7 @@ import { Navigation } from './camera/navigation.ts';
 import { Walls } from './camera/walls.ts';
 import type { City, Landmark } from './geo.ts';
 import { DayNight } from './lighting/dayNight.ts';
+import { Governor } from './governor.ts';
 import { createHighQuality } from './lighting/highQuality.ts';
 import { createPanel } from './ui/panel.ts';
 import { createBuildings } from './world/buildings.ts';
@@ -31,6 +32,9 @@ async function start() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
+  // Tablets and phones take one filtered shadow sample instead of five.
+  if (coarse) THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment
+    .replace(/shadow = \([\s\S]*?\) \* 0\.2;/, 'shadow = texture( shadowMap, shadowCoord.xyz );');
   renderer.shadowMap.autoUpdate = false;
   const labels = new CSS2DRenderer();
   labels.domElement.id = 'label-layer';
@@ -62,12 +66,27 @@ async function start() {
     saved = localStorage.getItem('high-quality');
   } catch { /* storage is blocked: use the default */ }
   let chosen = saved !== null;
+  // [share of full sharpness, how far details show, shadow map size]
+  const STEPS = [[1, 1, 2048], [0.8, 0.8, 2048], [0.67, 0.6, 1024], [0.5, 0.45, 1024]];
+  let governor = new Governor(STEPS.length - 1);
+  let applied = 0;
+  const applyStep = (step: number) => {
+    if (step === applied) return;
+    applied = step;
+    const [sharpness, reach, shadow] = STEPS[step];
+    renderer.setPixelRatio(fullRatio() * sharpness);
+    detail = reach * (high ? 2.5 : 1);
+    if (!high) sky.setShadowSize(coarse || step ? shadow : 4096);
+  };
+  const fullRatio = () => Math.min(devicePixelRatio, coarse && !high ? 1.5 : 2);
   const setHigh = (on: boolean) => {
     high = on;
     if (on) effects ??= createHighQuality(renderer, scene, camera, lampHeads(city, terrain));
     effects?.enable(on);
     detail = on ? 2.5 : 1;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, coarse && !on ? 1.5 : 2));
+    governor = new Governor(STEPS.length - 1);
+    applied = 0;
+    renderer.setPixelRatio(fullRatio());
     sky.setShadowSize(on ? Math.min(8192, renderer.capabilities.maxTextureSize) : coarse ? 2048 : 4096);
     effects?.resize();
     panel.showHigh(on);
@@ -94,24 +113,19 @@ async function start() {
   const forward = new THREE.Vector3();
   const reach = [0, 5000, 1100, 1e9]; // how far each label tier stays visible
   let last = performance.now();
-  let frames = 0, spent = 0;
+  let frames = 0, spent = 0, slow = 0;
+  document.addEventListener('visibilitychange', () => { last = performance.now(); frames = spent = 0; });
   renderer.setAnimationLoop((now) => {
     const elapsed = (now - last) / 1000;
     const dt = Math.min(elapsed, 0.1);
     last = now;
-    // Trade sharpness for speed on slow devices.
+    // Trade sharpness for speed until the picture runs smoothly.
     spent += elapsed;
     if (++frames === 60 || spent > 2) {
-      const ratio = renderer.getPixelRatio();
-      panel.showRate(frames / spent);
-      if (spent / frames > 1 / 28) {
-        if (high && !chosen) setHigh(false);
-        else if (ratio > 0.75) renderer.setPixelRatio(Math.max(ratio * 0.8, 0.75));
-        else if (detail >= 1) {
-          detail = 0.45;
-          sky.setShadowSize(1024);
-        }
-      }
+      const fps = frames / spent;
+      panel.showRate(fps);
+      if (high && !chosen && fps < 50 && ++slow > 1) setHigh(false);
+      else if (!high || fps < 28) applyStep(governor.sample(fps));
       frames = spent = 0;
     }
     nav.tick(dt);

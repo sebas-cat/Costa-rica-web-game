@@ -11,7 +11,7 @@ export function createTrees({ trees, palms }: City, terrain: Terrain) {
   const group = new THREE.Group();
   group.add(
     plant(trees, trunk(), new THREE.MeshLambertMaterial({ color: 0x6f5f50 }), { far: 700 }),
-    plant(trees, crown(46, 0.29), leafMaterial(), { far: 150, beyond: crown(15, 0.48), tint: (c, i) => {
+    plant(trees, crown(46, 0.29), leafMaterial(), { far: 80, beyond: crown(15, 0.48), tint: (c, i) => {
       // One tree in forty is in red flower, like the one in Parque España.
       if (i % 40 === 7) c.setHSL(0.02, 0.6, 0.42);
       else c.setHSL(0.21 + ((i * 37) % 10) / 90, 0.42, 0.36 + ((i * 53) % 10) / 55);

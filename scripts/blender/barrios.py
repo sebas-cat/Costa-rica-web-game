@@ -26,6 +26,8 @@ COLORS.update({
     "lit_chalk": 0xF3F2EE, "lit_chalktrim": 0xFFFFFF, "roof_domered": 0x9A3C3C, "roof_darkglass": 0x23282B,
     "lit_slate": 0x6E6E6C, "lit_slatelight": 0x7D7D7A, "lit_slatedark": 0x626261, "roof_seam": 0x4A4A49, "roof_black": 0x222426, "lit_yellowframe": 0xE8C22E, "lit_timberlight": 0xC79C6B,
     "lit_peach": 0xE3CBB8, "lit_peachlight": 0xEDDCCB, "lit_ochrestone": 0xC6BA98, "glass_blue": 0x4A6FA0, "glass_amber": 0xB98A3E, "glass_rose": 0x8A4550,
+    "lit_kidyellow": 0xE8B23A, "lit_kidgreen": 0x8DBB45, "lit_kidblue": 0x2F86C4, "lit_kidorange": 0xD97B3A, "lit_kidred": 0xB8403C, "lit_kidindigo": 0x45459F, "lit_kidteal": 0x23808A, "lit_kidsky": 0x5FB4DA,
+    "lit_blockwhite": 0xDCE0E2, "lit_blockgrey": 0xB4BABD, "lit_pinktower": 0xD98C86, "lit_plank": 0xA79C8B, "sheet_rust": 0x86796E, "sheet_shutter": 0x9A9F9F,
     "lit_mauve": 0xBFA091, "lit_concrete": 0xB9AFA3, "lit_bluerim": 0x4666A6, "sheet_clay": 0xAB6A50, "roof_timberdoor": 0x4E2F22, "roof_maroon": 0x7A3A3A,
     "roof_smoke": 0x33475A, "lit_navy": 0x2B4A66, "roof_reddoor": 0xA33A2E,
     "lit_seatred": 0xB23330, "lit_seatwhite": 0xE6E6E4, "lit_seatblue": 0x2F4F94, "lit_roofwhite": 0xEDEEEE,
@@ -1028,6 +1030,30 @@ def hospital():
     for sx in (-1, 1):
         fence(min(sx * 9, sx * 60), max(sx * 9, sx * 60), -3.2, 1.3, step=0.5)
         box(sx * 34.5, -3.2, -FOOT, 51, 0.3, FOOT + 0.65, "lit_cement")
+    # Edificio de Especialidades at the far south-west: bands of concrete and glass, and the pink stair tower.
+    box(-107, 223, -FOOT, 76, 43, FOOT + 27, "lit_concrete")
+    box(-107, 223, 27, 76.4, 43.4, 0.4, "roof_slab")
+    for g, m in ((wall_frame(-107, 201.5, 0), 76), (wall_frame(-69, 223, 90), 43), (wall_frame(-107, 244.5, 180), 76), (wall_frame(-145, 223, 270), 43)):
+        for k in range(1, 7):
+            fbox(g, 0, k * 4 - 0.6, m - 3, 1.7, 0.02, 0.05, "glass_pane")
+            for u in spread(round(m / 2.6), m - 3):
+                fbox(g, u, k * 4 - 0.6, 0.1, 1.7, 0.07, 0.04, "roof_iron")
+            fbox(g, 0, k * 4 - 0.8, m, 0.12, 0, 0.12, "lit_cement")
+    box(-64, 238, -FOOT, 9.5, 9.5, FOOT + 34, "lit_pinktower")
+    box(-64, 238, 31.2, 10.3, 10.3, 2.6, "lit_pinktower", 0.4)
+    for turn, (x, y) in ((90, (-59.25, 238)), (180, (-64, 242.75)), (0, (-64, 233.25))):
+        g = wall_frame(x, y, turn)
+        fbox(g, 0, 17, 3.6, 9.5, 0.02, 0.06, "glass_pane")
+        for q in range(1, 9):
+            fbox(g, q * 0.4 - 1.8, 17, 0.05, 9.5, 0.08, 0.03, "lit_white")
+        for q in range(1, 24):
+            fbox(g, 0, 17 + q * 0.4, 3.6, 0.05, 0.08, 0.03, "lit_white")
+        disc(g, 0, 28.6, 0.95, 0.05, 0.08, "lit_white")
+        disc(g, 0, 28.6, 0.8, 0.13, 0.03, "roof_iron")
+        for q in range(9):
+            fbox(g, q - 4, 30.6, 0.35, 0.6, 0.02, 0.05, "roof_side")
+        lettering(g, "EDIFICIO DE ESPECIALIDADES", 0, 32.9, 0.42, 0.55, "lit_white")
+        lettering(g, "C.C.S.S.", 0, 32, 0.42, 0.6, "lit_white")
     export("hospital")
 
 
@@ -1174,6 +1200,182 @@ def arte():
     export("arte")
 
 
+
+def ninos():
+    """Hospital Nacional de Ninos: north front of coloured frames, balconies and blue glass bays; emergency wing with rainbow window hoods on Calle 20."""
+    reset()
+    s = Site("ninos")
+    s.rings[0] = [q for q in s.rings[0] if q[1] > -3]  # the outline includes the entrance canopy, built below
+    W = "lit_white"
+    top, z0, fh = 14.2, 3.7, 3.5
+    s.block(top, W)
+    s.block(top + 0.3, "roof_slab", top)
+    f = wall_frame(0, 0, 0)
+    n = s.w
+    for g, m, (x, y) in s.walls(8):
+        if y < 6:
+            continue
+        for u in spread(round(m / 4.4), m):
+            for k in range(4):
+                fbox(g, u, 1.2 + k * 3.5, 2.9, 1.7, 0.02, 0.05, "glass_pane")
+                fbox(g, u, 1.05 + k * 3.5, 3.1, 0.15, 0, 0.2, "lit_cement")
+    # North front, 25 bays: B blue glass, W balcony, P screen of pierced blocks.
+    bays = "BWWPPWWBPPWWPPWWBPPWWBPPW"
+    b = n / len(bays)
+    Y, G, B = "lit_kidyellow", "lit_kidgreen", "lit_kidblue"
+    for i, kind in enumerate(bays):
+        u = (i + 0.5) * b - n / 2
+        frame = Y if (i // 5) % 2 == 0 else G
+        fbox(f, u, 1, b - 0.9, 1.9, 0.02, 0.06, "glass_pane")
+        fbox(f, u - b / 2, 0, 0.45, z0, 0, 1.3, B if i % 3 else W)
+        for k in range(3):
+            v = z0 + k * fh
+            edge = B if kind == "B" else (Y if (k + i // 5) % 2 else G)
+            fbox(f, u, v, b, 0.4, 0, 1.55, edge)
+            fbox(f, u - b / 2, v, 0.4, fh, 0, 1.55, B if kind == "B" or bays[i - 1] == "B" else frame)
+            if kind == "B":
+                fbox(f, u, v + 0.4, b - 0.4, fh - 0.4, 0, 1.45, "roof_smoke")
+                for q in range(2):
+                    for du in (-0.25, 0.25):
+                        fbox(f, u + du * b, v + 0.55 + q * 1.5, b * 0.44, 1.35, 1.45, 0.04, "glass_pane" if (i + k + q) % 2 else "roof_curtain")
+            elif kind == "W":
+                fbox(f, u, v + 0.45, b - 1.3, 2.4, 0.02, 0.05, "glass_pane")
+                for du in (-0.25, 0, 0.25):
+                    fbox(f, u + du * b, v + 0.45, 0.09, 2.4, 0.07, 0.04, W)
+                fbox(f, u, v + 1.4, b - 0.4, 0.07, 1.4, 0.06, W)
+                for q in range(14):
+                    fbox(f, u + (q - 6.5) * (b - 0.5) / 14, v + 0.4, 0.04, 1, 1.41, 0.04, W)
+            else:
+                fbox(f, u, v + 0.4, b - 0.4, fh - 0.4, 0, 1.35, "lit_blockwhite")
+                for q in range(8):
+                    fbox(f, u, v + 0.6 + q * 0.37, b - 0.5, 0.05, 1.35, 0.015, "lit_blockgrey")
+                for q in range(11):
+                    fbox(f, u + (q - 5) * 0.4, v + 0.4, 0.04, fh - 0.4, 1.35, 0.015, "lit_blockgrey")
+        fbox(f, u, z0 + 3 * fh, b, 0.4, 0, 1.6, Y if i < 13 else G)
+    # Heartbeat on the first screen.
+    beat = [(-15, 0), (-13.6, 0), (-13.1, 0.9), (-12.4, -1), (-11.8, 0.5), (-11.4, 0), (-10.2, 0)]
+    beat = [(u - 0.0 - n / 2 + 4 * b + 12.6, v + z0 + 2 * fh + 2) for u, v in beat]
+    for (a, c), (d, e) in zip(beat, beat[1:]):
+        prism([(a, c - 0.05), (d, e - 0.05), (d, e + 0.05), (a, c + 0.05)], 0.05, B, lambda p, q, o: f(p, q, 1.38 + o))
+    # Set-back top floor under a green slab, and plant on the roof.
+    box(28, 12, top, 58, 17, 3.1, W)
+    t = wall_frame(28, 3.5, 0)
+    for u in spread(18, 57):
+        fbox(t, u, top + 1, 2.8, 1.5, 0.02, 0.05, "glass_pane")
+    box(28, 12, top + 3.1, 61, 20, 0.6, G)
+    box(-6, 5, top, 5, 3, 3.2, "lit_cement")
+    lathe(-6, 5, top + 3.2, [(1, 0), (1, 1.4)], "lit_cement", 14)
+    # Entrance canopy, forecourt sign, clipped bushes.
+    box(16, -7, 3.1, 24, 11, 0.45, W)
+    for x in (6, 16, 26):
+        box(x, -11.6, -FOOT, 0.35, 0.35, FOOT + 3.1, B)
+    fbox(f, 16, 0.1, 6, 2.8, 0.1, 0.06, "glass_pane")
+    box(-22, -19, -FOOT, 7, 0.5, FOOT + 2.1, "lit_cement")
+    g = wall_frame(-22, -19.25, 0)
+    lettering(g, "HOSPITAL NACIONAL DE NI\u00d1OS", 0, 1.35, 0, 0.42, "roof_iron")
+    lettering(g, "DR. CARLOS S\u00c1ENZ HERRERA", 0, 0.75, 0, 0.42, "roof_iron")
+    for x in range(-50, 0, 3):
+        if x % 4:
+            dome(x, -3.6, 0, 1.2, 1.1, "roof_hedge", 10, 4)
+    # Emergency wing on Calle 20: white upper floor over an ambulance bay.
+    e = wall_frame(58.9, 72, 90)
+    out = 4.4
+    fbox(e, 0, 3.7, 46, 5, 0, out, W)
+    fbox(e, 0, 8.7, 46.3, 0.2, 0, out + 0.15, "roof_maroon")
+    fbox(e, -17.5, -FOOT, 11, FOOT + 3.7, 0, out - 0.4, W)
+    fbox(e, 21, -FOOT, 4, FOOT + 3.7, 0, out - 0.4, "lit_kidyellow")
+    fbox(e, 3.5, -FOOT, 31, FOOT + 0.06, 0, out, "lit_step")
+    fbox(e, 3.5, 0, 31, 3.7, 0.02, 0.05, "lit_cream")
+    fbox(e, 3.5, 0, 31, 1.3, 0.07, 0.03, "lit_kidyellow")
+    fbox(e, -17.5, 2.5, 10.4, 1, out - 0.4, 0.05, "glass_pane")
+    for u, v, w, h, m in ((-22, 0, 1.2, 1.4, "lit_kidorange"), (-20, 0.5, 1.8, 1.7, "lit_kidred"), (-17.6, 0, 1.6, 0.6, "lit_kidorange"), (-15.4, 0.7, 1.6, 0.8, "lit_kidred"), (-12.5, 0, 1, 3.6, "lit_kidred")):
+        fbox(e, u, v, w, h, out - 0.4, 0.04, m)
+    fbox(e, 0, 3.05, 9, 0.35, out - 0.2, 0.1, "roof_flagred")
+    colours = ["lit_kidindigo"] * 2 + ["lit_kidteal"] * 2 + ["lit_kidsky"] * 2 + ["lit_kidyellow"] * 2 + ["lit_kidorange"] * 2 + ["lit_kidred"]
+    for i, m in enumerate(colours):
+        u = -10.5 + i * 3.05
+        fbox(e, u, 5.5, 0.85, 0.95, out, 0.04, "glass_pane")
+        fbox(e, u, 6.5, 1.5, 0.28, out, 0.8, m)
+        for sx in (-1, 1):
+            prism([(0, 5.35), (0.8, 4.7), (0.8, 6.5), (0, 6.5)], 0.26, m, lambda a, c, o: e(u + sx * 0.62 - 0.13 + o, c, out + a))
+    # The hospital's logo: heartbeat, two eyes and a smile.
+    line = [(-3, 0.3), (-2.7, 0.7), (-2.45, -0.3), (-2.15, 1.1), (-1.8, -0.8), (-1.5, 0.9), (-1.25, 0.1), (-1, 0.4)]
+    smile = [(-1 + 1.1 - 1.1 * math.cos(math.pi * q / 10), 0.4 - 1.2 * math.sin(math.pi * q / 10)) for q in range(11)]
+    tail = [(1.2, 0.4), (1.5, -0.7), (1.75, 0.3), (2, -0.7), (2.4, 1.5)]
+    for pts, m in ((line, "lit_kidteal"), (smile, "lit_kidyellow"), (tail, "lit_kidred")):
+        for (a, c), (d, h) in zip(pts, pts[1:]):
+            k = 0.13 / math.hypot(d - a, h - c)
+            ox, oy = -(h - c) * k, (d - a) * k
+            prism([(a - ox, c - oy), (d - ox, h - oy), (d + ox, h + oy), (a + ox, c + oy)], 0.06, m, lambda p, q, o: e(-18.4 + p * 0.8, 7.3 + q * 0.8, out + o))
+    for du in (-0.25, 0.4):
+        disc(e, -18.3 + du, 7.75, 0.11, out, 0.06, "lit_kidred", 10)
+    lettering(e, "HOSPITAL NACIONAL DE NI\u00d1OS", -18, 5.6, out, 0.5, "roof_iron")
+    lettering(e, "Dr. Carlos S\u00e1enz Herrera", -18, 4.95, out, 0.45, "roof_iron")
+    # Ambulance in the bay.
+    a = 7.0
+    fbox(e, 5, 0.45, 4.9, 1.75, a - 1.9, 1.8, W, 0.12)
+    fbox(e, 7.6, 0.45, 0.9, 1, a - 1.85, 1.7, W, 0.1)
+    for o in (a - 1.93, a - 0.1):
+        fbox(e, 4.4, 1.35, 3.3, 0.6, o, 0.03, "roof_side")
+        fbox(e, 5, 0.95, 4.8, 0.18, o, 0.03, "lit_kidorange")
+        for u in (3.4, 6.8):
+            disc(e, u, 0.42, 0.36, o - 0.02, 0.1, "roof_side", 12)
+    fbox(e, 6, 2.2, 0.3, 0.14, a - 1.7, 1.4, "roof_flagred")
+    export("ninos")
+
+
+def coca(d=55.0):
+    """Mercado de la Coca-Cola: three long tin-roofed sheds with deep eaves on struts over a row of stalls, plank walls above."""
+    reset()
+    w = math.dist((-1031.8, 251.0), (-945.7, 241.7))
+    eave, bay = 6.2, d / 3
+    box(0, d / 2, -FOOT, w, d, FOOT + eave, "lit_plank")
+    box(0, d / 2, -FOOT, w + 7, d + 7, FOOT + 0.12, "lit_step")
+    e = wall_frame(-w / 2, d / 2, 270)
+    for k in range(3):
+        y0 = k * bay
+        front, back = (3.4 if k == 0 else 0), (3.4 if k == 2 else 0)
+        # Seen from the west end, depth runs right to left.
+        roof = [(-(y0 - front - d / 2), eave - front * 0.18), (-(y0 + bay / 2 - d / 2), eave + 2.1), (-(y0 + bay + back - d / 2), eave - back * 0.18)]
+        prism([*roof, *[(u, v + 0.14) for u, v in roof[::-1]]], w + 5, "sheet_rust", lambda a, b, o: e(a, b, 2.5 - o))
+        prism([(-(y0 - d / 2), eave - 0.1), (-(y0 + bay / 2 - d / 2), eave + 2.05), (-(y0 + bay - d / 2), eave - 0.1)], w, "lit_plank", lambda a, b, o: e(a, b, -o))
+        box(0, y0 + bay / 2, eave + 2, w * 0.9, 2.2, 0.9, "sheet_rust")
+    goods = ("lit_kidorange", "lit_kidgreen", "lit_kidyellow", "lit_kidred", "roof_hedge")
+    awnings = ("lit_kidred", "lit_kidblue", "lit_kidgreen", "lit_kidyellow")
+    for f, n in ((wall_frame(0, 0, 0), w), (wall_frame(w / 2, d / 2, 90), d), (wall_frame(0, d, 180), w), (e, d)):
+        long = n > 60
+        for i, u in enumerate(spread(round(n / 3.5), n)):
+            r = (i * 7919 + round(n)) % 11
+            if r < 4:
+                fbox(f, u, 0.12, 3, 2.7, 0.02, 0.05, "sheet_shutter")
+            else:
+                fbox(f, u, 0.12, 3, 2.7, 0.02, 0.04, "roof_side")
+                fbox(f, u, 0.12, 2.8, 0.85, 0.05, 0.8, "lit_plank")
+                for q in range(6):
+                    fbox(f, u - 1.15 + q * 0.46, 0.97, 0.42, 0.22 + 0.06 * (q % 3), 0.1, 0.7, goods[(q + r) % 5], 0.05)
+                fbox(f, u, 2.35, 2.7, 0.07, 0.5, 0.07, "glass_globe")
+            fbox(f, u - 1.7, 0, 0.3, eave - 0.6, 0, 0.2, "lit_cement")
+            if r % 3:
+                a = awnings[(i + r) % 4]
+                for q in range(6):
+                    prism([(0, 3.35), (1.5, 2.75), (1.5, 2.82), (0, 3.42)], 0.5, a if q % 2 else "lit_white", lambda p, v, o: f(u - 1.5 + q * 0.5 + o, v, p))
+            else:
+                fbox(f, u, 3, 3, 0.7, 0.05, 0.12, awnings[(i * 3 + r) % 4])
+            for q in range(7):
+                fbox(f, u - 1.5 + q * 0.5, 3.8, 0.04, eave - 4.2, 0, 0.03, "roof_timber")
+            if i % 3 == 1:
+                fbox(f, u, 4.3, 1.3, 0.8, 0.02, 0.05, "glass_pane")
+            if long and i % 2:
+                prism([(0, 4), (0.15, 4), (3.1, eave - 0.75), (3.1, eave - 0.6), (2.9, eave - 0.6)], 0.14, "roof_timber", lambda p, v, o: f(u - 1.75 + o, v, p))
+    f = wall_frame(0, 0, 0)
+    fbox(f, 0, eave - 1.7, 17, 1.4, 3.1, 0.15, "lit_kidred")
+    lettering(f, "MERCADO DE LA COCA-COLA", 0, eave - 1.25, 3.25, 0.95, "lit_white")
+    for u, text in ((-30, "SODA"), (-19, "VERDURAS"), (20, "FRUTAS"), (32, "SODA")):
+        fbox(f, u, 3.5, 3.2, 0.7, 1.6, 0.1, "lit_white")
+        lettering(f, text, u, 3.68, 1.7, 0.42, "roof_flagred")
+    export("coca")
+
+
 if __name__ == "__main__":
-    for build in (senoritas, liceo, liceo_este, moro, amarilla, teresita, aduana, jade, estacion, ser, sasta, estadio, merced, hospital, centro_colon, arte):
+    for build in (senoritas, liceo, liceo_este, moro, amarilla, teresita, aduana, jade, estacion, ser, sasta, estadio, merced, hospital, centro_colon, arte, ninos, coca):
         build()

@@ -47,9 +47,9 @@ export class DayNight {
     const size = matchMedia('(pointer: coarse)').matches ? 2048 : 4096;
     this.light.shadow.mapSize.set(size, size);
     this.sky = new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, depthTest: false,
+      side: THREE.BackSide, depthWrite: false,
       uniforms: { ...skyUniforms, night: nightUniform, sun: { value: new THREE.Vector3() }, glow: { value: new THREE.Color() } },
-      vertexShader: `varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); }`,
+      vertexShader: `varying vec3 vDir; void main(){ vDir = position; gl_Position = (projectionMatrix * vec4(mat3(viewMatrix) * position, 1.)).xyww; }`,
       fragmentShader: `uniform vec3 top, horizon, sun, glow; uniform float night; varying vec3 vDir;
         float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -73,7 +73,7 @@ export class DayNight {
     });
     const dome = new THREE.Mesh(new THREE.SphereGeometry(100, 48, 32), this.sky);
     dome.frustumCulled = false;
-    dome.renderOrder = -100;
+    dome.renderOrder = 100; // last, at the far end, so clouds are only worked out where nothing covers them
     scene.fog = this.fog;
     scene.add(dome, this.light, this.light.target, this.ambient);
     this.setHour(this.hour);

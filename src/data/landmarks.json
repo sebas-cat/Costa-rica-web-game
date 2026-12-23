@@ -54,5 +54,7 @@
   {"id":"arte","name":"Museo de Arte Costarricense","tier":1,"match":{"type":"building","name":"Museo de Arte Costarricense"},"height":17,"color":"#f1efe8","flood":0.5,"eye":[-2368,226]},
   {"id":"paseo-colon","name":"Paseo Colón","tier":1,"at":[-1720,224],"eye":[-1610,213]},
   {"id":"torre-mercedes","name":"Torre Mercedes","tier":2,"at":[-1357,246]},
-  {"id":"ninos","name":"Hospital Nacional de Niños","tier":2,"at":[-1157,63]}
+  {"id":"ninos","name":"Hospital Nacional de Niños","tier":1,"match":{"type":"building","at":[-1190,70]},"height":18,"color":"#eceae4","eye":[-1190,156]},
+  {"id":"emergencias","name":"Emergencias, Hospital de Niños","tier":2,"at":[-1212,58],"eye":[-1224,78]},
+  {"id":"coca","name":"Mercado de la Coca-Cola","tier":1,"match":{"type":"building","name":"Mercado La Coca Cola"},"height":9,"color":"#a79c8b","eye":[-1036,235]}
 ]

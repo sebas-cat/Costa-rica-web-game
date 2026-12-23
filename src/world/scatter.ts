@@ -80,6 +80,27 @@ export function hideDistant(camera: THREE.Vector3, reach: number) {
   }
 }
 
+/** Beyond `far` metres, draws only the model's larger faces: ornaments are thinner than a pixel there. */
+export function thinOut(mesh: THREE.Mesh, far: number, smallest = 0.6) {
+  const { position } = mesh.geometry.attributes;
+  const t = new THREE.Triangle();
+  const kept: number[] = [];
+  for (let i = 0; i < position.count; i += 3) {
+    t.setFromAttributeAndIndices(position, i, i + 1, i + 2);
+    if (t.getArea() > smallest) kept.push(i, i + 1, i + 2);
+  }
+  const geo = new THREE.BufferGeometry();
+  Object.assign(geo.attributes, mesh.geometry.attributes);
+  geo.setIndex(kept);
+  mesh.geometry.computeBoundingSphere();
+  geo.boundingSphere = mesh.geometry.boundingSphere;
+  const beyond = new THREE.Mesh(geo, mesh.material);
+  mesh.parent!.add(beyond);
+  mesh.updateWorldMatrix(true, false);
+  const { center, radius } = mesh.geometry.boundingSphere!.clone().applyMatrix4(mesh.matrixWorld);
+  limited.push({ mesh, center, far: far + radius, beyond, end: Infinity });
+}
+
 /** Splits one big mesh into map squares that share its vertices, so squares out of view (or beyond `far`) are skipped. */
 export function tiles(geo: THREE.BufferGeometry, material: THREE.Material, far?: number) {
   const { position } = geo.attributes;

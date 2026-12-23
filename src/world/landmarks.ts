@@ -4,6 +4,7 @@ import type { City, Landmark, Polygon } from '../geo.ts';
 import { buildingMaterial } from './buildingMaterial.ts';
 import { groundMaterial, pavedMaterial } from './ground.ts';
 import { PolyBuilder } from './geometry.ts';
+import { thinOut } from './scatter.ts';
 import type { Terrain } from './terrain.ts';
 import { MODELS, museoOro, placeModel } from './landmarkModels.ts';
 
@@ -75,8 +76,15 @@ function mass(polys: Polygon[], lm: Landmark, terrain: Terrain, imported?: THREE
     for (const p of polys) b.extrude(p, base, new THREE.Color(lm.color), { roof: new THREE.Color(model?.roof ?? lm.roof ?? lm.color) });
     group.add(new THREE.Mesh(b.build(), material));
   }
-  if (model) group.add(placeModel(model, material, terrain, lm.length, imported));
-  group.traverse((m) => (m.castShadow = m.receiveShadow = true));
+  if (model) {
+    const placed = placeModel(model, material, terrain, lm.length, imported);
+    group.add(placed);
+    if (imported) thinOut(placed.children[0] as THREE.Mesh, 250);
+  }
+  group.traverse((m) => {
+    m.castShadow = m.receiveShadow = true;
+    m.renderOrder = -70; // with the buildings, before the ground
+  });
   return group;
 }
 

@@ -69,7 +69,9 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Museo de Arte Costarricense | -2415 | -237 | 34 x 58 | 9.93544, -84.09902 |
 | Paseo Colón | -1720 | -224 | label only | 9.93533, -84.09268 |
 | Torre Mercedes | -1357 | -246 | label only | 9.93552, -84.08937 |
-| Hospital Nacional de Niños | -1157 | -63 | label only | 9.93387, -84.08755 |
+| Hospital Nacional de Niños | -1151 | -61 | 129 x 159 | 9.93385, -84.08750 |
+| Emergencias, Hospital de Niños | -1212 | -58 | label only | 9.93382, -84.08805 |
+| Mercado de la Coca-Cola | -986 | -274 | 92 x 64 | 9.93577, -84.08599 |
 
 ## Layout
 
@@ -122,6 +124,9 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Estación al Atlántico, Estadio Nacional | From published photos on mapped outlines. Stadium roof folds, seat pattern and entrance side (west) approximate | Medium |
 | Torre SER Escalante | Drawn finished, from the developer's picture | Medium |
 | Parque Francia | Round bench and tiles from owner photos; path lines and hedges by rule | Medium |
+| Hospital Nacional de Niños | Fronts from owner photos. Which streets they face is assumed: coloured front to Paseo Colón, emergencies to Calle 20 | Medium |
+| Edificio de Especialidades | Pink tower from an owner photo; position at the northwest of the hospital block and heights assumed | **Low** |
+| Mercado de la Coca-Cola | Built from two undated historic photos on the mapped outline; stalls, colours and signs invented | **Low** |
 | La Merced, Hospital San Juan de Dios, Centro Colón, Museo de Arte Costarricense | Main fronts from published photos on mapped outlines; heights and unseen sides estimated. Hospital wings away from the park are simplified | Medium |
 | Land beyond the mapped area | Flat, 60 m below the Plaza de la Cultura | **Low** |
 | La Sabana | Lake, pitches, track and paths mapped. About 740 trees mapped, the rest INVENTED at an even spacing | Medium / **Low** |

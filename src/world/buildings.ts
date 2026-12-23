@@ -39,6 +39,7 @@ export function createBuildings({ buildings, looks }: City, terrain: Terrain) {
     }
     const mesh = new THREE.Mesh(b.build(), material);
     mesh.castShadow = mesh.receiveShadow = true;
+    mesh.renderOrder = -70; // before the ground, which then skips everything they hide
     group.add(mesh);
   }
   return group;

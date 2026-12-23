@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import type { City, Landmark, Ring } from '../src/geo.ts';
+import { Governor } from '../src/governor.ts';
 import { Walls } from '../src/camera/walls.ts';
 import { sunAt } from '../src/lighting/sun.ts';
 import { PolyBuilder } from '../src/world/geometry.ts';
@@ -84,7 +85,7 @@ test('terrain cuts ground areas without losing any, and pieces are planar', () =
 test('landmark sites are level', () => {
   const t = new Terrain(city.terrain);
   // These have walls that continue below ground, so they may stand on a slope.
-  const footed = ['cenac', 'tse', 'asamblea', 'asamblea-antigua', 'banco-nacional', 'la-flota', 'primavera', 'casas-c21', 'cnfl', 'senoritas', 'liceo', 'liceo-este', 'moro', 'amarilla', 'teresita', 'aduana', 'jade', 'sasta', 'estacion', 'merced', 'hospital', 'centro-colon', 'arte'];
+  const footed = ['cenac', 'tse', 'asamblea', 'asamblea-antigua', 'banco-nacional', 'la-flota', 'primavera', 'casas-c21', 'cnfl', 'senoritas', 'liceo', 'liceo-este', 'moro', 'amarilla', 'teresita', 'aduana', 'jade', 'sasta', 'estacion', 'merced', 'hospital', 'centro-colon', 'arte', 'ninos', 'coca'];
   for (const l of landmarks) if (l.height && !footed.includes(l.id) && city.landmarks[l.id]) {
     const hs = city.landmarks[l.id].flatMap(([r]) => r.flatMap((_, i) => (i % 2 ? [] : [t.height(r[i] / 10, r[i + 1] / 10)])));
     assert.ok(Math.max(...hs) - Math.min(...hs) < 0.25, `${l.id} varies ${Math.max(...hs) - Math.min(...hs)}`);
@@ -118,4 +119,20 @@ test('ground tiles keep every triangle and know their own size', () => {
   const p = new THREE.Vector3();
   for (const { geometry: g } of parts) for (const i of g.index!.array)
     assert.ok(g.boundingSphere!.distanceToPoint(p.fromBufferAttribute(g.attributes.position, i)) < 0.01);
+});
+
+test('quality steps down until smooth, but not when the device caps the rate', () => {
+  const run = (rate: (step: number) => number, samples = 20) => {
+    const g = new Governor(3);
+    for (let i = 0; i < samples; i++) g.sample(rate(g.step));
+    return g.step;
+  };
+  assert.equal(run(() => 60), 0);
+  assert.equal(run((step) => [30, 42, 55, 60][step]), 2, 'stops at the first smooth step');
+  assert.equal(run(() => 30), 0, 'a fixed 30 gets full sharpness back');
+  assert.equal(run(() => 12), 3, 'a very slow device ends at the lowest step');
+});
+
+test('the shadow shortcut for tablets still matches the three.js shader', () => {
+  assert.match(THREE.ShaderChunk.shadowmap_pars_fragment, /shadow = \([\s\S]*?\) \* 0\.2;/);
 });

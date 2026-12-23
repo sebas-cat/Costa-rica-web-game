@@ -18,7 +18,7 @@ export function createHorizon({ near, far }: City['horizon']) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setIndex(index);
-    const mat = new THREE.MeshBasicMaterial({ fog: false, depthWrite: false, side: THREE.DoubleSide });
+    const mat = new THREE.MeshBasicMaterial({ fog: false, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.renderOrder = order;
     group.add(mesh);
