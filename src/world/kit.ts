@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-/** 'lit' takes floodlight at night, 'roof' stays dark, 'glass' glows from inside. */
-export type Finish = 'lit' | 'roof' | 'glass';
+/** 'lit' takes floodlight at night, 'roof' stays dark, 'sheet' is ribbed roofing, 'glass' glows from inside. */
+export type Finish = 'lit' | 'roof' | 'sheet' | 'glass';
 
 /**
  * Assembles a landmark from simple parts into one geometry.
@@ -20,8 +20,8 @@ export class Kit {
     const wall = new Float32Array(pos.count * 2);
     for (let i = 0; i < pos.count; i++) {
       c.toArray(colors, i * 3);
-      wall[i * 2] = finish === 'glass' ? -1 : 0;
-      wall[i * 2 + 1] = finish === 'roof' ? -1 : Math.max(pos.getY(i), 0);
+      wall[i * 2] = finish === 'glass' ? -1 : finish === 'sheet' ? 200 + pos.getZ(i) : 0;
+      wall[i * 2 + 1] = finish === 'roof' || finish === 'sheet' ? -1 : Math.max(pos.getY(i), 0);
     }
     g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     g.setAttribute('wall', new THREE.BufferAttribute(wall, 2));

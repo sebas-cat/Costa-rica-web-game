@@ -53,5 +53,8 @@ export function createPanel(nav: Navigation, sky: DayNight, places: PlacedLandma
     $<HTMLAnchorElement>('gmaps').href = `https://www.google.com/maps/@${lat.toFixed(6)},${lon.toFixed(6)},400m/data=!3m1!1e3`;
   };
   const showRate = (fps: number) => { $('rate').textContent = `${Math.round(fps)} fps`; };
-  return { refresh, travel, showRate };
+  const high = $<HTMLInputElement>('high');
+  const showHigh = (on: boolean) => { high.checked = on; };
+  const onHigh = (change: (on: boolean) => void) => high.addEventListener('change', () => change(high.checked));
+  return { refresh, travel, showRate, showHigh, onHigh };
 }

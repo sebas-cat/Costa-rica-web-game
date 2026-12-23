@@ -31,7 +31,9 @@ export function createLamps(lamps: City['lamps'] | City['streetLamps'], terrain:
   const pool = instanced(new THREE.CircleGeometry(reach, 24).rotateX(-Math.PI / 2).translate(0, 0.05, 0), new THREE.ShaderMaterial({
     uniforms: { uNight: nightUniform, uColor: { value: new THREE.Color(color) } }, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -400, blending: THREE.AdditiveBlending,
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }`,
-    fragmentShader: `uniform float uNight; uniform vec3 uColor; varying vec2 vUv; void main(){ float d = max(1. - length(vUv), 0.); gl_FragColor = vec4(uColor * d * d * .6 * uNight, 1.); }`,
+    fragmentShader: `uniform float uNight; uniform vec3 uColor; varying vec2 vUv; void main(){ float d = max(1. - length(vUv), 0.); gl_FragColor = vec4(pow(uColor * d * d * .6 * uNight, vec3(2.2)), 1.);
+      #include <colorspace_fragment>
+    }`,
   }), undefined, true);
   for (const cell of pool.children) {
     cell.castShadow = cell.receiveShadow = false;
@@ -39,4 +41,19 @@ export function createLamps(lamps: City['lamps'] | City['streetLamps'], terrain:
     cell.onBeforeRender = () => { head.emissiveIntensity = nightUniform.value * 3; };
   }
   return group;
+}
+
+/** Metres. */
+export const LAMP_HEIGHT = { walk: 5, street: 7.5 };
+
+/** Where the light of every lamp comes from, in scene coordinates. */
+export function lampHeads({ lamps, streetLamps }: City, terrain: Terrain) {
+  const head = (e: number, n: number, up: number) => new THREE.Vector3(e, terrain.height(e, n) + up, -n);
+  return [
+    ...lamps.map(([e, n]) => head(e, n, LAMP_HEIGHT.walk)),
+    ...streetLamps.map(([e, n, deg]) => {
+      const a = THREE.MathUtils.degToRad(deg);
+      return head(e + Math.cos(a) * 1.4, n + Math.sin(a) * 1.4, LAMP_HEIGHT.street - 0.5);
+    }),
+  ];
 }

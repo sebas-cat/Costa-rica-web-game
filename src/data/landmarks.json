@@ -1,8 +1,8 @@
 [
-  {"id":"teatro","name":"Teatro Nacional","tier":1,"match":{"type":"building","name":"Teatro Nacional"},"height":23,"flood":1,"eye":[-60,-10],"length":72.6},
+  {"id":"teatro","name":"Teatro Nacional","tier":1,"match":{"type":"building","name":"Teatro Nacional"},"height":21,"flood":1,"eye":[-60,-10],"color":"#cdb283"},
   {"id":"catedral","name":"Catedral Metropolitana","tier":1,"match":{"type":"building","name":"Catedral Metropolitana de San José"},"height":28,"color":"#b8ad9b","flood":0.7,"eye":[-262,-57]},
   {"id":"parque-central","name":"Parque Central","tier":1,"match":{"type":"land_use","name":"Parque Central de San José"},"color":"#cbbfa9","eye":[-326,-95]},
-  {"id":"mercado","name":"Mercado Central","tier":1,"match":{"type":"building","name":"Mercado Central de San José"},"height":11,"eye":[-506,102.5],"length":85},
+  {"id":"mercado","name":"Mercado Central","tier":1,"match":{"type":"building","name":"Mercado Central de San José"},"height":11,"eye":[-492,152],"length":85},
   {"id":"plaza-cultura","name":"Plaza de la Cultura","tier":1,"match":{"type":"land_use","name":"Plaza de la Cultura"},"color":"#c9b9a6","eye":[-36,40]},
   {"id":"templo","name":"Templo de la Música","tier":1,"match":{"type":"building","name":"Templo de la Música"},"height":13,"flood":1,"eye":[166,240],"color":"#c5d2c6"},
   {"id":"melico","name":"Teatro Melico Salazar","tier":1,"match":{"type":"building","name":"Teatro Melico Salazar"},"color":"#c9c6be","height":18.5,"flood":0.6,"eye":[-229,-21]},

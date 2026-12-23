@@ -3,7 +3,7 @@
   pip install bpy==5.3.1 && python scripts/blender/landmarks.py
 
 Local frame: facing the main facade, +x right, -y toward the viewer, +z up, metres, origin at the facade's foot.
-Material names are "<finish>_<name>"; the web app reads finish (lit, roof, glass) and base colour from them.
+Material names are "<finish>_<name>"; the web app reads finish (lit, roof, sheet, glass) and base colour from them.
 Footprints are mapped and shapes follow photos of each building. Dimensions are estimated, nothing is surveyed.
 """
 import math
@@ -20,6 +20,8 @@ COLORS = {
     "lit_lilac": 0xC2ABB9, "roof_maroon": 0x7A3F4A, "lit_iron": 0xEFECE6,
     "lit_taupe": 0xB8AD9B, "lit_taupelight": 0xCBC1B0, "roof_green": 0x6C9A66, "roof_sheet": 0x85877F, "lit_mint": 0xC5D2C6, "lit_mintlight": 0xD6E0D6,
     "lit_step": 0xA9A79C, "lit_beton": 0xB9AF9C, "lit_betonlight": 0xD0C7B4, "roof_tile": 0xB5643F, "lit_rubble": 0x9C9484,
+    "lit_sand": 0xCDB283, "lit_sandlight": 0xDCC79C, "lit_basalt": 0x77746B, "lit_basaltlight": 0x8B887E, "lit_marble": 0xEFEDE6, "sheet_red": 0x96413A, "glass_globe": 0xF6F1E4,
+    "roof_iron": 0x1F2224, "roof_hedge": 0x47632F, "roof_flower": 0xB0322C, "roof_water": 0x4F7F8C, "lit_kerbstone": 0xB98F6A, "lit_mosaic": 0x8FA3AE, "lit_mosaictan": 0xA99A88,
     "lit_orange": 0xDFA04C, "lit_ochregold": 0xB8975A, "lit_buttercream": 0xE4D5AB, "roof_cream": 0xD9D5C6, "lit_grey": 0xC9C6BE, "roof_plinth": 0x55544F, "roof_brown": 0x54362B,
     "lit_offwhite": 0xE4E2DA, "roof_curtain": 0x5F97CC, "roof_side": 0x1D2126, "roof_flat": 0x9A9890,
     "lit_brown": 0x7A6A66, "lit_concrete": 0xB4B3AD, "roof_joint": 0x8C8B86, "lit_ivory": 0xE8DFC2, "lit_ochre": 0xC9B277, "roof_glass": 0x6F8FA3,
@@ -212,8 +214,8 @@ def melico(w=51.4, d=37.6, c=5.0):
         for o in (0,) if single else (-0.48, 0.48):
             x, y, _ = f(u + o, 0, 0.5)
             fbox(f, u + o, 0, 0.95, 1.8, 0, 1, "roof_plinth", 0.04)
-            column(x, y, 1.8, 0.36, 7.9, "lit_white")
-            column(x, y, 11.5, 0.31, 4.2, "lit_white")
+            column(x, y, 1.8, 0.36, 7.9, "lit_white", 9)
+            column(x, y, 11.5, 0.31, 4.2, "lit_white", 8)
 
     def balcony(f, u, width):
         fbox(f, u, 4.9, width, 0.25, 0, 1.1, "lit_white", 0.05)
@@ -243,7 +245,12 @@ def melico(w=51.4, d=37.6, c=5.0):
                 fbox(f, mid, 0, 1.7, 3.3, 0.05, 0.3, "roof_brown")
                 window(f, mid, 5.7, 1.5, 3, "roof_brown", arched=False)
                 window(f, mid, 11.8, 1.5, 3, "roof_brown", arched=False)
-                fbox(f, mid, 9.05, 1.5, 0.45, 0, 0.18, "lit_white", 0.05)
+                for v in (9.05, 15.15):  # scrollwork above the windows
+                    for q in (-0.5, 0, 0.5):
+                        prism([(q + (0.22 if q else 0.27) * math.cos(t), (0.17 if q else 0.24) * math.sin(t)) for t in around(9)], 0.2 if q else 0.26, "lit_white", lambda a, b, o: f(mid + a, v + 0.2 + b, o))
+                if kind == ".":
+                    for q in (-0.4, 0.4):
+                        prism([(q + 0.3 * math.cos(t), 0.42 * math.sin(t)) for t in around(10)], 0.14, "lit_white", lambda a, b, o: f(mid + a, 4.8 + b, o))
                 if kind == "b":
                     balcony(f, mid, 2)
             u += bw
@@ -865,6 +872,234 @@ def metalico(w=60.9, d=43.2):
     export("metalico")
 
 
+
+def figure(x, y, z, h, mat, facing=270, wings=False, raised=False):
+    """Draped standing statue, h metres tall, on a small plinth."""
+    k = h / 1.8
+    a = math.radians(facing)
+    fx, fy = math.cos(a), math.sin(a)
+    box(x, y, z, 0.6 * k, 0.6 * k, 0.12 * k, mat)
+    z += 0.12 * k
+    lathe(x, y, z, [(0.27 * k, 0), (0.24 * k, 0.25 * k), (0.19 * k, 0.75 * k), (0.15 * k, 1.0 * k), (0.2 * k, 1.28 * k), (0.17 * k, 1.42 * k), (0.06 * k, 1.5 * k)], mat, flutes=8)
+    lathe(x, y, z + 1.48 * k, [(0.05 * k, 0), (0.1 * k, 0.07 * k), (0.105 * k, 0.17 * k), (0.06 * k, 0.26 * k)], mat, 10)
+
+    def limb(p, q, r):
+        rows, bm = [], bmesh.new()
+        d = [q[i] - p[i] for i in range(3)]
+        side = (-d[1], d[0], 0) if abs(d[0]) + abs(d[1]) > 1e-6 else (1, 0, 0)
+        n = math.hypot(*side)
+        u = [c / n for c in side]
+        w = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]]
+        m = math.sqrt(sum(c * c for c in w))
+        for e, rr in ((p, r), (q, r * 0.7)):
+            rows.append([bm.verts.new([e[i] + rr * (math.cos(t) * u[i] + math.sin(t) * w[i] / m) for i in range(3)]) for t in around(6)])
+        for i in range(6):
+            bm.faces.new((rows[0][i], rows[0][(i + 1) % 6], rows[1][(i + 1) % 6], rows[1][i]))
+        bm.faces.new(rows[1])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        new_object(bm, mat)
+
+    at = lambda right, out, up: (x + (fy * right + fx * out) * k, y + (-fx * right + fy * out) * k, z + up * k)
+    limb(at(0.2, 0, 1.36), at(0.32, 0.1, 1.08), 0.06 * k)
+    limb(at(0.32, 0.1, 1.08), at(0.16, 0.24, 1.0), 0.05 * k)
+    if raised:
+        limb(at(-0.2, 0, 1.36), at(-0.34, 0.08, 1.62), 0.06 * k)
+        limb(at(-0.34, 0.08, 1.62), at(-0.28, 0.14, 1.95), 0.05 * k)
+    else:
+        limb(at(-0.2, 0, 1.36), at(-0.3, 0.06, 1.02), 0.06 * k)
+        limb(at(-0.3, 0.06, 1.02), at(-0.24, 0.18, 0.8), 0.05 * k)
+    if wings:
+        for s in (-1, 1):
+            shape = [(0.05, 1.1), (0.3, 1.35), (0.62, 1.95), (0.7, 1.7), (0.6, 1.2), (0.42, 0.8), (0.2, 0.7)]
+            prism([(s * u, v) for u, v in shape], 0.05 * k, mat, lambda u, v, o: at(u, -0.18 - abs(u) * 0.35 - o, v))
+
+
+def teatro(w=32.3, d=72.6):
+    """Teatro Nacional, 1897: sandstone over dark rusticated stone, central pediment with three statues, iron porch, domed canopy."""
+    reset()
+    M, L, B, I = "lit_sand", "lit_sandlight", "lit_basalt", "roof_iron"
+    box(0, d / 2, 0, w, d, 6.2, B)
+    box(0, d / 2, 6.2, w, d, 6.8, M)
+
+    def ashlar(f, length, v0, v1, course, mat, skip=0.0):
+        """Rows of slightly raised blocks with staggered joints."""
+        rows = int((v1 - v0) / course)
+        for k in range(rows):
+            for part in ((-1, 1) if skip else (0,)):
+                span = length / 2 - skip if skip else length
+                mid = part * (skip + span / 2) if skip else 0
+                n = max(1, round(span / 1.5))
+                for i in range(n):
+                    bw = span / n
+                    fbox(f, mid + (i + 0.5) * bw - span / 2, v0 + k * course, bw - 0.07, course - 0.07, 0, 0.07, mat)
+
+    sides = [(wall_frame(0, 0, 0), w), (wall_frame(w / 2, d / 2, 90), d), (wall_frame(0, d, 180), w), (wall_frame(-w / 2, d / 2, 270), d)]
+    for f, length in sides:
+        ashlar(f, length, 1.2, 5.9, 0.62, "lit_basaltlight", 7.6 if f is sides[0][0] else 0)
+    for z, h, out, mat in ((0, 1.1, 0.35, B), (5.95, 0.3, 0.3, "lit_basaltlight"), (6.25, 0.22, 0.45, L), (7.5, 0.18, 0.25, L), (11.7, 0.35, 0.25, L), (12.05, 0.6, 0.12, M), (12.65, 0.22, 0.55, L), (12.87, 0.25, 0.85, L)):
+        band(w, d, z, h, out, mat, 0.04)
+    for f, length in sides:
+        for i in range(int(length / 0.75)):
+            fbox(f, (i + 0.5) * 0.75 - length / 2, 12.4, 0.28, 0.25, 0.1, 0.5, L)
+    band(w, d, 13.12, 0.45, 0.45, "sheet_red")
+
+    def bay(f, u):
+        """Arched window between small columns over a balustrade panel."""
+        window(f, u, 7.75, 1.35, 3.3, L)
+        prism([(0.68 * math.cos(t), 0.68 * math.sin(t)) for t in (math.pi * i / 10 for i in range(11))], 0.3, L, lambda a, b, o: f(u + a, 10.37 + b, o))
+        for i in range(5):
+            x, y, _ = f(u + (i - 2) * 0.3, 0, 0.22)
+            lathe(x, y, 6.55, [(0.07, 0), (0.12, 0.3), (0.06, 0.6), (0.1, 0.9)], L, 7)
+
+    def engaged(f, u, r=0.24, z=6.5, h=5.2, flutes=0):
+        x, y, _ = f(u, 0, 0.32)
+        fbox(f, u, z, r * 3.3, 1, 0, 0.65, L, 0.03)
+        column(x, y, z + 1, r, h - 1, L, flutes)
+
+    front = sides[0][0]
+    for s in (-1, 1):
+        for o in (-2.45, 0, 2.45):
+            bay(front, s * 12.1 + o)
+        for o in (-3.7, -1.22, 1.22, 3.7):
+            engaged(front, s * 12.1 + o)
+        # Niche with a marble statue between two tall ground-floor windows.
+        for o in (-2.6, 2.6):
+            window(front, s * 12.1 + o, 1.5, 1.5, 3.3, "lit_basaltlight", arched=False)
+        prism(arch(1.5, 3.6), 0.14, "roof_side", lambda a, b, o: front(s * 12.1 + a, 1.4 + b, o))
+        fbox(front, s * 12.1, 0.4, 1.5, 1, 0, 0.9, "lit_basaltlight", 0.04)
+        figure(s * 12.1, -0.55, 1.4, 2.2, "lit_marble")
+    for f, _ in (sides[1], sides[3]):
+        for i, u in enumerate(spread(9, d - 3)):
+            window(f, u, 7.6, 1.8, 3.4, L, arched=i in (1, 7), hood=i not in (1, 7))
+            window(f, u, 1.5, 1.6, 3.2, "lit_basaltlight", arched=False)
+        for u in spread(10, (d - 3) * 10 / 9):
+            pilaster(f, u, 6.5, 0.8, 5.2, L)
+
+    # Centre block: projects 1.4 m, large arched windows between fluted columns.
+    box(0, -0.6, 0, 15.4, 1.6, 6.2, B)
+    box(0, -0.6, 6.2, 15.4, 1.6, 6.8, M)
+    c = wall_frame(0, -1.4, 0)
+    for z, h, out, mat in ((6.25, 0.25, 0.4, L), (11.7, 0.4, 0.3, L), (12.1, 0.9, 0.12, M), (13, 0.25, 0.5, L), (13.25, 0.3, 0.9, L)):
+        box(0, -0.6, z, 15.4 + out * 2, 1.6 + out * 2, h, mat, 0.04)
+    for u in (-4.5, 0, 4.5):
+        window(c, u, 7, 2.4, 4.4, L)
+        prism([(1.2 * math.cos(t), 1.2 * math.sin(t)) for t in (math.pi * i / 14 for i in range(15))], 0.32, L, lambda a, b, o: c(u + a, 10.2 + b, o))
+        for t in (math.pi * (i + 0.5) / 7 for i in range(7)):
+            x0, z0 = 0.75 * math.cos(t), 0.75 * math.sin(t)
+            prism([(x0 + 0.16 * math.cos(q), z0 + 0.16 * math.sin(q)) for q in around(8)], 0.4, M, lambda a, b, o: c(u + a, 10.2 + b, o))
+    for u in (-7.2, -6.35, -2.25, 2.25, 6.35, 7.2):
+        engaged(c, u, 0.3, flutes=10)
+    lettering(c, "TEATRO NACIONAL", 0, 12.32, 0.13, 0.62, "roof_plinth")
+    # Pediment with raking cornices and carved shield.
+    prism([(-7.7, 0), (7.7, 0), (0, 2.9)], 2, M, lambda a, b, o: c(a, 13.55 + b, o - 1.7))
+    for s in (-1, 1):
+        for lift, thick, out in ((0, 0.3, 0.75), (0.3, 0.22, 1.0)):
+            prism([(s * 8.6, lift - 0.05), (0, 3.15 + lift), (0, 3.15 + lift + thick), (s * 8.6, lift + thick - 0.05)], 2.4 + out, L, lambda a, b, o: c(a, 13.5 + b, o - 2.4))
+    prism([(0.95 * math.cos(t), 0.75 * math.sin(t)) for t in around(16)], 0.22, L, lambda a, b, o: c(a, 14.7 + b, 0.3 + o))
+    for s in (-1, 1):
+        for i in range(6):
+            q = 1.3 + i * 0.62
+            prism([(s * q + 0.36 * math.cos(t), 0.33 * (1 - i * 0.09) * math.sin(t)) for t in around(9)], 0.14 + 0.05 * (i % 2), L, lambda a, b, o: c(a, 14.42 - i * 0.075 + b, 0.3 + o))
+    box(0, -0.9, 16.6, 1.6, 1.6, 0.9, L, 0.05)
+    figure(0, -0.9, 17.5, 3.4, "lit_marble", wings=True, raised=True)
+    for s in (-1, 1):
+        box(s * 7.8, -0.9, 13.6, 1.3, 1.3, 1.3, L, 0.05)
+        figure(s * 7.8, -0.9, 14.9, 2.6, "lit_marble", raised=s > 0)
+
+    # Iron porch: slim paired posts, lattice frieze, glass doors behind, black fabric dome over the steps.
+    for u in (-4.5, 0, 4.5):
+        prism(arch(2.6, 4.9), 0.12, "roof_side", lambda a, b, o: c(u + a, 0.5 + b, o))
+        for o in (-0.55, 0.55):
+            fbox(c, u + o, 0.6, 1, 3.4, 0.12, 0.05, "glass_pane")
+    for i in range(3):
+        box(0, -4.2 - (2 - i) * 0.18, i * 0.17, 16 - i * 0.4, 5.8 - i * 0.36, 0.17, "lit_marble")
+    for u in (-7.4, -6.7, -2.6, 2.6, 6.7, 7.4):
+        for y in (-3, -6.6):
+            lathe(u, y, 0.5, [(0.2, 0), (0.2, 0.3), (0.08, 0.45), (0.07, 4.3), (0.17, 4.6)], I, 10)
+    box(0, -4.2, 5.1, 15.8, 5.6, 0.5, I)
+    box(0, -4.2, 5.6, 16.4, 6.2, 0.12, I)
+    for i in range(52):
+        box((i + 0.5) * 0.3 - 7.8, -7.1, 5.72, 0.035, 0.035, 0.75, I)
+    box(0, -7.1, 6.45, 15.8, 0.06, 0.06, I)
+    for s in (-1, 1):
+        lathe(s * 3.2, -7, 5.8, [(0.25, 0), (0.45, 0.45), (0.42, 0.55)], I, 12)
+        dome(s * 3.2, -7, 6.3, 0.62, 0.6, "roof_flower", 9, 3)
+    bm = bmesh.new()
+    rows = [[bm.verts.new((2.5 * math.cos(t) * (1 if y > -9.4 else math.cos(e)), y - 1.6 * math.sin(e), 3.3 + 1.9 * math.sin(t) * math.cos(e))) for t in (math.pi * i / 14 for i in range(15))]
+            for y, e in ((-6.8, 0), (-9.3, 0), (-9.5, 0.35), (-9.5, 0.8), (-9.5, 1.2), (-9.5, 1.5))]
+    for a, b in zip(rows, rows[1:]):
+        for i in range(14):
+            bm.faces.new((a[i], b[i], b[i + 1], a[i + 1])).smooth = True
+    for face in list(bm.faces):
+        bm.faces.new([bm.verts.new(v.co) for v in reversed(face.verts)])  # underside
+    new_object(bm, I)
+    for s in (-1, 1):
+        lathe(s * 2.45, -9.6, 0, [(0.05, 0), (0.05, 3.35)], "lit_betonlight", 8)
+
+    # Garden: hedges, stone wall with railing, iron gate towers, globe lamps on scrolls.
+    gy = -14
+    for s in (-1, 1):
+        for i in range(5):
+            dome(s * (9 + i * 3), -10.5 + (i % 2), 0, 0.9, 1.15, "roof_hedge", 10, 4)
+        box(s * 15, -12.6, 0, 12, 0.7, 0.35, "roof_flower")
+        box(s * 15.6, gy, 0, 12.6, 0.55, 0.95, "lit_basalt")
+        box(s * 15.6, gy, 0.95, 12.9, 0.75, 0.16, "lit_basaltlight", 0.04)
+        for i in range(48):
+            box(s * (9.6 + i * 0.255), gy, 1.1, 0.035, 0.035, 1.75 + 0.12 * (i % 2), I)
+        for z in (1.3, 2.55):
+            box(s * 15.6, gy, z, 12.4, 0.05, 0.06, I)
+        for u in (9, 22.2):
+            box(s * u, gy, 0, 1.1, 1.1, 3, "lit_basalt", 0.04)
+            box(s * u, gy, 3, 1.4, 1.4, 0.3, "lit_basaltlight", 0.06)
+            lathe(s * u, gy, 3.3, [(0.16, 0), (0.05, 0.3), (0.04, 1.2)], I, 8)
+            dome(s * u, gy, 4.75, 0.34, 0.34, "glass_globe", 14, 5)
+            lathe(s * u, gy, 4.41, [(0.03, 0), (0.25, 0.1), (0.34, 0.34)], "glass_globe", 14)
+        # Open ironwork tower beside the gate.
+        for ox in (-0.5, 0.5):
+            for oy in (-0.5, 0.5):
+                box(s * 3.7 + ox, gy + oy, 0, 0.14, 0.14, 3.8, I)
+        for z in (0, 0.9, 1.8, 2.7, 3.7):
+            box(s * 3.7, gy, z, 1.2, 1.2, 0.12, I)
+        for i in range(4):
+            for q in (-0.3, 0, 0.3):
+                box(s * 3.7 + q, gy - 0.5, i * 0.9 + 0.1, 0.04, 0.04, 0.8, I)
+                box(s * 3.7 + 0.5 * s * -1, gy + q, i * 0.9 + 0.1, 0.04, 0.04, 0.8, I)
+        lathe(s * 3.7, gy, 3.8, [(0.75, 0), (0.7, 0.15), (0.3, 0.35), (0.42, 0.7), (0.5, 0.95), (0.45, 1.05)], I, 14)
+        # Triple lamps on the plaza.
+        lathe(s * 8, -24, 0, [(0.28, 0), (0.28, 0.35), (0.13, 0.7), (0.08, 1.2), (0.06, 4)], I, 10)
+        for t in around(3, math.pi / 2):
+            lathe(s * 8 + 0.55 * math.cos(t), -24 + 0.55 * math.sin(t), 3.95, [(0.05, 0), (0.2, 0.1), (0.28, 0.35), (0.22, 0.6), (0.05, 0.72)], "glass_globe", 10)
+        box(s * 8, -24, 3.9, 1.1, 0.05, 0.06, I)
+
+    # Star fountain on Plaza Juan Mora Fernandez.
+    fy = -41
+    lathe(0, fy, 0, [(4.9, 0), (4.9, 0.55), (5.05, 0.62), (4.35, 0.68)], "lit_kerbstone", 40)
+    lathe(0, fy, 0.69, [(4.3, 0), (4.3, 0.02)], "roof_water", 40)
+    for i, (rr, h) in enumerate(((3.5, 0.95), (2.8, 1.2), (2.1, 1.45), (1.4, 1.75), (0.85, 2))):
+        star = [((rr if q % 2 == 0 else rr * 0.72) * math.cos(t), (rr if q % 2 == 0 else rr * 0.72) * math.sin(t)) for q, t in enumerate(around(16, i * 0.2))]
+        prism(star, h, "lit_mosaic" if i % 2 else "lit_mosaictan", lambda x, y, o: (x, fy + y, o), 0.03)
+
+    # Roofs: foyer, auditorium dome with lantern, stage house.
+    box(0, 11, 13.1, w - 1, 21, 0.5, "sheet_red")
+    hip_roof(0, 11, 13.5, w - 1, 21, 3.4, "sheet_red")
+    box(0, 36, 13, w - 5, 29, 2.8, M)
+    box(0, 36, 15.7, w - 4.2, 29.8, 0.35, L, 0.05)
+    bm = bmesh.new()
+    rows = [[bm.verts.new((13.2 * math.cos(e) * math.cos(t), 36 + 13.8 * math.cos(e) * math.sin(t), 16 + 5.2 * math.sin(e))) for t in around(40)] for e in (math.pi / 2 * i / 9 * 0.97 for i in range(10))]
+    for a, b in zip(rows, rows[1:]):
+        for i in range(40):
+            bm.faces.new((a[i], a[(i + 1) % 40], b[(i + 1) % 40], b[i])).smooth = True
+    bm.faces.new(rows[-1])
+    new_object(bm, "roof_red")
+    lathe(0, 36, 21, [(1.6, 0), (1.6, 1.3), (1.9, 1.4), (1.9, 1.6)], L, 18)
+    dome(0, 36, 22.6, 1.8, 1.1, "roof_red", 18, 5)
+    box(0, 61, 13, w - 6, 19, 7, M)
+    for z, out in ((14, 0.15), (19.6, 0.5)):
+        box(0, 61, z, w - 6 + out * 2, 19 + out * 2, 0.4, L, 0.05)
+    hip_roof(0, 61, 20, w - 4.6, 20.4, 3.2, "sheet_red")
+    export("teatro")
+
+
 if __name__ == "__main__":
-    for build in (catedral, templo, quiosco, museo, metalico, correos, melico, aurola, tse, asamblea, antigua, banco):
+    for build in (teatro, catedral, templo, quiosco, museo, metalico, correos, melico, aurola, tse, asamblea, antigua, banco):
         build()

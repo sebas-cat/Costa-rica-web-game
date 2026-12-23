@@ -75,7 +75,7 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Heights with a floor count (1,048 buildings) | OSM floors x 3.3 m | Medium |
 | Heights without one (6,121 buildings) | Guessed from footprint size | **Low** |
 | Landmark heights | Estimates, no published figures found | **Low** |
-| Teatro, Mercado and Museo del Oro fronts | Modelled from photos supplied by the project owner; dimensions estimated | Medium |
+| Teatro, Mercado and Museo del Oro fronts | Modelled from photos supplied by the project owner and visitarcostarica.com; dimensions estimated | Medium |
 | Catedral, Templo, quiosco, Museo Nacional, Correos, Edificio Metálico | Modelled in Blender from published photos (Ministry of Culture, Museo Nacional, visitarcostarica.com, Wikimedia Commons); dimensions estimated, unseen sides simplified | Medium |
 | Building colours, shopfronts, signs, wear, roofs | Invented, except ten buildings in `src/data/looks.json` matched to owner photos | **Low** |
 | Calle 21: La Flota, La Primavera, white houses, CNFL | Modelled from owner photos on mapped footprints; the exact lots of the three gabled fronts are assumed | Medium |
@@ -85,7 +85,7 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Trees outside parks | OpenStreetMap positions, invented sizes | Medium |
 | Trees inside parks | Invented: scattered off the paths, since the map has none there | **Low** |
 | Museo del Oro position | Calle 5 side of the plaza, from the photo; size and 3.6 m depth estimated | Medium |
-| Mercado sign position | East end of the Avenida Central front, assumed | **Low** |
+| Mercado sign positions | Turquoise sign at the east end of the Avenida Central front, white starburst sign on Calle 6, both assumed | **Low** |
 | Mountain skyline | Elevation data seen from the origin (Escazu hills peak near 6 degrees, southwest) | High |
 | Terrain | AWS elevation data on a 50 m grid, smoothed because the source sees rooftops as ground; levelled under landmarks | Medium |
 | Melico Salazar, Hotel Aurola, TSE, Asamblea (both), Banco Nacional | Modelled in Blender on the real footprint from owner photos; dimensions estimated | Medium |

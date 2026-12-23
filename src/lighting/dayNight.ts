@@ -120,9 +120,8 @@ export class DayNight {
     this.placeLight();
   }
 
-  /** Cheaper shadows for slow devices. */
-  lowerShadows() {
-    this.light.shadow.mapSize.set(1024, 1024);
+  setShadowSize(size: number) {
+    this.light.shadow.mapSize.set(size, size);
     this.light.shadow.map?.dispose();
     this.light.shadow.map = null;
     this.renderer.shadowMap.needsUpdate = true;

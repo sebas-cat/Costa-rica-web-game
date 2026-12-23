@@ -6,11 +6,12 @@ import { Navigation } from './camera/navigation.ts';
 import { Walls } from './camera/walls.ts';
 import type { City, Landmark } from './geo.ts';
 import { DayNight } from './lighting/dayNight.ts';
+import { createHighQuality } from './lighting/highQuality.ts';
 import { createPanel } from './ui/panel.ts';
 import { createBuildings } from './world/buildings.ts';
 import { createGround } from './world/ground.ts';
 import { createHorizon } from './world/horizon.ts';
-import { createLamps } from './world/lamps.ts';
+import { createLamps, LAMP_HEIGHT, lampHeads } from './world/lamps.ts';
 import { createLandmarks, declutter, type PlacedLandmark } from './world/landmarks.ts';
 import { BLENDER_MODELS } from './world/landmarkModels.ts';
 import { loadModels } from './world/models.ts';
@@ -25,8 +26,9 @@ async function start() {
   const [city, imported] = await Promise.all([res.json() as Promise<City>, loadModels([...BLENDER_MODELS, ...VEHICLES])]);
   const terrain = new Terrain(city.terrain);
 
+  const coarse = matchMedia('(pointer: coarse)').matches;
   const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
@@ -48,35 +50,66 @@ async function start() {
   const { group, placed } = createLandmarks(landmarkList as Landmark[], city, terrain, imported, (p) => panel.travel(nav.mode, p));
   const panel = createPanel(nav, sky, placed, go);
   scene.add(horizon.group, createGround(city, terrain), createBuildings(city, terrain),
-    createLamps(city.lamps, terrain, 5, 11, 0xffb85c), createLamps(city.streetLamps, terrain, 7.5, 13, 0xffa04a), createTrees(city, terrain), createStreetObjects(city, terrain, imported), group);
+    createLamps(city.lamps, terrain, LAMP_HEIGHT.walk, 11, 0xffb85c), createLamps(city.streetLamps, terrain, LAMP_HEIGHT.street, 13, 0xffa04a), createTrees(city, terrain), createStreetObjects(city, terrain, imported), group);
   nav.aerial(placed[0].center, 1000);
+
+  // High quality starts on where there is a mouse, and steps aside by itself if the graphics card cannot keep up.
+  let effects: ReturnType<typeof createHighQuality> | undefined;
+  let high = false;
+  let detail = 1; // how far small objects stay visible
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem('high-quality');
+  } catch { /* storage is blocked: use the default */ }
+  let chosen = saved !== null;
+  const setHigh = (on: boolean) => {
+    high = on;
+    if (on) effects ??= createHighQuality(renderer, scene, camera, lampHeads(city, terrain));
+    effects?.enable(on);
+    detail = on ? 2.5 : 1;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, coarse && !on ? 1.5 : 2));
+    sky.setShadowSize(on ? Math.min(8192, renderer.capabilities.maxTextureSize) : coarse ? 2048 : 4096);
+    effects?.resize();
+    panel.showHigh(on);
+  };
 
   const resize = () => {
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
     labels.setSize(innerWidth, innerHeight);
+    effects?.resize();
   };
   addEventListener('resize', resize);
   resize();
+  setHigh(saved ? saved === '1' : !coarse);
+  panel.onHigh((on) => {
+    chosen = true;
+    try {
+      localStorage.setItem('high-quality', on ? '1' : '0');
+    } catch { /* storage is blocked: applies to this visit only */ }
+    setHigh(on);
+  });
 
   const forward = new THREE.Vector3();
   const reach = [0, 5000, 1100, 1e9]; // how far each label tier stays visible
   let last = performance.now();
-  let frames = 0, spent = 0, detail = 1;
+  let frames = 0, spent = 0;
   renderer.setAnimationLoop((now) => {
-    const dt = Math.min((now - last) / 1000, 0.1);
+    const elapsed = (now - last) / 1000;
+    const dt = Math.min(elapsed, 0.1);
     last = now;
     // Trade sharpness for speed on slow devices.
-    spent += dt;
-    if (++frames === 60) {
+    spent += elapsed;
+    if (++frames === 60 || spent > 2) {
       const ratio = renderer.getPixelRatio();
       panel.showRate(frames / spent);
       if (spent / frames > 1 / 28) {
-        if (ratio > 0.75) renderer.setPixelRatio(Math.max(ratio * 0.8, 0.75));
-        else if (detail === 1) {
+        if (high && !chosen) setHigh(false);
+        else if (ratio > 0.75) renderer.setPixelRatio(Math.max(ratio * 0.8, 0.75));
+        else if (detail >= 1) {
           detail = 0.45;
-          sky.lowerShadows();
+          sky.setShadowSize(1024);
         }
       }
       frames = spent = 0;
@@ -90,7 +123,8 @@ async function start() {
     declutter(placed, camera);
     camera.getWorldDirection(forward);
     panel.refresh(THREE.MathUtils.radToDeg(Math.atan2(forward.x, -forward.z)));
-    renderer.render(scene, camera);
+    if (high) effects!.render();
+    else renderer.render(scene, camera);
     labels.render(scene, camera);
   });
   document.getElementById('status')!.remove();
