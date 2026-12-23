@@ -12,16 +12,25 @@ export const VEHICLES = [...new Set(TRAFFIC)];
 
 const POLE_H = 9;
 
+/** Two boxes, for cars too far away to tell the model. White takes the car's paint. */
+function distantCar() {
+  const k = new Kit();
+  k.box(0, 0.3, 0, 4.2, 0.65, 1.75, 0xffffff);
+  k.box(-0.2, 0.95, 0, 2.3, 0.55, 1.5, 0x2a2e33);
+  return k.build();
+}
+
 /** Parked vehicles, traffic lights, benches and power lines. Nothing moves. Models point along +x. */
 export function createStreetObjects({ cars, signals, benches, poles }: City, terrain: Terrain, models: Record<string, THREE.BufferGeometry>) {
   const group = new THREE.Group();
   const painted = new THREE.MeshLambertMaterial({ vertexColors: true });
   const kind = (i: number) => TRAFFIC[((i * 7919) >>> 3) % TRAFFIC.length];
+  const distant = distantCar();
   for (const name of VEHICLES) {
     if (!models[name]) continue;
     const spots = cars.filter((_, i) => kind(i) === name);
     group.add(scatter(spots, models[name], painted, terrain, {
-      far: 550, tilt: true, tint: (c, i) => c.set(name === 'car-van' ? 0xf2f2f0 : PAINT[((i * 6101) >>> 2) % (name === 'car-sedan' ? 8 : 7)]),
+      far: 40, beyond: distant, end: 550, tilt: true, tint: (c, i) => c.set(name === 'car-van' ? 0xf2f2f0 : PAINT[((i * 6101) >>> 2) % (name === 'car-sedan' ? 8 : 7)]),
     }));
   }
   group.add(

@@ -6,7 +6,12 @@ import { Kit, type Finish } from './kit.ts';
 export async function loadModels(names: string[]) {
   const loader = new GLTFLoader();
   const load = async (name: string) => {
-    const { scene } = await loader.loadAsync(`./models/${name}.glb`);
+    const res = await fetch(`./models/${name}.glb.gz`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    let file = await res.arrayBuffer();
+    // Some servers unpack .gz files on the way, so look at the first two bytes.
+    if (new Uint16Array(file, 0, 1)[0] === 0x8b1f) file = await new Response(new Blob([file]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    const { scene } = await loader.parseAsync(file, '');
     scene.updateMatrixWorld(true);
     const kit = new Kit();
     scene.traverse((o) => {

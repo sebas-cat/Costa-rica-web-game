@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import * as THREE from 'three';
 import type { City, Landmark, Ring } from '../src/geo.ts';
 import { Walls } from '../src/camera/walls.ts';
 import { sunAt } from '../src/lighting/sun.ts';
+import { PolyBuilder } from '../src/world/geometry.ts';
+import { tiles } from '../src/world/scatter.ts';
 import { Terrain } from '../src/world/terrain.ts';
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
@@ -104,4 +107,15 @@ test('the museum forecourt is entered from Calle 5 only', () => {
   const [e, n] = walls.walk([50, 32], [30, 30]);
   assert.ok(e < 31 && walls.drop(e, n) > 3.5, `reached ${e}, ${n}, drop ${walls.drop(e, n)}`);
   assert.ok(walls.walk([20, 30], [36, 31])[0] < 27, 'the plaza side has a railing');
+});
+
+test('ground tiles keep every triangle and know their own size', () => {
+  const b = new PolyBuilder(new Terrain(city.terrain), true);
+  for (const p of city.ground.road) b.ground(p, new THREE.Color());
+  const whole = b.build();
+  const parts = tiles(whole, new THREE.MeshBasicMaterial());
+  assert.equal(parts.reduce((n, m) => n + m.geometry.index!.count, 0), whole.index!.count);
+  const p = new THREE.Vector3();
+  for (const { geometry: g } of parts) for (const i of g.index!.array)
+    assert.ok(g.boundingSphere!.distanceToPoint(p.fromBufferAttribute(g.attributes.position, i)) < 0.01);
 });

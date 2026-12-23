@@ -3,6 +3,7 @@ import { nightUniform, skyUniforms } from '../lighting/dayNight.ts';
 import type { City } from '../geo.ts';
 import { NOISE } from './buildingMaterial.ts';
 import { PolyBuilder } from './geometry.ts';
+import { tiles } from './scatter.ts';
 import type { Terrain } from './terrain.ts';
 
 export const WORLD_RADIUS = 9000;
@@ -70,28 +71,32 @@ const LAYERS: [keyof City['ground'], number, number, THREE.Material][] = [
 
 export function createGround(city: City, terrain: Terrain) {
   const group = new THREE.Group();
-  const add = (geo: THREE.BufferGeometry, material: THREE.Material, order: number) => {
-    const mesh = new THREE.Mesh(geo, material);
-    mesh.renderOrder = order;
-    mesh.receiveShadow = true;
-    group.add(mesh);
+  const add = (geo: THREE.BufferGeometry, material: THREE.Material, order: number, far?: number) => {
+    for (const mesh of tiles(geo, material, far)) {
+      mesh.renderOrder = order;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+    }
   };
   const bare = new THREE.MeshLambertMaterial({ color: 0xa7a596 });
-  add(surroundings(terrain), bare, -61);
+  const around = new THREE.Mesh(surroundings(terrain), bare);
+  around.renderOrder = -61;
+  around.receiveShadow = true;
+  group.add(around);
   add(surface(terrain), bare, -60);
   for (const [key, order, color, material] of LAYERS) {
-    const b = new PolyBuilder(terrain);
+    const b = new PolyBuilder(terrain, true);
     for (const p of city.ground[key]) b.ground(p, new THREE.Color(color));
     add(b.build(), material, order);
   }
   // Raised edges of park beds and sidewalks.
-  const kerbs = new PolyBuilder(terrain);
+  const kerbs = new PolyBuilder(terrain, true);
   for (const p of city.ground.kerbs) kerbs.extrude(p, 0.35, new THREE.Color(0xc4bdae));
   for (const p of city.ground.hedges) kerbs.extrude(p, 0.75, new THREE.Color(0x4f7236));
   for (const line of city.curbs.yellow) kerbs.kerb(line, new THREE.Color(0xd8ae3c));
   for (const line of city.curbs.plain) kerbs.kerb(line, new THREE.Color(0xb7b2a6));
   for (const line of city.rails) kerbs.kerb(line, new THREE.Color(0x8b8580), 0.08);
-  add(kerbs.build(), new THREE.MeshLambertMaterial({ vertexColors: true }), 0);
+  add(kerbs.build(), new THREE.MeshLambertMaterial({ vertexColors: true }), 0, 500);
   add(roadPaint(city, terrain), groundMaterial({ vertexColors: true }), -51);
   group.add(streetNames(city.streets, terrain));
   return group;
@@ -138,7 +143,7 @@ function rectangle(e: number, n: number, deg: number, w: number, h: number, shif
 
 /** Lane dashes and zebra crossings. */
 function roadPaint({ dashes, zebras, cars }: City, terrain: Terrain) {
-  const b = new PolyBuilder(terrain);
+  const b = new PolyBuilder(terrain, true);
   const white = new THREE.Color(0xd9d9d4), yellow = new THREE.Color(0xd9a93a);
   for (const [e, n, deg, isYellow] of dashes) b.drape(rectangle(e, n, deg, 3, 0.16), isYellow ? yellow : white);
   for (const [e, n, deg, width] of zebras) {

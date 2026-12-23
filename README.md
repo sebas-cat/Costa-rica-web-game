@@ -11,6 +11,7 @@ Loop 8: six landmarks rebuilt from photos, solid walls, museum ramp, speed.
 Loop 10: Escalante, Amon-Otoya, Colegio Superior de Senoritas, Liceo de Costa Rica, railway, smaller downloads.
 Loop 11: Paseo Colon and La Sabana, Estadio Nacional, Museo del Jade, Estacion al Atlantico, Parque Francia, Torre SER, Sasta Pub.
 Loop 12: Paseo Colon with La Merced, Hospital San Juan de Dios, Centro Colon, Museo de Arte Costarricense; smoother map edges.
+Loop 13: about half the triangles per view, download cut from 13 MB to 3 MB, hosting on Vercel (every push to the default branch redeploys).
 Loop 9: Teatro Nacional rebuilt, Mercado and Melico enriched, high quality mode for fast graphics cards.
 
 ```bash
@@ -28,7 +29,7 @@ Vite, TypeScript and plain Three.js. No React: the UI is one small panel.
 
 ```text
 scripts/build_city.py     Real map data -> public/data/city.json
-scripts/blender/          Blender models -> public/models/*.glb
+scripts/blender/          Blender models -> public/models/*.glb.gz
 public/data/city.json     Generated. Do not edit by hand
 src/data/landmarks.json   Landmark names, heights, colours, viewpoints. Edit this to tune landmarks
 src/data/looks.json       Real colours for photographed buildings, by map position
@@ -55,7 +56,7 @@ python scripts/blender/barrios.py
 sh scripts/blender/shrink.sh
 ```
 
-To use a model made by hand, export it to `public/models/<landmark id>.glb`, name its materials `lit_*`, `roof_*` or
+To use a model made by hand, export it to `public/models/<landmark id>.glb`, run `shrink.sh`, name its materials `lit_*`, `roof_*` or
 `glass_*`, and add the id to `MODELS` in `src/world/landmarkModels.ts`.
 
 ## Data licence

@@ -6,16 +6,16 @@ import type { Terrain } from './terrain.ts';
 
 /** Street trees at mapped positions; park trees are scattered by the build script. Shapes are 1 m tall and scaled up. */
 export function createTrees({ trees, palms }: City, terrain: Terrain) {
-  const plant = (spots: City['trees'], geo: THREE.BufferGeometry, material: THREE.Material, tint?: (c: THREE.Color, i: number) => void) =>
-    scatter(spots, geo, material, terrain, { sized: true, tint });
+  const plant = (spots: City['trees'], geo: THREE.BufferGeometry, material: THREE.Material, options?: Parameters<typeof scatter>[4]) =>
+    scatter(spots, geo, material, terrain, { sized: true, ...options });
   const group = new THREE.Group();
   group.add(
-    plant(trees, trunk(), new THREE.MeshLambertMaterial({ color: 0x6f5f50 })),
-    plant(trees, crown(), leafMaterial(), (c, i) => {
+    plant(trees, trunk(), new THREE.MeshLambertMaterial({ color: 0x6f5f50 }), { far: 700 }),
+    plant(trees, crown(46, 0.29), leafMaterial(), { far: 150, beyond: crown(15, 0.48), tint: (c, i) => {
       // One tree in forty is in red flower, like the one in Parque España.
       if (i % 40 === 7) c.setHSL(0.02, 0.6, 0.42);
       else c.setHSL(0.21 + ((i * 37) % 10) / 90, 0.42, 0.36 + ((i * 53) % 10) / 55);
-    }),
+    } }),
     plant(palms, new THREE.CylinderGeometry(0.014, 0.022, 0.86, 7, 1, true).translate(0, 0.43, 0), new THREE.MeshLambertMaterial({ color: 0xa39c8e })),
     plant(palms, fronds(), new THREE.MeshLambertMaterial({ color: 0x4c7a3a, side: THREE.DoubleSide })),
   );
@@ -30,9 +30,8 @@ function trunk() {
 }
 
 /** Canopy of crossed leaf cards. Normals point outward from the middle, which gives soft, rounded shading. */
-function crown() {
+function crown(count: number, size: number) {
   const cards: THREE.BufferGeometry[] = [];
-  const count = 46;
   for (let i = 0; i < count; i++) {
     // Even spread over a flattened ball, denser toward the outside.
     const y = 1 - (2 * (i + 0.5)) / count;
@@ -40,7 +39,7 @@ function crown() {
     const r = 0.18 + 0.15 * ((i * 7) % 5) / 4;
     const ring = Math.sqrt(1 - y * y);
     const at = new THREE.Vector3(Math.cos(a) * ring * r * 1.25, y * r * 0.85, Math.sin(a) * ring * r * 1.25);
-    const card = new THREE.PlaneGeometry(0.29, 0.29).rotateX(i * 1.3).rotateY(a).rotateZ((i % 3) * 0.5).translate(at.x, at.y + 0.68, at.z);
+    const card = new THREE.PlaneGeometry(size, size).rotateX(i * 1.3).rotateY(a).rotateZ((i % 3) * 0.5).translate(at.x, at.y + 0.68, at.z);
     const [p, n] = [card.attributes.position, card.attributes.normal];
     for (let v = 0; v < p.count; v++) {
       const out = new THREE.Vector3(p.getX(v), (p.getY(v) - 0.6) * 1.3, p.getZ(v)).normalize();

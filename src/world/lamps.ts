@@ -12,7 +12,7 @@ import { nightUniform } from '../lighting/dayNight.ts';
 export function createLamps(lamps: City['lamps'] | City['streetLamps'], terrain: Terrain, height: number, reach: number, color: THREE.ColorRepresentation) {
   const group = new THREE.Group();
   const instanced = (geo: THREE.BufferGeometry, mat: THREE.Material, far?: number, tilt?: boolean) => {
-    const cells = scatter(lamps, geo, mat, terrain, { far, tilt });
+    const cells = scatter(lamps, geo, mat, terrain, { far, tilt, night: tilt });
     group.add(cells);
     return cells;
   };
@@ -25,7 +25,7 @@ export function createLamps(lamps: City['lamps'] | City['streetLamps'], terrain:
   instanced(mergeGeometries(post)!, new THREE.MeshLambertMaterial({ color: 0x2f3b3a, side: THREE.DoubleSide }), 900);
 
   const head = new THREE.MeshLambertMaterial({ color: 0xf3ead2, emissive: color });
-  instanced(arm ? new THREE.IcosahedronGeometry(0.24, 0).translate(1.4, height - 0.28, 0) : new THREE.IcosahedronGeometry(0.32, 1).translate(0, height + 0.2, 0), head, 900);
+  const heads = instanced(arm ? new THREE.IcosahedronGeometry(0.24, 0).translate(1.4, height - 0.28, 0) : new THREE.IcosahedronGeometry(0.32, 1).translate(0, height + 0.2, 0), head, 900);
 
   // shortcut: light pools are painted on the ground, use real lights if lamps must light walls or characters
   const pool = instanced(new THREE.CircleGeometry(reach, 24).rotateX(-Math.PI / 2).translate(0, 0.05, 0), new THREE.ShaderMaterial({
@@ -38,8 +38,8 @@ export function createLamps(lamps: City['lamps'] | City['streetLamps'], terrain:
   for (const cell of pool.children) {
     cell.castShadow = cell.receiveShadow = false;
     cell.renderOrder = -45;
-    cell.onBeforeRender = () => { head.emissiveIntensity = nightUniform.value * 3; };
   }
+  for (const cell of heads.children) cell.onBeforeRender = () => { head.emissiveIntensity = nightUniform.value * 3; };
   return group;
 }
 

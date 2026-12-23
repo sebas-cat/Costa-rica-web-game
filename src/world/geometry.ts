@@ -36,9 +36,12 @@ export class PolyBuilder {
   private current: [number, number, number, number, number] = [0, 0, 0, 0, 0];
   private index: number[] = [];
   private terrain: Terrain;
+  private plain: boolean;
 
-  constructor(terrain: Terrain) {
+  /** `plain` leaves out the facade data that only buildings use. */
+  constructor(terrain: Terrain, plain = false) {
     this.terrain = terrain;
+    this.plain = plain;
   }
 
   /** Area lying on the terrain. */
@@ -153,10 +156,11 @@ export class PolyBuilder {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.normal, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.color, 3));
+    g.setIndex(this.index);
+    if (this.plain) return g;
     g.setAttribute('wall', new THREE.Float32BufferAttribute(this.wall, 2));
     g.setAttribute('style', new THREE.Float32BufferAttribute(this.style, 1));
     g.setAttribute('accent', new THREE.Float32BufferAttribute(this.accent, 4));
-    g.setIndex(this.index);
     return g;
   }
 
@@ -164,6 +168,7 @@ export class PolyBuilder {
     this.pos.push(x, y, -north);
     this.normal.push(nx, ny, -nn);
     this.color.push(c.r, c.g, c.b);
+    if (this.plain) return;
     this.wall.push(s, h);
     this.style.push(this.current[0]);
     this.accent.push(...this.current.slice(1));
