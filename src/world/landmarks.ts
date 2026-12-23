@@ -57,7 +57,7 @@ function area(polys: Polygon[], lm: Landmark, terrain: Terrain) {
   for (const p of polys) b.ground(p, new THREE.Color(lm.color));
   const paving: Record<string, THREE.Material> = {
     'plaza-mora': pavedMaterial(1.2, 0.5, true), 'plaza-cultura': pavedMaterial(2, 0.2), 'parque-central': pavedMaterial(1.2, 0.2), espana: pavedMaterial(0.5, 0.3),
-    'plaza-tse': pavedMaterial(0.4, 0.3), 'parque-nacional': pavedMaterial(0.6, 0.25),
+    'plaza-tse': pavedMaterial(0.4, 0.3), 'parque-nacional': pavedMaterial(0.6, 0.25), francia: pavedMaterial(1.6, 0.1),
   };
   const mesh = new THREE.Mesh(b.build(), paving[lm.id] ?? groundMaterial({ vertexColors: true }));
   mesh.renderOrder = -53;

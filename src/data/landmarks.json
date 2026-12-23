@@ -20,10 +20,7 @@
   {"id":"plaza-mora","name":"Plaza Juan Mora Fernández","tier":1,"match":{"type":"land_use","name":"Plaza Juan Mora"},"color":"#cfc8bc","eye":[-93,-4]},
   {"id":"quiosco","name":"Quiosco","tier":1,"match":{"type":"building","at":[-287,-54]},"height":14,"flood":0.5,"eye":[-311,-49],"color":"#b9af9c"},
   {"id":"morazan","name":"Parque Morazán","tier":1,"match":{"type":"land_use","name":"Parque Morazán"},"color":"#7fb069","eye":[118,240]},
-  {"id":"sabana","name":"La Sabana (future)","tier":3,"match":{"type":"land_use","name":"Parque Metropolitano La Sabana"},"color":"#8fae7c","eye":[-2700,250]},
-  {"id":"estadio","name":"Estadio Nacional (future)","tier":3,"match":{"type":"land_use","name":"Estadio Nacional de Costa Rica"},"height":30,"color":"#c5ccd3","eye":[-3150,380]},
   {"id":"gran-hotel","name":"Gran Hotel Costa Rica","tier":2,"at":[-66,38]},
-  {"id":"jade","name":"Museo del Jade","tier":2,"at":[458,-17]},
   {"id":"cenac","name":"Centro Nacional de la Cultura","tier":2,"match":{"type":"building","name":"Centro Nacional de la Cultura"},"color":"#8fae98","roof":"#b4613f","height":6.5},
   {"id":"monumento","name":"Monumento Nacional","tier":2,"rect":{"center":[680,154],"size":[6,6],"bearing":5.5},"height":8,"color":"#6d7a66"},
   {"id":"plaza-tse","name":"Plaza de la Libertad Electoral","tier":2,"match":{"type":"land_use","name":"Plaza de la Libertad Electoral"},"color":"#93877b"},
@@ -42,6 +39,14 @@
   {"id":"amarilla","name":"Casa Amarilla","tier":1,"match":{"type":"building","name":"Casa Amarilla"},"height":9,"color":"#ecd488","flood":0.5,"eye":[403,346]},
   {"id":"escalante","name":"Barrio Escalante","tier":1,"at":[1490,200],"eye":[1476,74]},
   {"id":"teresita","name":"Iglesia Santa Teresita","tier":1,"match":{"type":"building","name":"Parroquia Santa Teresita del Niño Jesús"},"height":26,"color":"#f0efeb","flood":0.6,"eye":[1101,353]},
-  {"id":"aduana","name":"Antigua Aduana","tier":1,"match":{"type":"building","name":"Antigua Aduana"},"height":10,"color":"#a5664c","eye":[1122,232]},
-  {"id":"estacion","name":"Estación al Atlántico","tier":2,"at":[890,152]}
+  {"id":"aduana","name":"Antigua Aduana","tier":1,"match":{"type":"building","name":"Antigua Aduana"},"height":10,"color":"#a5664c","eye":[1126,261]},
+  {"id":"jade","name":"Museo del Jade","tier":1,"match":{"type":"building","name":"Museo del Jade y la Cultura Precolombina"},"height":31,"color":"#6d6d6b","eye":[498,-58]},
+  {"id":"estacion","name":"Estación al Atlántico","tier":1,"match":{"type":"building","name":"Atlántico"},"height":12,"color":"#ece9e2","flood":0.5,"eye":[872,137.5]},
+  {"id":"francia","name":"Parque Francia","tier":1,"match":{"type":"land_use","name":"Parque Francia"},"color":"#b09a86","eye":[1240,125]},
+  {"id":"francia-banca","name":"Ronda del Parque Francia","tier":2,"rect":{"center":[1257,140],"size":[8,8],"bearing":0},"height":1.2,"color":"#a5493a"},
+  {"id":"ser","name":"Torre SER Escalante","tier":2,"match":{"type":"building","name":"SER Escalante"},"height":62,"color":"#1f2123","eye":[1249,172]},
+  {"id":"sasta","name":"Sasta Pub (línea del tren)","tier":2,"match":{"type":"building","at":[1147,37]},"height":7,"color":"#2b4a66","eye":[1151,57]},
+  {"id":"sabana","name":"Parque La Sabana","tier":1,"at":[-2908,157],"eye":[-2795,100]},
+  {"id":"estadio","name":"Estadio Nacional","tier":1,"match":{"type":"building","at":[-3277,387]},"height":38,"color":"#d9dbdc","flood":0.4,"eye":[-3545,330]},
+  {"id":"arte","name":"Museo de Arte Costarricense","tier":2,"at":[-2417,236]}
 ]

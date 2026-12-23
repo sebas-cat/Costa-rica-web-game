@@ -9,5 +9,8 @@
   {"note":"La Chicha, C. 21","at":[851,15],"height":7.5,"wall":"#dcd8cf","roof":"#8f918f","fascia":"#1d1d1f"},
   {"note":"Blue-grey house, Av. Central","at":[830,-40],"height":4.5,"wall":"#8fa0b5","roof":"#7a4436"},
   {"note":"Dark corrugated club front, Av. Central","at":[813,-40],"height":6,"wall":"#4d525a","roof":"#9c5a45","fascia":"#4b7fb0"},
-  {"note":"Casa Verde, Barrio Amón","at":[250,502],"height":8.5,"wall":"#6d9679","roof":"#5b5f5c","dado":"#8c8f88"}
+  {"note":"Casa Verde, Barrio Amón","at":[250,502],"height":8.5,"wall":"#6d9679","roof":"#5b5f5c","dado":"#8c8f88"},
+  {"note":"Low brick house beside the pub","at":[1157,20],"height":4.2,"wall":"#c98f74","roof":"#a5483c","dado":"#e9e6df"},
+  {"note":"Two storey house by the railway","at":[1130,40],"height":7,"wall":"#c9774f","roof":"#7a4538"},
+  {"note":"Museo de Arte Costarricense, former airport terminal","at":[-2415,240],"height":9,"wall":"#efe9dc","roof":"#a9674a","dado":"#cfc6b4"}
 ]

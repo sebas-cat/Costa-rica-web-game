@@ -195,6 +195,23 @@ export function museoOro(w: number, l: number, depth: number) {
   return { below: k.build(), above: top.build(), sign };
 }
 
+/** Round red bench of Parque Francia on its ring of patterned tiles, with four red urns. */
+function rondaFrancia(k: Kit) {
+  const red = 0xa5493a;
+  k.cylinder(0, -0.5, 0, 7.4, 0.54, 0xd3d6da, 'roof', 7.4, 48);
+  for (let i = 0; i < 48; i++) k.add(new THREE.BoxGeometry(0.42, 0.02, 1.4).translate(0, 0.05, 6.1).rotateY((i / 48) * Math.PI * 2), i % 2 ? 0x8fa3bd : 0xb9a79b, 'roof');
+  k.cylinder(0, 0, 0, 4.5, 0.2, red, 'lit', 4.3, 40);
+  k.cylinder(0, 0.2, 0, 3.9, 0.3, red, 'lit', 4.5, 40);
+  k.cylinder(0, 0.5, 0, 4.6, 0.14, 0xb65a49, 'lit', 4.6, 40);
+  k.cylinder(0, 0.64, 0, 3.9, 0.35, red, 'lit', 3.8, 40);
+  k.cylinder(0, 0.98, 0, 3.6, 0.02, 0x5b6b4a, 'roof', 3.6, 40);
+  for (let i = 0; i < 4; i++) {
+    const [x, z] = [Math.cos(i * Math.PI / 2 + 0.7) * 11.5, Math.sin(i * Math.PI / 2 + 0.7) * 11.5];
+    k.cylinder(x, 0, z, 0.4, 0.5, red, 'lit', 0.25, 12);
+    k.cylinder(x, 0.5, z, 0.25, 0.5, red, 'lit', 0.7, 14);
+  }
+}
+
 /** Monumento Nacional: stepped granite plinth with a bronze group. */
 function monumento(k: Kit) {
   [[6, 0.4], [4.8, 0.8], [3.6, 1.2]].forEach(([size, top]) => k.box(0, 0, 0, size, top, size, 0xb9b5aa));
@@ -346,6 +363,12 @@ export const MODELS: Record<string, Model> = {
   amarilla: { facade: [[397.2, 363], [417.8, 359.6]] },
   teresita: { facade: [[1124.2, 355.6], [1118.1, 337.6]] },
   aduana: { facade: [[1111, 319.4], [1054, 173]] },
+  jade: { facade: [[435, -38.9], [476.4, -42.4]] },
+  estacion: { facade: [[867, 154.1], [908.2, 136.4]] },
+  ser: { facade: [[1277.8, 170.5], [1300.8, 149.5]] },
+  sasta: { facade: [[1152.4, 41.5], [1144.5, 44.5]] },
+  estadio: { facade: [[-3368.4, 394], [-3368, 374]] },
+  'francia-banca': { facade: [[1257, 141], [1257, 139]], build: rondaFrancia },
   // Round models sit on the middle of this short line and face west.
   templo: { facade: [[190.2, 248], [190.2, 246.4]] },
   quiosco: { facade: [[-286.8, -53], [-286.8, -54.4]] },

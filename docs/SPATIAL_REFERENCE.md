@@ -35,10 +35,7 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Plaza Juan Mora Fernández | -71 | 7 | 38 x 44 | 9.93324, -84.07765 |
 | Quiosco | -287 | 54 | 12 x 12 | 9.93281, -84.07962 |
 | Parque Morazán | 171 | -249 | 146 x 82 | 9.93555, -84.07544 |
-| La Sabana (future) | -2968 | -247 | 1270 x 624 | 9.93553, -84.10406 |
-| Estadio Nacional (future) | -3367 | -384 | 245 x 310 | 9.93677, -84.10769 |
 | Gran Hotel Costa Rica | -66 | -38 | label only | 9.93364, -84.07760 |
-| Museo del Jade | 458 | 17 | label only | 9.93315, -84.07282 |
 | Centro Nacional de la Cultura | 436 | -280 | 63 x 86 | 9.93583, -84.07303 |
 | Monumento Nacional | 680 | -154 | 7 x 7 | 9.93469, -84.07080 |
 | Plaza de la Libertad Electoral | 546 | -165 | 53 x 102 | 9.93479, -84.07203 |
@@ -58,7 +55,15 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Barrio Escalante | 1490 | -200 | label only | 9.93511, -84.06342 |
 | Iglesia Santa Teresita | 1143 | -336 | 51 x 38 | 9.93634, -84.06658 |
 | Antigua Aduana | 1093 | -212 | 121 x 215 | 9.93522, -84.06704 |
-| Estación al Atlántico | 890 | -152 | label only | 9.93467, -84.06889 |
+| Museo del Jade | 460 | 17 | 49 x 50 | 9.93314, -84.07281 |
+| Estación al Atlántico | 891 | -152 | 47 x 31 | 9.93468, -84.06888 |
+| Parque Francia | 1257 | -140 | 74 x 71 | 9.93457, -84.06554 |
+| Ronda del Parque Francia | 1257 | -140 | 8 x 8 | 9.93457, -84.06554 |
+| Torre SER Escalante | 1290 | -162 | 24 x 26 | 9.93477, -84.06524 |
+| Sasta Pub (línea del tren) | 1146 | -37 | 12 x 15 | 9.93363, -84.06655 |
+| Parque La Sabana | -2908 | -157 | label only | 9.93472, -84.10351 |
+| Estadio Nacional | -3367 | -384 | 245 x 310 | 9.93677, -84.10769 |
+| Museo de Arte Costarricense | -2417 | -236 | label only | 9.93543, -84.09903 |
 
 ## Layout
 
@@ -83,8 +88,8 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Streets, parks, plazas, landmark footprints | OpenStreetMap via Overture Maps 2026-12-16.0 | High |
 | Other footprints | OpenStreetMap, plus Google and Microsoft aerial detection | Medium |
 | Street widths | One width per street class, set from median facade-to-facade gaps | Medium |
-| Heights with a floor count (1,868 buildings) | OSM floors x 3.3 m | Medium |
-| Heights without one (9,305 buildings) | Guessed from footprint size | **Low** |
+| Heights with a floor count (3,165 buildings) | OSM floors x 3.3 m | Medium |
+| Heights without one (12,306 buildings) | Guessed from footprint size | **Low** |
 | Landmark heights | Estimates, no published figures found | **Low** |
 | Teatro, Mercado and Museo del Oro fronts | Modelled from photos supplied by the project owner and visitarcostarica.com; dimensions estimated | Medium |
 | Catedral, Templo, quiosco, Museo Nacional, Correos, Edificio Metálico | Modelled in Blender from published photos (Ministry of Culture, Museo Nacional, visitarcostarica.com, Wikimedia Commons); dimensions estimated, unseen sides simplified | Medium |
@@ -107,5 +112,11 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Colegio de Señoritas, Liceo de Costa Rica | Fronts from owner photos on mapped outlines. Which Liceo wall carries the entrance is assumed (Avenida 20). Rear of the Colegio simplified | Medium |
 | Castillo del Moro, Casa Amarilla, Santa Teresita, Antigua Aduana | From published photos (Ministry of Culture, Mi Costa Rica de Antaño) on mapped outlines; unseen sides simplified | Medium |
 | House colours and roofs in Escalante and Amón-Otoya | Invented, in each barrio's usual palette | **Low** |
+| Museo del Jade, Antigua Aduana, Sasta Pub | From owner photos on mapped outlines | Medium |
+| Estación al Atlántico, Estadio Nacional | From published photos on mapped outlines. Stadium roof folds, seat pattern and entrance side (west) approximate | Medium |
+| Torre SER Escalante | Drawn finished, from the developer's picture | Medium |
+| Parque Francia | Round bench and tiles from owner photos; path lines and hedges by rule | Medium |
+| La Sabana | Lake, pitches, track and paths mapped. About 740 trees mapped, the rest INVENTED at an even spacing | Medium / **Low** |
+| Leumi Business Center | 42 floors, as tagged in the map data; not checked | **Low** |
 | Railway | Mapped line; ballast and rails drawn by rule | High |
 | Parque España paths, beds, palms | Traced by eye from an owner aerial photo; individual trees invented | Medium |

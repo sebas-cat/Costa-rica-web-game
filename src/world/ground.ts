@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { nightUniform } from '../lighting/dayNight.ts';
+import { nightUniform, skyUniforms } from '../lighting/dayNight.ts';
 import type { City } from '../geo.ts';
 import { NOISE } from './buildingMaterial.ts';
 import { PolyBuilder } from './geometry.ts';
@@ -37,12 +37,33 @@ export function pavedMaterial(size: number, contrast: number, checker = false) {
   return mat;
 }
 
+/** Still water: ripples and a reflection of the sky. */
+function waterMaterial() {
+  const mat = groundMaterial({ vertexColors: true });
+  mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uTop: skyUniforms.top, uHorizon: skyUniforms.horizon });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGround;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = position.xz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uTop, uHorizon; varying vec2 vGround;\n${NOISE}`)
+      .replace('#include <emissivemap_fragment>', `
+        vec3 view = normalize(vViewPosition);
+        vec3 ripple = normalize(normal + (vec3(noise2(vGround * 1.7), noise2(vGround * 1.9 + 7.), noise2(vGround * 1.3 + 3.)) - .5) * .12);
+        float fresnel = .08 + .8 * pow(1. - max(dot(view, ripple), 0.), 3.);
+        diffuseColor.rgb *= 1. - fresnel;
+        totalEmissiveRadiance += mix(uHorizon, uTop, clamp(inverseTransformDirection(reflect(-view, ripple), viewMatrix).y, 0., 1.)) * fresnel * .8;`);
+  };
+  mat.customProgramCacheKey = () => 'water';
+  return mat;
+}
+
 const LAYERS: [keyof City['ground'], number, number, THREE.Material][] = [
   ['sidewalk', -59, 0xc2b0a4, pavedMaterial(0.9, 0.3)],
   ['park', -58, 0x7f9f68, groundMaterial({ vertexColors: true })],
   ['pedestrian', -57, 0xc3a593, pavedMaterial(0.8, 0.22)],
   ['plaza', -56, 0xcdbda6, pavedMaterial(1.5, 0.18)],
   ['road', -55, 0x54575c, pavedMaterial(4, 0)],
+  ['pitch', -57.5, 0x7fae58, pavedMaterial(9, 0.1, true)],
+  ['track', -57.4, 0xa9583f, groundMaterial({ vertexColors: true })],
+  ['water', -56.5, 0x4d6e6d, waterMaterial()],
   ['rail', -54, 0x8a7d6d, pavedMaterial(0.6, 0.3)],
   ['beds', -52, 0x7f9f68, groundMaterial({ vertexColors: true })],
 ];
@@ -66,6 +87,7 @@ export function createGround(city: City, terrain: Terrain) {
   // Raised edges of park beds and sidewalks.
   const kerbs = new PolyBuilder(terrain);
   for (const p of city.ground.kerbs) kerbs.extrude(p, 0.35, new THREE.Color(0xc4bdae));
+  for (const p of city.ground.hedges) kerbs.extrude(p, 0.75, new THREE.Color(0x4f7236));
   for (const line of city.curbs.yellow) kerbs.kerb(line, new THREE.Color(0xd8ae3c));
   for (const line of city.curbs.plain) kerbs.kerb(line, new THREE.Color(0xb7b2a6));
   for (const line of city.rails) kerbs.kerb(line, new THREE.Color(0x8b8580), 0.08);
