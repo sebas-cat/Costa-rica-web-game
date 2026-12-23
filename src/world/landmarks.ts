@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import type { City, Landmark, Polygon } from '../geo.ts';
 import { buildingMaterial } from './buildingMaterial.ts';
-import { groundMaterial } from './ground.ts';
+import { groundMaterial, pavedMaterial } from './ground.ts';
 import { PolyBuilder } from './geometry.ts';
-import { MODELS, placeModel } from './landmarkModels.ts';
+import { MODELS, museoOro, placeModel } from './landmarkModels.ts';
 
 export interface PlacedLandmark extends Landmark { center: THREE.Vector3; size: number; label: CSS2DObject }
 
@@ -13,7 +13,7 @@ export function createLandmarks(list: Landmark[], city: City, onPick: (l: Placed
   const placed = list.map((lm) => {
     const polys = city.landmarks[lm.id];
     const { center, size } = polys ? bounds(polys) : { center: new THREE.Vector3(lm.at![0], 0, -lm.at![1]), size: 60 };
-    if (polys) group.add(lm.depth ? sunkenEntrance(polys, lm) : lm.height ? mass(polys, lm, center) : area(polys, lm));
+    if (polys) group.add(lm.depth ? sunkenEntrance(polys, lm) : lm.height ? mass(polys, lm) : area(polys, lm));
 
     const el = document.createElement('button');
     el.className = `label tier${lm.tier}`;
@@ -53,75 +53,62 @@ function bounds(polys: Polygon[]) {
 function area(polys: Polygon[], lm: Landmark) {
   const b = new PolyBuilder();
   for (const p of polys) b.flat(p, 0, new THREE.Color(lm.color));
-  const mesh = new THREE.Mesh(b.build(), groundMaterial({ vertexColors: true }));
+  const paving: Record<string, THREE.Material> = {
+    'plaza-mora': pavedMaterial(1.2, 0.5, true), 'plaza-cultura': pavedMaterial(2, 0.2), 'parque-central': pavedMaterial(1.2, 0.2),
+  };
+  const mesh = new THREE.Mesh(b.build(), paving[lm.id] ?? groundMaterial({ vertexColors: true }));
   mesh.renderOrder = -53;
   mesh.receiveShadow = true;
   return mesh;
 }
 
-function mass(polys: Polygon[], lm: Landmark, center: THREE.Vector3) {
+function mass(polys: Polygon[], lm: Landmark) {
   const material = buildingMaterial(lm.flood);
-  const group = new THREE.Group();
   const model = MODELS[lm.id];
-  // The Catedral keeps its mapped outline as the low aisles around the nave.
-  if (!model || lm.id === 'catedral') {
+  const group = new THREE.Group();
+  const base = model ? model.base : lm.height;
+  if (base) {
     const b = new PolyBuilder();
-    for (const p of polys) b.extrude(p, model ? 10 : lm.height!, new THREE.Color(lm.color), 0);
+    for (const p of polys) b.extrude(p, base, new THREE.Color(lm.color), 0, new THREE.Color(model?.roof ?? lm.color));
     group.add(new THREE.Mesh(b.build(), material));
   }
-  if (model) group.add(new THREE.Mesh(placeModel(model, polys[0][0], center, lm.length ?? 0), material));
-  group.children.forEach((m) => (m.castShadow = m.receiveShadow = true));
+  if (model) group.add(placeModel(model, material, lm.length));
+  group.traverse((m) => (m.castShadow = m.receiveShadow = true));
   return group;
 }
 
 /**
- * A stairwell cut into the ground. The opening is stamped into the stencil buffer and the pit is
- * drawn only through that stamp, so the ground layers need no hole.
+ * The forecourt of the Museos del Banco Central: a concrete court cut into the plaza, ramped down from
+ * Calle 5, with the doors under the plaza's edge. The opening is stamped into the stencil buffer and the
+ * pit is drawn only through that stamp, so the ground layers need no hole.
  */
 function sunkenEntrance([[ring]]: Polygon[], lm: Landmark) {
-  const group = new THREE.Group();
-  const corner = (i: number) => new THREE.Vector3(ring[(i * 2) % 8] / 10, 0, -ring[(i * 2 + 1) % 8] / 10);
-  const c = corner(0).add(corner(1)).add(corner(2)).add(corner(3)).divideScalar(4);
-  // Find the edge that runs closest to east, so the stairs descend eastward from the plaza.
-  const east = [0, 1, 2, 3].map((i) => corner(i + 1).sub(corner(i))).reduce((a, b) => (b.x > a.x ? b : a));
-  const w = east.length();
-  const l = Math.max(...[0, 1].map((i) => corner(i).distanceTo(corner(i + 1))));
-  const depth = lm.depth!;
+  const corners = [0, 1, 2, 3].map((i) => new THREE.Vector3(ring[i * 2] / 10, 0, -ring[i * 2 + 1] / 10));
+  const center = corners.reduce((a, c) => a.clone().add(c)).divideScalar(4);
+  const edges = corners.map((c, i) => corners[(i + 1) % 4].clone().sub(c));
+  const east = edges.reduce((a, b) => (b.x > a.x ? b : a));
+  const north = edges.reduce((a, b) => (b.z < a.z ? b : a));
 
-  const b = new PolyBuilder();
-  b.flat([ring], 0, new THREE.Color(0x3a3426));
-  const opening = new THREE.Mesh(b.build(), new THREE.MeshBasicMaterial({
+  const opening = new PolyBuilder();
+  opening.flat([ring], 0, new THREE.Color(0x3a3426));
+  const stamp = new THREE.Mesh(opening.build(), new THREE.MeshBasicMaterial({
     vertexColors: true, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp,
   }));
-  opening.renderOrder = -40;
-  group.add(opening);
+  stamp.renderOrder = -40;
 
-  const pit = new THREE.Group();
-  const inPit = (color: string | number, side: THREE.Side = THREE.FrontSide) =>
-    new THREE.MeshLambertMaterial({ color, side, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc });
-  const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number) => {
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(x, y, 0);
-    m.renderOrder = -39;
-    pit.add(m);
-  };
-  add(new THREE.BoxGeometry(w, depth, l), inPit(lm.color!, THREE.BackSide), 0, -depth / 2);
-  const steps = 14;
-  const stair = inPit(0xe9e2d2);
-  for (let i = 0; i < steps; i++) {
-    const h = depth * (1 - (i + 1) / (steps + 1));
-    const run = (w * 0.7) / steps;
-    add(new THREE.BoxGeometry(run, h, l * 0.5), stair, -w / 2 + run * (i + 0.5), -depth + h / 2);
-  }
-  pit.position.copy(c);
-  pit.rotation.y = -Math.atan2(east.z, east.x);
-  group.add(pit);
+  // Kit frame: +z faces east, toward Calle 5.
+  const { below, above, sign } = museoOro(north.length(), east.length(), lm.depth!);
+  const pitMaterial = buildingMaterial(0.35);
+  Object.assign(pitMaterial, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc });
+  const pit = new THREE.Mesh(below, pitMaterial);
+  pit.renderOrder = -39;
+  sign.renderOrder = -38;
+  Object.assign(sign.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc });
+  const rim = new THREE.Mesh(above, buildingMaterial(0.35));
+  rim.castShadow = rim.receiveShadow = true;
 
-  // Railing so the opening reads from street level.
-  const rail = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(w, 1.1, l)), new THREE.LineBasicMaterial({ color: lm.color }));
-  rail.position.copy(c).setY(0.55);
-  rail.rotation.y = pit.rotation.y;
-  group.add(rail);
-  return group;
+  const placed = new THREE.Group().add(pit, sign, rim);
+  placed.position.copy(center);
+  placed.rotation.y = Math.atan2(east.x, east.z);
+  return new THREE.Group().add(stamp, placed);
 }

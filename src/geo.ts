@@ -15,13 +15,19 @@ export type Ring = number[];
 export type Polygon = Ring[];
 
 export interface City {
-  ground: Record<'sidewalk' | 'park' | 'plaza' | 'pedestrian' | 'road', Polygon[]>;
+  ground: Record<'sidewalk' | 'park' | 'plaza' | 'pedestrian' | 'road' | 'beds', Polygon[]>;
   /** [height in decimetres, outer, ...holes] */
   buildings: [number, ...Ring[]][];
   landmarks: Record<string, Polygon[]>;
   /** [text, east, north, angle in degrees] */
   streets: [string, number, number, number][];
+  /** Avenida Central boulevard lamps, then every other street. */
   lamps: [number, number][];
+  streetLamps: [number, number][];
+  /** [east, north, travel angle in degrees, 1 = yellow centre line] */
+  dashes: [number, number, number, number][];
+  /** [east, north, travel angle in degrees, road width] */
+  zebras: [number, number, number, number][];
   /** [east, north, height] */
   trees: [number, number, number][];
   /** Skyline elevation angle in degrees, every 2 degrees clockwise from north. */

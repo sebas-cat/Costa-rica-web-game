@@ -40,7 +40,7 @@ async function start() {
   };
   const { group, placed } = createLandmarks(landmarkList as Landmark[], city, (p) => panel.travel(nav.mode, p));
   const panel = createPanel(nav, sky, placed, go);
-  scene.add(horizon.group, createGround(city), createBuildings(city.buildings), createLamps(city.lamps), createTrees(city.trees), group);
+  scene.add(horizon.group, createGround(city), createBuildings(city.buildings), createLamps(city.lamps, 5, 11, 0xffb85c), createLamps(city.streetLamps, 7.5, 13, 0xffa04a), createTrees(city.trees), group);
   nav.aerial(placed[0].center, 1000);
 
   const resize = () => {

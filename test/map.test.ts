@@ -52,3 +52,12 @@ test('no phantom buildings on Plaza de la Cultura', () => {
     assert.ok(!inside(plaza, (x * 2) / outer.length, (y * 2) / outer.length));
   }
 });
+
+test('street furniture stays out of buildings', () => {
+  const near = (r: Ring, x: number, y: number) => Math.abs(r[0] - x) < 2000 && Math.abs(r[1] - y) < 2000 && inside(r, x, y);
+  assert.ok(city.zebras.length > 100 && city.dashes.length > 1000 && city.streetLamps.length > 500);
+  for (const [e, n] of city.streetLamps) {
+    const hit = city.buildings.some(([, outer, ...yards]) => near(outer, e * 10, n * 10) && !yards.some((y) => inside(y, e * 10, n * 10)));
+    assert.ok(!hit, `${e}, ${n}`);
+  }
+});

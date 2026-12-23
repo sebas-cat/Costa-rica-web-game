@@ -25,8 +25,8 @@ export class PolyBuilder {
   }
 
   /** Walls plus roof. `seed` shifts the window pattern so neighbours differ. */
-  extrude(poly: Polygon, height: number, c: THREE.Color, seed: number) {
-    this.flat(poly, height, c);
+  extrude(poly: Polygon, height: number, c: THREE.Color, seed: number, roof = c) {
+    this.flat(poly, height, roof);
     for (const ring of poly.map(points)) {
       let along = seed;
       ring.forEach((a, i) => {

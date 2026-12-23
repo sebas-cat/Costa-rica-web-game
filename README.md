@@ -2,6 +2,7 @@
 
 Browser 3D map of downtown San José, Costa Rica. Real street layout, modelled landmarks, day/night cycle.
 Loop 1: blockout. Loop 2: landmark architecture and trees.
+Loop 3: facades, paving, road markings, streetlamps, photo-based landmark fronts.
 
 ```bash
 npm install

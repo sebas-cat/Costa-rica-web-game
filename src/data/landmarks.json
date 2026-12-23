@@ -1,14 +1,15 @@
 [
   {"id":"teatro","name":"Teatro Nacional","tier":1,"match":{"type":"building","name":"Teatro Nacional"},"height":23,"flood":1,"eye":[-60,-10],"length":72.6},
   {"id":"catedral","name":"Catedral Metropolitana","tier":1,"match":{"type":"building","name":"Catedral Metropolitana de San José"},"height":28,"color":"#ece7db","flood":0.7,"eye":[-262,-57],"length":80},
-  {"id":"parque-central","name":"Parque Central","tier":1,"match":{"type":"land_use","name":"Parque Central de San José"},"color":"#7fb069","eye":[-326,-95]},
-  {"id":"mercado","name":"Mercado Central","tier":1,"match":{"type":"building","name":"Mercado Central de San José"},"height":11,"eye":[-494,104],"length":85},
-  {"id":"plaza-cultura","name":"Plaza de la Cultura","tier":1,"match":{"type":"land_use","name":"Plaza de la Cultura"},"color":"#f0b98c","eye":[-36,40]},
+  {"id":"parque-central","name":"Parque Central","tier":1,"match":{"type":"land_use","name":"Parque Central de San José"},"color":"#cbbfa9","eye":[-326,-95]},
+  {"id":"mercado","name":"Mercado Central","tier":1,"match":{"type":"building","name":"Mercado Central de San José"},"height":11,"eye":[-506,102.5],"length":85},
+  {"id":"plaza-cultura","name":"Plaza de la Cultura","tier":1,"match":{"type":"land_use","name":"Plaza de la Cultura"},"color":"#c9b9a6","eye":[-36,40]},
   {"id":"templo","name":"Templo de la Música","tier":1,"match":{"type":"building","name":"Templo de la Música"},"height":13,"flood":1,"eye":[160,243]},
+  {"id":"museo-nacional","name":"Museo Nacional","tier":1,"match":{"type":"building","name":"Museo Nacional de Costa Rica"},"height":13,"length":61,"color":"#d9a441","flood":0.6,"eye":[528,-52]},
   {"id":"espana","name":"Parque España","tier":1,"match":{"type":"land_use","name":"Parque España"},"color":"#5f9e6e","eye":[333,262]},
   {"id":"avenida-central","name":"Avenida Central","tier":1,"at":[-150,75],"color":"#d98b73","eye":[-215,80]},
-  {"id":"museo-oro","name":"Museo del Oro (below ground)","tier":1,"rect":{"center":[38,33],"size":[12,14],"bearing":5.5},"depth":4.5,"color":"#f2c230","eye":[22,35]},
-  {"id":"plaza-mora","name":"Plaza Juan Mora Fernández","tier":1,"match":{"type":"land_use","name":"Plaza Juan Mora"},"color":"#e8c79a","eye":[-93,-4]},
+  {"id":"museo-oro","name":"Museo del Oro (below the plaza)","tier":1,"rect":{"center":[36,31],"size":[20,22],"bearing":5.5},"depth":3.6,"color":"#f2c230","eye":[53,33]},
+  {"id":"plaza-mora","name":"Plaza Juan Mora Fernández","tier":1,"match":{"type":"land_use","name":"Plaza Juan Mora"},"color":"#cfc8bc","eye":[-93,-4]},
   {"id":"quiosco","name":"Quiosco","tier":1,"match":{"type":"building","at":[-287,-54]},"height":12,"flood":0.5,"eye":[-318,-52]},
   {"id":"morazan","name":"Parque Morazán","tier":1,"match":{"type":"land_use","name":"Parque Morazán"},"color":"#7fb069","eye":[118,240]},
   {"id":"sabana","name":"La Sabana (future)","tier":3,"match":{"type":"land_use","name":"Parque Metropolitano La Sabana"},"color":"#8fae7c","eye":[-2700,250]},
@@ -19,7 +20,6 @@
   {"id":"metalico","name":"Edificio Metálico","tier":2,"at":[288,313]},
   {"id":"aurola","name":"Hotel Aurola","tier":2,"at":[143,325]},
   {"id":"jade","name":"Museo del Jade","tier":2,"at":[458,-17]},
-  {"id":"museo-nacional","name":"Museo Nacional","tier":2,"at":[599,-55]},
   {"id":"asamblea","name":"Asamblea Legislativa","tier":2,"at":[528,53]},
   {"id":"banco-nacional","name":"Banco Nacional","tier":2,"at":[-371,236]}
 ]

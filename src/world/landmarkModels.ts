@@ -1,56 +1,95 @@
 import * as THREE from 'three';
-import type { Ring } from '../geo.ts';
 import { Kit } from './kit.ts';
+import { createSign } from './sign.ts';
 
 interface Model {
-  /** Indices of the footprint corners at the left and right ends of the main facade, seen from outside. */
-  facade?: [number, number];
-  build: (k: Kit, width: number, depth: number) => void;
+  /** Left and right ends of the main facade seen from outside, or the centre twice for round models. [east, north] */
+  facade: [[number, number], [number, number]];
+  /** Extrude the mapped footprint to this height under the model. */
+  base?: number;
+  /** Roof colour of that base. */
+  roof?: number;
+  build: (k: Kit, width: number, depth: number) => THREE.Object3D[] | void;
 }
 
 const range = (n: number, step: number) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * step);
 
 const STONE = 0xe6d3ad, STONE_TRIM = 0xf3e8d0, RED_ROOF = 0xa63f33, WHITE = 0xece7db, WHITE_TRIM = 0xfaf7ef, BRONZE = 0xcfc4ab;
 
-/** Neoclassical, 1897: arcaded porch with balcony, paired columns, three crowning statues, red metal roofs. */
+/** Neoclassical, 1897. Facade follows the user's photo: wide central pediment, three arched windows in each bay, canopy, railings. */
 function teatro(k: Kit, w: number, d: number) {
   const wall = 13;
   k.box(0, 0, -d / 2, w, wall, d, STONE);
   k.box(0, 0, -d / 2, w + 0.8, 1.1, d + 0.8, STONE_TRIM);
-  k.box(0, 6.5, -d / 2, w + 0.7, 0.5, d + 0.7, STONE_TRIM);
-  k.box(0, wall - 0.4, -d / 2, w + 1.5, 0.8, d + 1.5, STONE_TRIM);
-  for (const s of [-1, 1]) k.balustrade((s * w) / 2, wall + 0.4, -d / 2, d, true, STONE_TRIM);
-  for (const s of [-1, 1]) k.balustrade(s * 11.7, wall + 0.4, 0, w - 23.4 + 0.4, false, STONE_TRIM);
+  k.box(0, 6.3, -d / 2, w + 0.7, 0.5, d + 0.7, STONE_TRIM);
+  k.box(0, wall - 0.5, -d / 2, w + 1.5, 0.9, d + 1.5, STONE_TRIM);
+  k.box(0, wall + 0.4, -d / 2, w + 1.1, 0.35, d + 1.1, RED_ROOF, 'roof');
+  // Rusticated ground floor.
+  for (const y of [1.9, 2.8, 3.7, 4.6, 5.5]) k.box(0, y, -d / 2, w + 0.16, 0.6, d + 0.16, STONE);
 
-  // Porch: three arches carrying the foyer balcony.
-  k.box(0, 0, 3.4, 16, 0.5, 7.4, STONE_TRIM);
-  k.arcade(0, 0.5, 4, 15, 6, 1, range(3, 4.6), 3, 4.9, STONE);
-  for (const s of [-1, 1]) k.box(s * 7, 0.5, 2, 1, 6, 4, STONE);
-  k.box(0, 6.5, 2.2, 15.8, 0.5, 5, STONE_TRIM);
-  k.balustrade(0, 7, 4.3, 15, false, STONE_TRIM);
-  for (const x of range(3, 4.6)) k.opening(x, 0.5, 0.05, 2.6, 4.6, 0, 'arch', STONE_TRIM);
+  // Central bay: three tall windows between columns, frieze, pediment.
+  k.box(0, 0, 0.6, 16, wall, 1.2, STONE);
+  k.box(0, 6.3, 0.9, 16.8, 0.5, 2.4, STONE_TRIM);
+  k.balustrade(0, 6.8, 1.8, 15.6, false, STONE_TRIM);
+  for (const x of range(3, 4.4)) k.opening(x, 7.3, 1.25, 2.3, 4.2, 0, 'arch', STONE_TRIM);
+  for (const x of [-7.3, -6.4, -2.2, 2.2, 6.4, 7.3]) k.column(x, 6.8, 1.55, 0.36, 5.2, STONE_TRIM);
+  k.box(0, 12, 1.1, 16.6, 1.5, 2.2, STONE_TRIM);
+  k.gable(0, 13.5, 1.1, 17.6, 3.7, 2.2, STONE_TRIM);
+  k.gable(0, 13.95, 2.25, 13.2, 2.6, 0.12, STONE);
+  k.statue(0, 17, 1.1, 4.4, BRONZE);
+  for (const s of [-1, 1]) k.statue(s * 8, 13.9, 1.1, 3.4, BRONZE);
+  const frieze = createSign(8, 0.7, 64, (c, cw, ch) => {
+    c.fillStyle = '#ece0c6';
+    c.fillRect(0, 0, cw, ch);
+    c.fillStyle = '#4a4030';
+    c.font = '600 32px Georgia, serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('TEATRO NACIONAL', cw / 2, ch / 2, cw - 20);
+  });
+  frieze.position.set(0, 12.75, 2.22);
 
-  // Foyer level: paired columns framing three tall windows, then the attic.
-  k.box(0, 7, 0.4, 15, 5.8, 0.8, STONE);
-  for (const x of range(4, 4.6)) for (const o of [-0.5, 0.5]) k.column(x + o, 7, 1.4, 0.36, 5.3, STONE_TRIM);
-  for (const x of range(3, 4.6)) k.opening(x, 7.3, 0.85, 2, 4.3, 0, 'arch', STONE_TRIM);
-  k.box(0, 12.3, 1.1, 16, 1, 2.4, STONE_TRIM);
-  k.box(0, 13.3, 0.6, 14.6, 1.7, 1.6, STONE);
-  k.gable(0, 15, 0.6, 7, 1.5, 1.6, STONE_TRIM);
-  for (const [x, y] of [[-6.4, 15], [0, 16.4], [6.4, 15]]) k.statue(x, y, 0.8, 3.2, BRONZE);
+  // Entrance: doors behind a columned porch with a dark barrel canopy.
+  for (const x of range(3, 4.4)) k.opening(x, 0.6, 1.25, 2.2, 4.4, 0, 'arch', STONE_TRIM);
+  k.box(0, 0, 4, 16, 0.4, 6, STONE_TRIM);
+  k.box(0, 5.4, 3.6, 15, 0.5, 5, STONE_TRIM);
+  for (const x of range(4, 4.6)) k.column(x, 0.4, 5.6, 0.28, 5, STONE_TRIM);
+  k.add(new THREE.CylinderGeometry(1.9, 1.9, 4, 20, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateY(Math.PI / 2).scale(1, 0.8, 1).translate(0, 3.1, 8.2), 0x2b2724, 'roof');
+  for (const s of [-1, 1]) k.cylinder(s * 1.8, 0, 10.1, 0.08, 3.1, 0x2b2724, 'roof');
 
-  // Side bays with the statues of Calderón and Beethoven.
+  // Side bays: three arched windows over a balustrade, statue niches below.
   for (const s of [-1, 1]) {
-    k.opening(s * 11.8, 7.6, 0.05, 1.8, 3.3, 0, 'triangle', STONE_TRIM);
-    k.opening(s * 11.8, 1.6, 0.05, 2, 4, 0, 'arch', STONE_TRIM);
-    k.statue(s * 11.8, 0.6, 1.6, 3.2, BRONZE);
-    for (const x of [9, 14.8]) k.box(s * x, 1.1, 0.2, 0.9, 11.4, 0.5, STONE_TRIM);
+    for (const x of range(3, 2.5)) {
+      k.opening(s * 12.2 + x, 7.6, 0.05, 1.35, 3.7, 0, 'arch', STONE_TRIM);
+      k.opening(s * 12.2 + x, 2, 0.1, 1.2, 3, 0, 'plain', STONE_TRIM);
+    }
+    for (const x of range(4, 2.5)) k.box(s * 12.2 + x, 6.8, 0.15, 0.45, 5.7, 0.5, STONE_TRIM);
+    k.balustrade(s * 12.2, 6.8, 0.7, 7.4, false, STONE_TRIM);
+    k.statue(s * 12.2, 0.6, 1.7, 3.2, BRONZE);
   }
   // Long sides: nine windows, two of them arched.
   for (const s of [-1, 1]) range(9, 7.4).forEach((z, i) => {
     const arched = i === 1 || i === 7;
     k.opening(s * (w / 2 + 0.05), 7.6, z - d / 2, 1.8, 3.4, (s * Math.PI) / 2, arched ? 'arch' : 'triangle', STONE_TRIM);
-    k.opening(s * (w / 2 + 0.05), 1.7, z - d / 2, 1.8, 3.4, (s * Math.PI) / 2, 'arch', STONE_TRIM);
+    k.opening(s * (w / 2 + 0.1), 1.7, z - d / 2, 1.8, 3.4, (s * Math.PI) / 2, 'plain', STONE_TRIM);
+  });
+
+  // Garden railing with stone piers and an open gate.
+  for (const s of [-1, 1]) {
+    k.box(s * 12.5, 0, 14, 18, 0.6, 0.5, 0xa58b72);
+    k.fence(s * 12.5, 0.6, 14, 18, 1.9);
+    for (const x of [3.5, 9.5, 15.5, 21.5]) {
+      k.box(s * x, 0, 14, 0.9, 2.8, 0.9, 0xa58b72);
+      k.globeLamp(s * x, 2.8, 14, 0.5);
+    }
+    k.globeLamp(s * 7, 0, 24, 4.2, 3);
+  }
+  // Star fountain on Plaza Juan Mora Fernández.
+  const fz = 41;
+  k.add(new THREE.TorusGeometry(4.6, 0.35, 8, 40).rotateX(Math.PI / 2).scale(1, 1.6, 1).translate(0, 0.35, fz), 0xb98f6a);
+  k.cylinder(0, 0.05, fz, 4.4, 0.2, 0x4f7f8c, 'roof', 4.4, 32);
+  [[3.4, 0.5], [2.6, 0.85], [1.7, 1.2], [0.9, 1.5]].forEach(([r, h], i) => {
+    for (const turn of [0, Math.PI / 4]) k.add(new THREE.BoxGeometry(r * 1.42, h, r * 1.42).rotateY(turn + i * 0.3).translate(0, h / 2, fz), i % 2 ? 0x8fa3ae : 0xa99a88);
   });
 
   k.gable(0, wall + 0.4, -10, w - 3, 3.2, 18, RED_ROOF, 'roof');
@@ -60,6 +99,7 @@ function teatro(k: Kit, w: number, d: number) {
   k.dome(0, wall + 8.8, -33, 1.7, 1, 1.7, RED_ROOF, 'roof');
   k.box(0, wall, -57, w - 6, 7, 18, STONE);
   k.gable(0, wall + 7, -57, w - 5, 3, 19, RED_ROOF, 'roof');
+  return [frieze];
 }
 
 /** Neoclassical, 1871: Doric portico between two bell towers, long nave behind. */
@@ -82,7 +122,7 @@ function catedral(k: Kit, w: number, d: number) {
     k.cylinder(x, 25, -2.6, 0.2, 2.6, WHITE_TRIM);
     k.opening(x, 4, 0.75, 1.6, 4, 0, 'arch', WHITE_TRIM);
   }
-  // The mapped footprint (aisles, 10 m) is extruded separately; this is the raised nave over it.
+  // The mapped footprint is the low aisles (see `base`); this is the raised nave over it.
   k.box(0, 0, -d / 2 - 1, 14, 14, d - 6, WHITE);
   k.gable(0, 14, -d / 2 - 1, 15.4, 4, d - 5, RED_ROOF, 'roof');
   for (const s of [-1, 1]) for (const z of range(9, 7.6)) k.opening(s * 7.05, 11, z - d / 2 - 1, 1.6, 2.4, (s * Math.PI) / 2, 'arch', WHITE_TRIM);
@@ -117,32 +157,168 @@ function quiosco(k: Kit) {
   k.cylinder(0, 11, 0, 1, 1.2, pale);
 }
 
-/** Low market block: many parallel metal roofs over the stalls, awnings along the main front. */
+/** Low market block under parallel metal roofs. Canopy, turquoise columns and sign follow the user's photo of the main entrance. */
 function mercado(k: Kit, w: number, d: number) {
-  const bays = 7;
+  const bays = 7, turquoise = 0x58a9b4, maroon = 0x5d3a35;
   const step = (w - 6) / bays;
   range(bays, step).forEach((x, i) => {
-    k.box(x, 0, -d / 2, step, 8, d - 14, 0xd8c6a4);
-    k.gable(x, 8, -d / 2, step, 2.6, d - 13, i % 2 ? 0x9a4a3c : 0xb0563f, 'roof');
+    k.box(x, 0, -d / 2, step, 7.4, d - 8, 0xd8c6a4);
+    k.gable(x, 7.4, -d / 2, step, 2.6, d - 7, i % 2 ? 0x9a4a3c : 0xb0563f, 'roof');
   });
-  k.box(0, 3.2, 1, w - 8, 0.2, 2.2, RED_ROOF, 'roof');
+  // Shops all round under one concrete canopy.
+  const stalls = [0xd9822b, 0x3c7d6e, 0xc94f3d, 0xe0b23c, 0x3f6f9e];
+  const side = (length: number, turn: number, cx: number, cz: number) => {
+    const put = (x: number, y: number, z: number, bw: number, h: number, bd: number, color: number, finish?: 'roof' | 'glass') =>
+      k.add(new THREE.BoxGeometry(bw, h, bd).translate(x, y + h / 2, z).rotateY(turn).translate(cx, 0, cz), color, finish);
+    put(0, 3.6, 1, length + 5, 0.75, 6, maroon, 'roof');
+    const n = Math.floor(length / 5);
+    range(n + 1, length / n).forEach((x) => { put(x, 0, 1.6, 0.6, 1.1, 0.6, maroon); put(x, 1.1, 1.6, 0.5, 2.5, 0.5, turquoise); });
+    range(n, length / n).forEach((x, i) => {
+      put(x, 0.9, 0.1, length / n - 1, 1.8, 0.3, 0x2f3438, 'glass');
+      put(x, 0, 0.15, length / n - 1, 0.9, 0.5, 0x8c6a50);
+      put(x, 2.75, 0.3, length / n - 0.8, 0.75, 0.3, stalls[i % stalls.length]);
+    });
+  };
+  side(w - 4, 0, 0, 0);
+  side(w - 4, Math.PI, 0, -d);
+  side(d - 6, Math.PI / 2, w / 2 + 0.5, -d / 2);
+  side(d - 6, -Math.PI / 2, -w / 2 - 0.5, -d / 2);
+
+  const x = w / 2 - 12;
+  k.box(x, 4.35, 0.6, 15, 3.4, 1, turquoise);
+  k.cylinder(x, 7.7, 0.6, 0.05, 3, 0x333333, 'roof');
+  k.box(x + 0.75, 9.6, 0.6, 1.5, 0.9, 0.04, 0x2b4a9b, 'roof');
+  const board = createSign(14.6, 3.2, 70, (c, cw, ch) => {
+    c.fillStyle = '#4fa3ad';
+    c.fillRect(0, 0, cw, ch);
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    const colors = ['#d23b2f', '#f0c33c', '#2f6db3', '#f4efe2', '#3d8f4e'];
+    const word = (text: string, x0: number, y: number, size: number, color?: string) => {
+      c.font = `800 ${size}px system-ui, sans-serif`;
+      [...text].forEach((ch2, i) => {
+        c.fillStyle = color ?? colors[i % colors.length];
+        c.fillText(ch2, x0 + (i - (text.length - 1) / 2) * size * 0.78, y);
+      });
+    };
+    word('BIENVENIDOS', cw / 2, 20, 26);
+    word('MERCADO', cw * 0.19, ch * 0.42, 46);
+    word('CENTRAL', cw * 0.81, ch * 0.42, 46);
+    word('FUNDADO', cw * 0.19, ch * 0.76, 46, '#6b3f2a');
+    word('EN 1880', cw * 0.81, ch * 0.76, 46, '#6b3f2a');
+    // Painted oxcart wheel.
+    const [cx, cy, r] = [cw / 2, ch * 0.62, ch * 0.36];
+    for (const [q, n, col] of [[1, 24, '#f4efe2'], [0.95, 24, '#d23b2f'], [0.75, 16, '#f0c33c'], [0.6, 16, '#2f6db3'], [0.4, 8, '#f4efe2'], [0.28, 8, '#d9822b']] as const) {
+      c.fillStyle = col;
+      for (let i = 0; i < n; i++) {
+        const a0 = (i / n) * Math.PI * 2, half = Math.PI / n;
+        c.beginPath();
+        c.moveTo(cx, cy);
+        c.arc(cx, cy, r * q, a0, a0 + (q === 1 ? half * 2 : half));
+        c.fill();
+      }
+    }
+  });
+  board.position.set(x, 6.05, 1.12);
+  const heritage = createSign(12, 0.6, 64, (c, cw, ch) => {
+    c.fillStyle = '#5d3a35';
+    c.fillRect(0, 0, cw, ch);
+    c.fillStyle = '#f0c33c';
+    c.font = '800 30px system-ui, sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('PATRIMONIO HISTÓRICO CULTURAL', cw / 2, ch / 2);
+  });
+  heritage.position.set(x, 3.98, 4.02);
+  return [board, heritage];
 }
 
+/** Former Cuartel Bellavista, 1917: ochre fortress around a courtyard, crenellated walls and corner towers. */
+function museoNacional(k: Kit, w: number, d: number) {
+  const ochre = 0xd9a441, trim = 0xe9d3a0;
+  const crenels = (cx: number, cz: number, length: number, alongZ: boolean, y: number) => {
+    const n = Math.floor(length / 2.2);
+    for (const o of range(n, length / n)) k.box(cx + (alongZ ? 0 : o), y, cz + (alongZ ? o : 0), alongZ ? 0.6 : 1.1, 0.9, alongZ ? 1.1 : 0.6, ochre);
+  };
+  for (const z of [-0.3, -d + 0.3]) crenels(0, z, w - 8, false, 8);
+  for (const s of [-1, 1]) crenels(s * (w / 2 - 0.3), -d / 2, d - 8, true, 8);
+  for (const sx of [-1, 1]) for (const sz of [0, 1]) {
+    const x = sx * (w / 2 - 2), z = sz ? -d + 2 : -2;
+    k.box(x, 0, z, 6.4, 11, 6.4, ochre);
+    k.box(x, 10.6, z, 7.4, 0.8, 7.4, trim);
+    k.box(x, 11.4, z, 7, 0.5, 7, ochre);
+    for (const e of [-1, 1]) { crenels(x, z + e * 3.2, 7, false, 11.9); crenels(x + e * 3.2, z, 7, true, 11.9); }
+    k.opening(x, 6.6, z + (sz ? -3.25 : 3.25), 0.8, 2.2, sz ? Math.PI : 0, 'arch', trim);
+    k.opening(x + sx * 3.25, 6.6, z, 0.8, 2.2, (sx * Math.PI) / 2, 'arch', trim);
+  }
+  for (const x of range(10, (w - 16) / 14)) k.opening(x, 3.4, 0.05, 1.1, 2.2, 0, 'plain', trim);
+  k.box(0, 0, -d / 2, w + 0.6, 1, d + 0.6, 0x9b8566);
+}
+
+/** Sunken forecourt, following the user's photo. y = 0 is plaza level; `below` is drawn through the stencil opening. */
+export function museoOro(w: number, l: number, depth: number) {
+  const concrete = 0xb4aea3, dark = 0x24272a;
+  const k = new Kit();
+  k.box(0, -depth - 0.2, 0, w, 0.2, l, 0x8f8a80);
+  for (const s of [-1, 1]) k.box(s * (w / 2 - 0.15), -depth, 0, 0.3, depth, l, concrete);
+  // Doors set back under the plaza slab, behind metal grilles.
+  k.box(0, -depth, -l / 2 + 0.2, w, depth, 0.4, dark);
+  k.box(0, -1.35, -l / 2 + 1.6, w, 1.35, 3.2, concrete);
+  for (const x of range(6, w / 6.2)) k.box(x, -depth, -l / 2 + 0.6, w / 6.2 - 0.9, depth - 1.4, 0.1, 0xe8b45a, 'glass');
+  for (const x of range(7, w / 6.2)) k.box(x, -depth, -l / 2 + 2.6, 0.5, depth - 1.3, 0.5, concrete);
+  for (const x of range(28, w / 28)) k.box(x, -depth, -l / 2 + 1, 0.06, depth - 1.35, 0.06, 0x4a4f52);
+  // Ramp up to Calle 5.
+  const run = 11;
+  const ramp = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(run, 0), new THREE.Vector2(run, depth)]);
+  k.add(new THREE.ExtrudeGeometry(ramp, { depth: w - 0.6, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(w / 2 - 0.3, -depth, l / 2 - run), 0x9d978c);
+
+  const top = new Kit();
+  for (const s of [-1, 1]) {
+    top.box(s * (w / 2), 0, 0, 0.5, 0.5, l, concrete);
+    top.fence(s * (w / 2), 0.5, 0, l, 0.7, true);
+  }
+  top.box(0, 0, -l / 2, w + 0.5, 0.5, 0.5, concrete);
+  top.fence(0, 0.5, -l / 2, w, 0.7);
+  for (const x of range(5, w / 4)) top.globeLamp(x, 0.5, -l / 2, 1.1);
+
+  const sign = createSign(6, 1.15, 80, (c, cw, ch) => {
+    c.fillStyle = '#e9e5db';
+    c.fillRect(0, 0, cw, ch);
+    ['#d9822b', '#2f5fa8', '#e0a93c'].forEach((col, i) => {
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(50, ch / 2);
+      c.arc(50, ch / 2, 34, (i / 3) * 6.283, ((i + 1) / 3) * 6.283);
+      c.fill();
+    });
+    c.fillStyle = '#23262a';
+    c.font = '700 50px system-ui, sans-serif';
+    c.fillText('MUSEOS', 104, 52);
+    c.font = '600 19px system-ui, sans-serif';
+    c.fillText('BANCO CENTRAL DE COSTA RICA', 104, 78);
+  });
+  sign.position.set(0, -0.67, -l / 2 + 3.23);
+  return { below: k.build(), above: top.build(), sign };
+}
+
+const CENTER_QUIOSCO: [number, number] = [-286.8, -53.7];
+const CENTER_TEMPLO: [number, number] = [190.2, 247.2];
+
 export const MODELS: Record<string, Model> = {
-  teatro: { facade: [1, 2], build: teatro },
-  catedral: { facade: [1, 2], build: catedral },
-  mercado: { facade: [3, 4], build: mercado },
-  templo: { build: templo },
-  quiosco: { build: quiosco },
+  teatro: { facade: [[-31.3, 4.3], [-34.9, -27.8]], build: teatro },
+  catedral: { facade: [[-232.8, -44.7], [-235.3, -71.4]], base: 10, roof: 0xb3afa6, build: catedral },
+  mercado: { facade: [[-591.4, 118.9], [-515, 111.2]], build: mercado },
+  'museo-nacional': { facade: [[568, -3], [561.3, -106]], base: 8, roof: 0x9c5a45, build: museoNacional },
+  templo: { facade: [CENTER_TEMPLO, CENTER_TEMPLO], build: templo },
+  quiosco: { facade: [CENTER_QUIOSCO, CENTER_QUIOSCO], build: quiosco },
 };
 
-/** Builds the model for a footprint and positions it on the map. */
-export function placeModel({ facade, build }: Model, ring: Ring, center: THREE.Vector3, depth: number) {
+/** Builds the model and positions it on the map. */
+export function placeModel({ facade: [l, r], build }: Model, material: THREE.Material, depth = 0) {
   const k = new Kit();
-  const at = (i: number) => new THREE.Vector3(ring[i * 2] / 10, 0, -ring[i * 2 + 1] / 10);
-  const [a, b] = facade ? facade.map(at) : [center, center];
-  build(k, a.distanceTo(b), depth);
-  const geo = k.build();
-  if (facade) geo.rotateY(Math.atan2(a.z - b.z, b.x - a.x));
-  return geo.translate((a.x + b.x) / 2, 0, (a.z + b.z) / 2);
+  const extras = build(k, Math.hypot(r[0] - l[0], r[1] - l[1]), depth) ?? [];
+  const group = new THREE.Group().add(new THREE.Mesh(k.build(), material), ...extras);
+  group.position.set((l[0] + r[0]) / 2, 0, -(l[1] + r[1]) / 2);
+  group.rotation.y = Math.atan2(r[1] - l[1], r[0] - l[0]);
+  return group;
 }

@@ -111,6 +111,25 @@ export class Kit {
     this.add(new THREE.SphereGeometry(h * 0.075, 8, 6).translate(x, y + h * 0.9, z), color);
   }
 
+  /** Post with white globes that glow at night. */
+  globeLamp(x: number, y: number, z: number, h: number, globes = 1) {
+    this.cylinder(x, y, z, 0.07, h, 0x2f3b3a, 'roof', 0.05, 6);
+    for (let i = 0; i < globes; i++) {
+      const o = globes > 1 ? 0.55 : 0;
+      const a = (i / globes) * Math.PI * 2;
+      this.add(new THREE.SphereGeometry(0.28, 10, 8).translate(x + Math.cos(a) * o, y + h + 0.1, z + Math.sin(a) * o), 0xf6f1e4, 'glass');
+    }
+  }
+
+  fence(x: number, y: number, z: number, length: number, h: number, alongZ = false) {
+    const bar = (o: number, yy: number, l: number, hh: number) =>
+      this.box(x + (alongZ ? 0 : o), yy, z + (alongZ ? o : 0), alongZ ? 0.05 : l, hh, alongZ ? l : 0.05, 0x24282a, 'roof');
+    bar(0, y + 0.1, length, 0.06);
+    bar(0, y + h - 0.25, length, 0.06);
+    const n = Math.round(length / 0.35);
+    for (let i = 0; i <= n; i++) bar((i / n - 0.5) * length, y, 0.05, h);
+  }
+
   build() {
     return mergeGeometries(this.parts)!;
   }

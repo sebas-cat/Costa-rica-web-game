@@ -20,9 +20,10 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Mercado Central | -549 | -156 | 92 x 90 | 9.93471, -84.08201 |
 | Plaza de la Cultura | 2 | -29 | 91 x 54 | 9.93356, -84.07698 |
 | Templo de la Música | 190 | -247 | 14 x 14 | 9.93553, -84.07527 |
+| Museo Nacional | 596 | 58 | 70 x 115 | 9.93278, -84.07156 |
 | Parque España | 362 | -300 | 78 x 98 | 9.93601, -84.07370 |
 | Avenida Central | -150 | -75 | label only | 9.93398, -84.07837 |
-| Museo del Oro (below ground) | 38 | -33 | 13 x 15 | 9.93360, -84.07665 |
+| Museo del Oro (below the plaza) | 36 | -31 | 22 x 24 | 9.93358, -84.07667 |
 | Plaza Juan Mora Fernández | -71 | 7 | 38 x 44 | 9.93324, -84.07765 |
 | Quiosco | -287 | 54 | 12 x 12 | 9.93281, -84.07962 |
 | Parque Morazán | 171 | -249 | 146 x 82 | 9.93555, -84.07544 |
@@ -34,7 +35,6 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Edificio Metálico | 288 | -313 | label only | 9.93613, -84.07437 |
 | Hotel Aurola | 143 | -325 | label only | 9.93624, -84.07570 |
 | Museo del Jade | 458 | 17 | label only | 9.93315, -84.07282 |
-| Museo Nacional | 599 | 55 | label only | 9.93280, -84.07154 |
 | Asamblea Legislativa | 528 | -53 | label only | 9.93378, -84.07219 |
 | Banco Nacional | -371 | -236 | label only | 9.93543, -84.08038 |
 
@@ -62,11 +62,16 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Other footprints | OpenStreetMap, plus Google and Microsoft aerial detection | Medium |
 | Street widths | One width per street class, set from median facade-to-facade gaps | Medium |
 | Heights with a floor count (1,014 buildings) | OSM floors x 3.3 m | Medium |
-| Heights without one (5,436 buildings) | Guessed from footprint size | **Low** |
+| Heights without one (5,435 buildings) | Guessed from footprint size | **Low** |
 | Landmark heights | Estimates, no published figures found | **Low** |
-| Landmark architecture | Modelled by hand on the real footprint; proportions, roof colours, column counts from general knowledge, not survey | **Low** |
+| Teatro, Mercado and Museo del Oro fronts | Modelled from photos supplied by the project owner; dimensions estimated | Medium |
+| Catedral, Templo, quiosco, Museo Nacional | Modelled on the real footprint from general knowledge, not photos or plans | **Low** |
+| Building colours, shopfronts, roofs | Invented | **Low** |
+| Lane markings, zebra crossings, streetlamps | Placed by rule along real streets | **Low** |
+| Parque Central beds | Invented | **Low** |
 | Trees outside parks | OpenStreetMap positions, invented sizes | Medium |
 | Trees inside parks | Invented: scattered off the paths, since the map has none there | **Low** |
-| Museo del Oro entrance | Placed by hand at the Calle 5 edge of the plaza; stairs and 4.5 m depth are placeholders | **Low** |
+| Museo del Oro position | Calle 5 side of the plaza, from the photo; size and 3.6 m depth estimated | Medium |
+| Mercado sign position | East end of the Avenida Central front, assumed | **Low** |
 | Mountain skyline | Elevation data seen from the origin (Escazu hills peak near 6 degrees, southwest) | High |
 | Terrain | Flat. The real ground varies by roughly 25 m across the core, falling north and south | Not modelled |

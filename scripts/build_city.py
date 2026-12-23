@@ -32,6 +32,7 @@ SABANA = (-84.1160, 9.9290, -84.0935, 9.9420)
 ROAD_W = {"trunk": 14, "secondary": 10, "tertiary": 8.5, "residential": 7.5, "service": 4}
 PED_W = {"pedestrian": 14, "footway": 2.5, "steps": 2.5}
 SIDEWALK = 2.5
+CARS = {"trunk", "secondary", "tertiary", "residential"}
 FLOORS_FIX = {"Delta Hotels by Marriott San Jose Aurola": 17}  # OSM says 10
 
 
@@ -151,7 +152,72 @@ def lamps(lines):
     return out
 
 
-def trees(geo, marks_geo, landmarks, paved, buildings):
+def tangent(line, d):
+    a, b = line.interpolate(max(d - 1, 0)), line.interpolate(min(d + 1, line.length))
+    n = a.distance(b)
+    return (b.x - a.x) / n, (b.y - a.y) / n
+
+
+def one_way(r):
+    return any(a["access_type"] == "denied" and (a.get("when") or {}).get("heading") == "backward" for a in r["access_restrictions"] or [])
+
+
+def street_furniture(segments, solid, paved, central_lamps):
+    """Lane dashes, zebra crossings and streetlamps. Streets are mapped; these three are placed by rule, so INVENTED."""
+    width = lambda r: ROAD_W.get(r["class"]) or PED_W[r["class"]]
+    joins = defaultdict(list)
+    for g, r in segments:
+        for c in r["connectors"] if r["class"] in CARS or r["class"] == "pedestrian" else []:
+            joins[c["connector_id"]].append(r)
+    tree = shapely.STRtree(solid)
+    dashes, zebras, lamps = [], [], []
+    core = box(-900, -520, 720, 520)
+    for g, r in segments:
+        w = width(r) if r["class"] in ROAD_W or r["class"] in PED_W else 0
+        if r["class"] in CARS:
+            nodes = []
+            for c in r["connectors"]:
+                others = [o for o in joins[c["connector_id"]] if o["id"] != r["id"] and (name(o) != name(r) or not name(r))]
+                if others:
+                    nodes.append((c["at"] * g.length, max(map(width, others)) / 2))
+            for at, half in nodes:
+                for d in (at - half - 2.6, at + half + 2.6):
+                    if 2 < d < g.length - 2:
+                        p, (tx, ty) = g.interpolate(d), tangent(g, d)
+                        if core.contains(p) and all(math.hypot(p.x - z[0], p.y - z[1]) > 7 for z in zebras):
+                            zebras.append([round(p.x, 1), round(p.y, 1), round(math.degrees(math.atan2(ty, tx)), 1), w])
+            if r["class"] != "residential":
+                for d in range(4, int(g.length), 8):
+                    if all(abs(d - at) > half + 6 for at, half in nodes):
+                        p, (tx, ty) = g.interpolate(d), tangent(g, d)
+                        for off in (-3.5, 0, 3.5) if r["class"] == "trunk" else (0,):
+                            dashes.append([round(p.x - ty * off, 1), round(p.y + tx * off, 1), round(math.degrees(math.atan2(ty, tx)), 1),
+                                           int(off == 0 and not one_way(r))])
+        gap, side = (32, w / 2 + 1) if r["class"] in CARS else (40, w / 2 + 0.6) if r["class"] in PED_W else (0, 0)
+        if not gap or name(r).startswith("Avenida Central"):
+            continue
+        for i, d in enumerate(range(8, int(g.length), gap)):
+            p, (tx, ty) = g.interpolate(d), tangent(g, d)
+            s = side if i % 2 else -side
+            q = Point(p.x - ty * s, p.y + tx * s)
+            if not paved.contains(q) and not len(tree.query(q.buffer(0.6), predicate="intersects")):
+                lamps.append(q)
+    keep = []
+    taken = shapely.STRtree([Point(p) for p in central_lamps])
+    for q in lamps:
+        if taken.query(q.buffer(8)).size == 0:
+            keep.append([round(q.x, 1), round(q.y, 1)])
+    return {"dashes": dashes, "zebras": zebras, "streetLamps": keep}
+
+
+def park_beds(marks_geo):
+    """Parque Central is mostly paved. INVENTED: four planted beds around the quiosco."""
+    park, c = marks_geo["parque-central"], marks_geo["quiosco"].centroid
+    cross = [rotate(box(c.x - 5, c.y - 70, c.x + 5, c.y + 70), a, origin=c) for a in (-5.5, 84.5)]
+    return park.buffer(-9).difference(unary_union([*cross, c.buffer(17)])).buffer(-2).buffer(2)
+
+
+def trees(geo, marks_geo, landmarks, paved, buildings, beds):
     """Mapped trees and tree rows, plus INVENTED ones filling parks, where the map has none."""
     rng = random.Random(506)
     pts = [g for g, r in geo["land"] if r["class"] == "tree"]
@@ -161,7 +227,7 @@ def trees(geo, marks_geo, landmarks, paved, buildings):
     parks = [g for g, r in geo["land_use"] if r["class"] == "park" and not name(r).startswith("Plaza") and "Sabana" not in name(r)]
     keep_out = unary_union([paved.buffer(2), *[g.buffer(4) for g in buildings],
                             *[Point(lm["eye"]).buffer(6) for lm in landmarks if "eye" in lm],
-                            marks_geo["templo"].buffer(8), marks_geo["quiosco"].buffer(8)])
+                            marks_geo["parque-central"].difference(beds), marks_geo["templo"].buffer(8)])
     for park in parks:
         free = park.difference(keep_out).buffer(-1.5)
         if free.is_empty:
@@ -173,6 +239,7 @@ def trees(geo, marks_geo, landmarks, paved, buildings):
                 p = Point(x0 + 10 * i + rng.uniform(0, 7), y0 + 10 * j + rng.uniform(0, 7))
                 if rng.random() < 0.7 and free.contains(p):
                     pts.append(p)
+    pts = [p for p in pts if marks_geo["museo-oro"].distance(p) > 1]
     return [[round(p.x, 1), round(p.y, 1), round(rng.uniform(6, 13), 1)] for p in pts]
 
 
@@ -240,11 +307,15 @@ def main():
         if cls == "pedestrian" and name(r).startswith("Avenida Central"):
             central += parts
 
+    paved, beds = unary_union(road + ped), park_beds(marks_geo)
+    solid += [marks_geo[lm["id"]] for lm in landmarks if lm.get("height") and lm["id"] in marks_geo]
+    segments = [(g, r) for g, r in geo["segment"] if r["subtype"] == "road" and g.length > 4]
+    boulevard = lamps(central)
     city = {
         "ground": {"sidewalk": polys(unary_union(walk)), "park": polys(unary_union(parks)), "plaza": polys(unary_union(plazas)),
-                   "pedestrian": polys(unary_union(ped)), "road": polys(unary_union(road))},
-        "buildings": buildings, "landmarks": marks, "streets": street_labels(named), "lamps": lamps(central),
-        "trees": trees(geo, marks_geo, landmarks, unary_union(road + ped), solid), "horizon": horizon()}
+                   "pedestrian": polys(unary_union(ped)), "road": polys(unary_union(road)), "beds": polys(beds)},
+        "buildings": buildings, "landmarks": marks, "streets": street_labels(named), "lamps": boulevard, **street_furniture(segments, solid, paved, boulevard),
+        "trees": trees(geo, marks_geo, landmarks, paved, solid, beds), "horizon": horizon()}
     out = ROOT / "public/data/city.json"
     out.write_text(json.dumps(city, separators=(",", ":"), ensure_ascii=False))
     print(dict(stats), {k: len(v) for k, v in city.items()}, f"{out.stat().st_size / 1e6:.2f} MB")
