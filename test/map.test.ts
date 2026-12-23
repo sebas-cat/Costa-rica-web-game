@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import type { City, Landmark, Ring } from '../src/geo.ts';
+import { sunAt } from '../src/lighting/sun.ts';
+
+const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+const city: City = read('../public/data/city.json');
+const landmarks: Landmark[] = read('../src/data/landmarks.json');
+
+const inside = (r: Ring, x: number, y: number) => {
+  let hit = false;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    if (r[i + 1] > y !== r[j + 1] > y && x < ((r[j] - r[i]) * (y - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) hit = !hit;
+  }
+  return hit;
+};
+const centre = (id: string) => {
+  const r = city.landmarks[id][0][0];
+  const xs = r.filter((_, i) => i % 2 === 0), ys = r.filter((_, i) => i % 2);
+  return [(Math.min(...xs) + Math.max(...xs)) / 20, (Math.min(...ys) + Math.max(...ys)) / 20];
+};
+
+test('sun follows San José time', () => {
+  assert.ok(sunAt(8).dir[0] > 0, 'morning sun is in the east');
+  assert.ok(sunAt(16).dir[0] < 0, 'afternoon sun is in the west');
+  assert.ok(sunAt(11.6).altitude > 79 && sunAt(11.6).dir[2] > 0, 'equinox noon is high and slightly south');
+  assert.ok(Math.abs(sunAt(5.605).altitude) < 0.5 && Math.abs(sunAt(17.605).altitude) < 0.5);
+  assert.ok(sunAt(0).altitude < -70);
+});
+
+test('landmarks sit in their real relative positions', () => {
+  const [tx, ty] = centre('teatro'), [cx, cy] = centre('plaza-cultura');
+  assert.ok(ty < cy && Math.abs(tx - cx) < 10, 'Teatro is directly south of Plaza de la Cultura');
+  assert.ok(centre('plaza-mora')[0] < tx, 'Plaza Juan Mora is west of the Teatro');
+  assert.ok(centre('parque-central')[0] < centre('catedral')[0], 'Parque Central is west of the Catedral');
+  assert.ok(centre('espana')[0] > centre('morazan')[0], 'Parque España is east of Morazán');
+  assert.ok(centre('mercado')[0] < centre('parque-central')[0], 'Mercado Central is further west');
+  assert.ok(centre('estadio')[0] < -3000, 'Estadio Nacional is over 3 km west');
+});
+
+test('street viewpoints are not inside a building', () => {
+  const solid = [...city.buildings.map((b) => b[1]), ...landmarks.filter((l) => l.height && l.id !== 'estadio').flatMap((l) => city.landmarks[l.id].map((p) => p[0]))];
+  for (const l of landmarks) if (l.eye) assert.ok(!solid.some((r) => inside(r, l.eye![0] * 10, l.eye![1] * 10)), l.id);
+});
+
+test('no phantom buildings on Plaza de la Cultura', () => {
+  const plaza = city.landmarks['plaza-cultura'][0][0];
+  for (const [, outer] of city.buildings) {
+    let x = 0, y = 0;
+    for (let i = 0; i < outer.length; i += 2) { x += outer[i]; y += outer[i + 1]; }
+    assert.ok(!inside(plaza, (x * 2) / outer.length, (y * 2) / outer.length));
+  }
+});

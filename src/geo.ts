@@ -1,0 +1,45 @@
+import type { Vector3 } from 'three';
+
+// Scene frame: metres, +x = east, +y = up, +z = SOUTH. Map data is (east, north), so z = -north.
+// Origin and scale must match scripts/build_city.py.
+const LAT0 = 9.9333;
+const LON0 = -84.077;
+const M_PER_LAT = 110610;
+const M_PER_LON = 109690;
+
+export const toLatLon = (p: Vector3) => ({ lat: LAT0 - p.z / M_PER_LAT, lon: LON0 + p.x / M_PER_LON });
+
+/** Flat [x0, y0, x1, y1, ...] in decimetres, unclosed. */
+export type Ring = number[];
+/** [outer (counter-clockwise), ...holes] */
+export type Polygon = Ring[];
+
+export interface City {
+  ground: Record<'sidewalk' | 'park' | 'plaza' | 'pedestrian' | 'road', Polygon[]>;
+  /** [height in decimetres, outer, ...holes] */
+  buildings: [number, ...Ring[]][];
+  landmarks: Record<string, Polygon[]>;
+  /** [text, east, north, angle in degrees] */
+  streets: [string, number, number, number][];
+  lamps: [number, number][];
+  /** Skyline elevation angle in degrees, every 2 degrees clockwise from north. */
+  horizon: { near: number[]; far: number[] };
+}
+
+export interface Landmark {
+  id: string;
+  name: string;
+  /** 1 = priority, 2 = orientation label, 3 = distant reference */
+  tier: number;
+  at?: number[];
+  height?: number;
+  depth?: number;
+  /** Height of a dome on top of the mass. */
+  cap?: number;
+  towers?: { height: number; at: number[][] };
+  color?: string;
+  /** Night floodlight strength, 0-1. */
+  flood?: number;
+  /** Street-level viewpoint [east, north]. */
+  eye?: number[];
+}

@@ -1,0 +1,35 @@
+# San José centro
+
+Browser 3D map of downtown San José, Costa Rica. Loop 1: whitebox layout, cameras and day/night cycle.
+
+```bash
+npm install
+npm run dev
+```
+
+`npm test` checks the map data and sun position. `npm run build` type-checks and bundles to `dist/`.
+
+## Stack
+
+Vite, TypeScript and plain Three.js. No React: the UI is one small panel.
+
+## Structure
+
+```text
+scripts/build_city.py     Real map data -> public/data/city.json
+public/data/city.json     Generated. Do not edit by hand
+src/data/landmarks.json   Landmark names, heights, colours, viewpoints. Edit this to tune landmarks
+src/geo.ts                Coordinate frame and data types
+src/world/                Ground, buildings, landmarks, lamps, horizon
+src/lighting/             Sun position and day/night controller (settings in DAY_NIGHT)
+src/camera/               Aerial and street-level navigation
+src/ui/                   Control panel
+docs/SPATIAL_REFERENCE.md Coordinates, sources and confidence levels
+```
+
+A landmark's height, colour and viewpoint apply on reload. Changing its `match` or `rect` needs a rerun of `scripts/build_city.py`.
+
+## Data licence
+
+Map data © OpenStreetMap contributors (ODbL), via Overture Maps, with footprints from Google Open Buildings and
+Microsoft. `city.json` is derived from it, so keep the on-screen attribution. Elevation: AWS Terrain Tiles.

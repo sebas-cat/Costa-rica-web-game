@@ -1,0 +1,237 @@
+"""Builds public/data/city.json from real map data. Rerun only to refresh the map:
+
+  pip install -r scripts/requirements.txt && python scripts/build_city.py
+
+Buildings, streets, parks: Overture Maps (OpenStreetMap contributors, ODbL).
+Horizon: AWS Terrain Tiles. Raw downloads are cached in .cache/ (delete to refetch).
+Output frame: metres, x = east, y = TRUE north, origin inside Plaza de la Cultura.
+"""
+import io, json, math, os, re, sys, urllib.request, zlib
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import urlparse
+
+import numpy as np
+import shapely
+from shapely.affinity import affine_transform, rotate
+from shapely.geometry import LineString, MultiLineString, Point, box, shape
+from shapely.geometry.polygon import orient
+from shapely.ops import linemerge, unary_union
+
+ROOT = Path(__file__).resolve().parent.parent
+CACHE = ROOT / ".cache"
+RELEASE = "2026-12-16.0"
+LAT0, LON0 = 9.9333, -84.0770
+KX, KY = 109690, 110610  # metres per degree at this latitude; also in src/geo.ts
+CENTRO = (-84.0890, 9.9250, -84.0655, 9.9415)
+SABANA = (-84.1160, 9.9290, -84.0935, 9.9420)
+
+# Carriageway widths (m). Façade-to-façade medians measured from this data:
+# residential 11.8, tertiary 12.6, trunk 21.9, pedestrian 17.3.
+ROAD_W = {"trunk": 14, "secondary": 10, "tertiary": 8.5, "residential": 7.5, "service": 4}
+PED_W = {"pedestrian": 14, "footway": 2.5, "steps": 2.5}
+SIDEWALK = 2.5
+FLOORS_FIX = {"Delta Hotels by Marriott San Jose Aurola": 17}  # OSM says 10
+
+
+def fetch(tag, bbox, theme, kind):
+    path = CACHE / f"{tag}_{kind}.json"
+    if path.exists():
+        return json.loads(path.read_text())
+    import pyarrow.compute as pc, pyarrow.dataset as ds, pyarrow.fs as pafs
+    proxy = urlparse(os.environ.get("HTTPS_PROXY", ""))
+    opts = {"scheme": proxy.scheme, "host": proxy.hostname, "port": proxy.port} if proxy.hostname else None
+    s3 = pafs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options=opts)
+    b = lambda k: pc.field("bbox", k)
+    w, s, e, n = bbox
+    rows = ds.dataset(f"overturemaps-us-west-2/release/{RELEASE}/theme={theme}/type={kind}", filesystem=s3).to_table(
+        filter=(b("xmin") < e) & (b("xmax") > w) & (b("ymin") < n) & (b("ymax") > s)).to_pylist()
+    for r in rows:
+        r["geometry"] = json.loads(shapely.to_geojson(shapely.from_wkb(r["geometry"])))
+    path.write_text(json.dumps(rows, default=str, ensure_ascii=False))
+    return rows
+
+
+def local(r):
+    g = affine_transform(shape(r["geometry"]), [KX, 0, 0, KY, -LON0 * KX, -LAT0 * KY])
+    return g if g.is_valid or g.geom_type not in ("Polygon", "MultiPolygon") else g.buffer(0)
+
+
+def name(r):
+    return (r.get("names") or {}).get("primary") or ""
+
+
+def polys(g):
+    """Geometry -> [[outer, hole...]...], rings as flat decimetre ints, outer CCW, unclosed."""
+    out = []
+    for p in getattr(g, "geoms", [g]):
+        if p.geom_type != "Polygon" or p.area < 4:
+            continue
+        p = orient(p.simplify(0.15), 1)
+        out.append([[round(v * 10) for xy in ring.coords[:-1] for v in xy] for ring in (p.exterior, *p.interiors)])
+    return out
+
+
+def height(r, area):
+    if r["height"]:
+        return r["height"]
+    floors = FLOORS_FIX.get(name(r)) or r["num_floors"]
+    if floors:
+        return floors * 3.3 + 1
+    if r["class"] in ("roof", "parking"):
+        return 3.5
+    # shortcut: untagged heights are guessed from footprint size, replace when surveyed heights exist
+    pick = zlib.crc32(r["id"].encode()) % 3
+    floors = 1 + pick // 2 if area < 150 else 1 + pick if area < 700 else 2 + pick
+    return floors * 3.5 + 0.5
+
+
+def horizon():
+    """Real skyline: highest elevation angle (deg) every 2 degrees of azimuth, in two distance bands."""
+    path = CACHE / "horizon.json"
+    if path.exists():
+        return json.loads(path.read_text())
+    n = 2 ** 11
+    tile = lambda la, lo: ((lo + 180) / 360 * n, (1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * n)
+    x0, y0 = (int(v) - 3 for v in tile(LAT0, LON0))
+    from PIL import Image
+
+    def get(ij):
+        url = f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/11/{x0 + ij[0]}/{y0 + ij[1]}.png"
+        a = np.asarray(Image.open(io.BytesIO(urllib.request.urlopen(url).read())).convert("RGB")).astype(float)
+        return ij, a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
+
+    H = np.zeros((1792, 1792))
+    with ThreadPoolExecutor(12) as ex:
+        for (i, j), a in ex.map(get, [(i, j) for i in range(7) for j in range(7)]):
+            H[j * 256:j * 256 + 256, i * 256:i * 256 + 256] = a
+
+    def elev(e, nn):
+        x, y = tile(LAT0 + nn / KY, LON0 + e / KX)
+        return H[int((y - y0) * 256), int((x - x0) * 256)]
+
+    h0, out = elev(0, 0), {}
+    for band, lo, hi in (("near", 5000, 13000), ("far", 13000, 45000)):
+        out[band] = [round(max(math.degrees(math.atan2(
+            elev(d * math.sin(math.radians(a)), d * math.cos(math.radians(a))) - h0 - d * d / 14e6, d))
+            for d in range(lo, hi, 120)), 2) for a in range(0, 360, 2)]
+    path.write_text(json.dumps(out))
+    return out
+
+
+def street_labels(named):
+    out = []
+    for text, lines in named.items():
+        merged = linemerge(MultiLineString(lines)) if len(lines) > 1 else lines[0]
+        for line in getattr(merged, "geoms", [merged]):
+            if line.length < 60:
+                continue
+            count = max(1, round(line.length / 230))
+            for i in range(count):
+                d = line.length * (i + 0.5) / count
+                p, a, b = line.interpolate(d), line.interpolate(d - 5), line.interpolate(d + 5)
+                ang = math.degrees(math.atan2(b.y - a.y, b.x - a.x))
+                ang = (ang + 90) % 180 - 90  # keep text upright when north is up
+                out.append([text, round(p.x), round(p.y), round(ang, 1)])
+    return out
+
+
+def lamps(lines):
+    """Alternating sides of the Avenida Central boulevard, one every 20 m."""
+    out = []
+    merged = linemerge(MultiLineString(lines))
+    for line in getattr(merged, "geoms", [merged]):
+        for i in range(int(line.length // 20) + 1):
+            p, q = line.interpolate(i * 20), line.interpolate(min(i * 20 + 1, line.length))
+            if p.distance(q) < 0.5:
+                continue
+            side = 4.5 if i % 2 else -4.5
+            out.append([round(p.x - (q.y - p.y) * side, 1), round(p.y + (q.x - p.x) * side, 1)])
+    return out
+
+
+def main():
+    CACHE.mkdir(exist_ok=True)
+    jobs = {"building": ("centro", CENTRO, "buildings", "building"), "segment": ("centro", CENTRO, "transportation", "segment"),
+            "land_use": ("centro", CENTRO, "base", "land_use"), "sabana": ("sabana", SABANA, "base", "land_use")}
+    with ThreadPoolExecutor(4) as ex:
+        raw = dict(zip(jobs, ex.map(lambda a: fetch(*a), jobs.values())))
+    raw["land_use"] += raw.pop("sabana")
+    clip = box((CENTRO[0] - LON0) * KX, (CENTRO[1] - LAT0) * KY, (CENTRO[2] - LON0) * KX, (CENTRO[3] - LAT0) * KY)
+    geo = {k: [(local(r), r) for r in rows] for k, rows in raw.items()}
+
+    landmarks = json.loads((ROOT / "src/data/landmarks.json").read_text())
+    marks, taken = {}, set()
+    for lm in landmarks:
+        if "rect" in lm:
+            (x, y), (w, h) = lm["rect"]["center"], lm["rect"]["size"]
+            g = rotate(box(x - w / 2, y - h / 2, x + w / 2, y + h / 2), -lm["rect"]["bearing"])
+        elif "match" in lm:
+            m = lm["match"]
+            hits = [(g, r) for g, r in geo[m["type"]] if (name(r) == m["name"] if "name" in m else g.contains(Point(m["at"])))]
+            if not hits:
+                sys.exit(f"landmark not found in map data: {lm['id']}")
+            g, r = max(hits, key=lambda h: h[0].area)
+            taken.add(r["id"])
+        else:
+            continue
+        marks[lm["id"]] = polys(g)
+
+    parks = [g for g, r in geo["land_use"] if r["class"] in ("park", "garden", "grass") and r["id"] not in taken]
+    plazas = [g for g, r in geo["land_use"] if r["class"] == "plaza" and r["id"] not in taken]
+    # Aerial-image detectors mistake paving, statues and buses for roofs, so ML-only footprints lose to mapped open space and streets.
+    open_space = unary_union([g for g, r in geo["land_use"] if r["class"] in ("park", "plaza", "garden")]
+                             + [g.buffer(2) for g, r in geo["segment"] if r["class"] in ROAD_W and r["class"] != "service" or r["class"] == "pedestrian"])
+    buildings, stats = [], defaultdict(int)
+    for g, r in geo["building"]:
+        ml = r["sources"][0]["dataset"] != "OpenStreetMap"
+        if r["id"] in taken or (r["level"] or 0) < 0 or (ml and g.intersection(open_space).area > g.area * 0.3):
+            stats["dropped"] += r["id"] not in taken
+            continue
+        stats["tagged height" if r["height"] or r["num_floors"] or name(r) in FLOORS_FIX else "estimated height"] += 1
+        buildings += [[round(height(r, g.area) * 10), *p] for p in polys(g)]
+
+    road, walk, ped, named, central = [], [], [], defaultdict(list), []
+    for g, r in geo["segment"]:
+        if r["subtype"] != "road":
+            continue
+        g = g.intersection(clip)
+        if g.is_empty:
+            continue
+        parts = [p for p in getattr(g, "geoms", [g]) if p.geom_type == "LineString"]
+        cls = r["class"]
+        if cls in PED_W:
+            ped.append(g.buffer(PED_W[cls] / 2))
+        else:
+            w = ROAD_W.get(cls, 6)
+            road.append(g.buffer(w / 2))
+            if cls != "service":
+                walk.append(g.buffer(w / 2 + SIDEWALK))
+        m = re.match(r"(Avenida|Calle|Paseo|Diagonal|Transversal) (\w+)", name(r))
+        if m:
+            named[("Av. " if m[1] == "Avenida" else "C. " if m[1] == "Calle" else m[1] + " ") + m[2]] += parts
+        if cls == "pedestrian" and name(r).startswith("Avenida Central"):
+            central += parts
+
+    city = {
+        "ground": {"sidewalk": polys(unary_union(walk)), "park": polys(unary_union(parks)), "plaza": polys(unary_union(plazas)),
+                   "pedestrian": polys(unary_union(ped)), "road": polys(unary_union(road))},
+        "buildings": buildings, "landmarks": marks, "streets": street_labels(named), "lamps": lamps(central), "horizon": horizon()}
+    out = ROOT / "public/data/city.json"
+    out.write_text(json.dumps(city, separators=(",", ":"), ensure_ascii=False))
+    print(dict(stats), {k: len(v) for k, v in city.items()}, f"{out.stat().st_size / 1e6:.2f} MB")
+
+    print("\n| Landmark | x (east) | z (south) | Size E-W x N-S (m) | Lat, Lon |\n|---|---|---|---|---|")
+    for lm in landmarks:
+        if lm["id"] in marks:
+            pts = np.array(marks[lm["id"]][0][0]).reshape(-1, 2) / 10
+            (x0, y0), (x1, y1) = pts.min(0), pts.max(0)
+            x, y, size = (x0 + x1) / 2, (y0 + y1) / 2, f"{x1 - x0:.0f} x {y1 - y0:.0f}"
+        else:
+            (x, y), size = lm["at"], "label only"
+        print(f"| {lm['name']} | {x:.0f} | {-y:.0f} | {size} | {LAT0 + y / KY:.5f}, {LON0 + x / KX:.5f} |")
+
+
+if __name__ == "__main__":
+    main()

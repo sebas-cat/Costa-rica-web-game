@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>San José centro blockout</title>
+<meta name="claude:search" content="Interactive 3D whitebox map of downtown San José, Costa Rica, built from real street and building footprints. Orbit from above or walk at street level, jump between landmarks such as Teatro Nacional and Parque Central, and drag a slider through day, sunset and night.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<div id="view"></div>
+<p id="status" role="status">Loading San José…</p>
+
+<div id="compass" aria-hidden="true"><div id="needle">N</div></div>
+
+<section id="panel" aria-label="Map controls">
+  <div class="row">
+    <select id="place" aria-label="Landmark"></select>
+  </div>
+  <div class="row">
+    <button id="aerial">Aerial</button>
+    <button id="street">Street</button>
+    <button id="overview">Overview</button>
+  </div>
+  <div class="row">
+    <output id="clock" for="time">10:00</output>
+    <input id="time" type="range" min="0" max="23.98" step="0.05" value="10" aria-label="Time of day">
+    <button id="play">Play</button>
+  </div>
+  <div class="row">
+    <button data-hour="10">Day</button>
+    <button data-hour="17.1">Sunset</button>
+    <button data-hour="20">Night</button>
+    <label><input id="labels" type="checkbox" checked> Labels</label>
+  </div>
+  <p class="hint aerial-only">Drag to pan, right-drag to orbit, scroll to zoom. Touch: one finger pans, two zoom and turn.</p>
+  <p class="hint street-only">Drag to look. WASD or arrows walk, Shift runs. On touch, hold Walk.</p>
+  <p class="hint"><span id="coords"></span> <a id="gmaps" target="_blank" rel="noopener">Compare in Google Maps</a></p>
+  <p class="hint">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, Overture Maps, Google, Microsoft</p>
+</section>
+<button id="walk" class="street-only">Walk</button>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
