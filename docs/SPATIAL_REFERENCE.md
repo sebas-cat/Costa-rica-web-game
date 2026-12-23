@@ -76,7 +76,7 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Heights without one (6,121 buildings) | Guessed from footprint size | **Low** |
 | Landmark heights | Estimates, no published figures found | **Low** |
 | Teatro, Mercado and Museo del Oro fronts | Modelled from photos supplied by the project owner; dimensions estimated | Medium |
-| Catedral, Templo, quiosco, Museo Nacional | Modelled on the real footprint from general knowledge, not photos or plans | **Low** |
+| Catedral, Templo, quiosco, Museo Nacional, Correos, Edificio Metálico | Modelled in Blender from published photos (Ministry of Culture, Museo Nacional, visitarcostarica.com, Wikimedia Commons); dimensions estimated, unseen sides simplified | Medium |
 | Building colours, shopfronts, signs, wear, roofs | Invented, except ten buildings in `src/data/looks.json` matched to owner photos | **Low** |
 | Calle 21: La Flota, La Primavera, white houses, CNFL | Modelled from owner photos on mapped footprints; the exact lots of the three gabled fronts are assumed | Medium |
 | Avenida Central east of Calle 19 | Changed from pedestrian to a street, following owner photos | Medium |
@@ -89,7 +89,6 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Mountain skyline | Elevation data seen from the origin (Escazu hills peak near 6 degrees, southwest) | High |
 | Terrain | AWS elevation data on a 50 m grid, smoothed because the source sees rooftops as ground; levelled under landmarks | Medium |
 | Melico Salazar, Hotel Aurola, TSE, Asamblea (both), Banco Nacional | Modelled in Blender on the real footprint from owner photos; dimensions estimated | Medium |
-| Edificio Metálico, Correos | Modelled in Blender from general knowledge; Metálico colours from an owner photo | **Low** |
 | Banco Nacional tower position | Centred on its block, assumed | **Low** |
 | Parque Nacional | Mapped main paths and monument; four diagonal paths and all trees invented; monument simplified | Medium |
 | Traffic lights | Mapped junctions, moved to the nearest kerb | Medium |

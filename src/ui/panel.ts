@@ -52,5 +52,6 @@ export function createPanel(nav: Navigation, sky: DayNight, places: PlacedLandma
     $('coords').textContent = `x ${nav.focus.x.toFixed(0)}  z ${nav.focus.z.toFixed(0)}  ·  ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
     $<HTMLAnchorElement>('gmaps').href = `https://www.google.com/maps/@${lat.toFixed(6)},${lon.toFixed(6)},400m/data=!3m1!1e3`;
   };
-  return { refresh, travel };
+  const showRate = (fps: number) => { $('rate').textContent = `${Math.round(fps)} fps`; };
+  return { refresh, travel, showRate };
 }

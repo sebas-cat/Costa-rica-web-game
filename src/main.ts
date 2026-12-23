@@ -3,6 +3,7 @@ import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import './style.css';
 import landmarkList from './data/landmarks.json';
 import { Navigation } from './camera/navigation.ts';
+import { Walls } from './camera/walls.ts';
 import type { City, Landmark } from './geo.ts';
 import { DayNight } from './lighting/dayNight.ts';
 import { createPanel } from './ui/panel.ts';
@@ -25,7 +26,7 @@ async function start() {
   const terrain = new Terrain(city.terrain);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
@@ -37,7 +38,7 @@ async function start() {
   const camera = new THREE.PerspectiveCamera(55, 1, 0.5, 20000);
   const sky = new DayNight(scene, renderer);
   const horizon = createHorizon(city.horizon);
-  const nav = new Navigation(camera, renderer.domElement, terrain);
+  const nav = new Navigation(camera, renderer.domElement, terrain, new Walls(city, landmarkList as Landmark[]));
 
   const go = (p: PlacedLandmark, mode: Navigation['mode']) => {
     if (mode === 'street' && p.eye) {
@@ -62,7 +63,7 @@ async function start() {
   const forward = new THREE.Vector3();
   const reach = [0, 5000, 1100, 1e9]; // how far each label tier stays visible
   let last = performance.now();
-  let frames = 0, spent = 0;
+  let frames = 0, spent = 0, detail = 1;
   renderer.setAnimationLoop((now) => {
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
@@ -70,7 +71,14 @@ async function start() {
     spent += dt;
     if (++frames === 60) {
       const ratio = renderer.getPixelRatio();
-      if (spent / frames > 1 / 28 && ratio > 0.75) renderer.setPixelRatio(Math.max(ratio * 0.8, 0.75));
+      panel.showRate(frames / spent);
+      if (spent / frames > 1 / 28) {
+        if (ratio > 0.75) renderer.setPixelRatio(Math.max(ratio * 0.8, 0.75));
+        else if (detail === 1) {
+          detail = 0.45;
+          sky.lowerShadows();
+        }
+      }
       frames = spent = 0;
     }
     nav.tick(dt);
@@ -78,7 +86,7 @@ async function start() {
     sky.follow(nav.focus, nav.mode === 'street' ? 200 : camera.position.distanceTo(nav.focus));
     horizon.tint(sky.hills, (scene.fog as THREE.FogExp2).color);
     for (const p of placed) p.label.visible = camera.position.distanceTo(p.center) < (nav.mode === 'street' && p.tier < 3 ? 260 : reach[p.tier]);
-    hideDistant(camera.position);
+    hideDistant(camera.position, detail);
     declutter(placed, camera);
     camera.getWorldDirection(forward);
     panel.refresh(THREE.MathUtils.radToDeg(Math.atan2(forward.x, -forward.z)));
@@ -86,7 +94,7 @@ async function start() {
     labels.render(scene, camera);
   });
   document.getElementById('status')!.remove();
-  if (import.meta.env.DEV) Object.assign(window, { debug: { renderer, nav, sky, placed } });
+  if (import.meta.env.DEV) Object.assign(window, { debug: { renderer, scene, nav, sky, placed } });
 }
 
 start().catch((err: Error) => {

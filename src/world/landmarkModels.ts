@@ -16,7 +16,7 @@ interface Model {
 
 const range = (n: number, step: number) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * step);
 
-const STONE = 0xe6d3ad, STONE_TRIM = 0xf3e8d0, RED_ROOF = 0xa63f33, WHITE = 0xece7db, WHITE_TRIM = 0xfaf7ef, BRONZE = 0xcfc4ab;
+const STONE = 0xe6d3ad, STONE_TRIM = 0xf3e8d0, RED_ROOF = 0xa63f33, BRONZE = 0xcfc4ab;
 
 /** Neoclassical, 1897. Facade follows the user's photo: wide central pediment, three arched windows in each bay, canopy, railings. */
 function teatro(k: Kit, w: number, d: number) {
@@ -104,61 +104,6 @@ function teatro(k: Kit, w: number, d: number) {
   return [frieze];
 }
 
-/** Neoclassical, 1871: Doric portico between two bell towers, long nave behind. */
-function catedral(k: Kit, w: number, d: number) {
-  k.box(0, 0, 2.6, w - 10, 0.8, 6.4, WHITE_TRIM);
-  for (const x of range(6, 2.9)) k.column(x, 0.8, 4.6, 0.55, 8.6, WHITE_TRIM);
-  k.box(0, 9.4, 2.5, w - 9.6, 1.4, 5.8, WHITE_TRIM);
-  k.gable(0, 10.8, 2.5, w - 9.6, 3.6, 5.8, WHITE);
-  for (const x of range(3, 5)) k.opening(x, 0.8, 0.05, 2.4, 5, 0, 'arch', WHITE_TRIM);
-
-  for (const s of [-1, 1]) {
-    const x = s * (w / 2 - 3);
-    k.box(x, 0, -2.6, 6.6, 14.5, 6.6, WHITE);
-    for (const y of [10, 14.2]) k.box(x, y, -2.6, 7.3, 0.6, 7.3, WHITE_TRIM);
-    k.box(x, 14.8, -2.6, 5.4, 6.2, 5.4, WHITE);
-    for (const [dx, dz, turn] of [[0, 2.75, 0], [2.75, 0, Math.PI / 2], [-2.75, 0, -Math.PI / 2], [0, -2.75, Math.PI]])
-      k.opening(x + dx, 15.6, -2.6 + dz, 1.8, 4.2, turn, 'arch', WHITE_TRIM);
-    k.box(x, 21, -2.6, 6.2, 0.6, 6.2, WHITE_TRIM);
-    k.dome(x, 21.6, -2.6, 2.7, 3.6, 2.7, RED_ROOF, 'roof');
-    k.cylinder(x, 25, -2.6, 0.2, 2.6, WHITE_TRIM);
-    k.opening(x, 4, 0.75, 1.6, 4, 0, 'arch', WHITE_TRIM);
-  }
-  // The mapped footprint is the low aisles (see `base`); this is the raised nave over it.
-  k.box(0, 0, -d / 2 - 1, 14, 14, d - 6, WHITE);
-  k.gable(0, 14, -d / 2 - 1, 15.4, 4, d - 5, RED_ROOF, 'roof');
-  for (const s of [-1, 1]) for (const z of range(9, 7.6)) k.opening(s * 7.05, 11, z - d / 2 - 1, 1.6, 2.4, (s * Math.PI) / 2, 'arch', WHITE_TRIM);
-  k.cylinder(0, 14, -58, 5.6, 5, WHITE, 'lit', 5.6, 20);
-  k.dome(0, 19, -58, 5.9, 4.6, 5.9, RED_ROOF, 'roof');
-}
-
-/** Open round temple, 1920: steps, ring of columns, dome. */
-function templo(k: Kit) {
-  [7.1, 6.6, 6.1].forEach((r, i) => k.cylinder(0, i * 0.4, 0, r, 0.4, WHITE_TRIM, 'lit', r, 40));
-  for (let i = 0; i < 10; i++) {
-    const a = ((i + 0.5) / 10) * Math.PI * 2;
-    k.column(Math.cos(a) * 5, 1.2, Math.sin(a) * 5, 0.38, 5.6, WHITE_TRIM);
-  }
-  k.cylinder(0, 6.8, 0, 5.6, 1.1, WHITE, 'lit', 5.6, 40);
-  k.cylinder(0, 7.9, 0, 6, 0.35, WHITE_TRIM, 'lit', 6, 40);
-  k.dome(0, 8.25, 0, 5, 4.6, 5, WHITE);
-}
-
-/** Heavy concrete bandstand: raised drum, leaning supports, wide shell roof. */
-function quiosco(k: Kit) {
-  const concrete = 0xcfc8bb, pale = 0xe5e0d4;
-  k.cylinder(0, 0, 0, 5.9, 2.4, concrete, 'lit', 5.9, 32);
-  k.cylinder(0, 2.4, 0, 6.1, 0.3, pale, 'lit', 6.1, 32);
-  for (let i = 0; i < 8; i++) {
-    const a = ((i + 0.5) / 8) * Math.PI * 2;
-    k.add(new THREE.BoxGeometry(1.3, 6, 0.9).rotateZ(0.18).translate(5, 5.4, 0).rotateY(a), pale);
-  }
-  for (let i = 0; i < 5; i++) k.box(-6.2 - i * 0.4, 0, 0, 0.4, 2.4 - i * 0.48, 4, concrete); // steps
-  k.cylinder(0, 8.2, 0, 7.2, 0.6, pale, 'lit', 7.2, 32);
-  k.dome(0, 8.8, 0, 6.2, 2.6, 6.2, concrete);
-  k.cylinder(0, 11, 0, 1, 1.2, pale);
-}
-
 /** Low market block under parallel metal roofs. Canopy, turquoise columns and sign follow the user's photo of the main entrance. */
 function mercado(k: Kit, w: number, d: number) {
   const bays = 7, turquoise = 0x58a9b4, maroon = 0x5d3a35;
@@ -233,28 +178,6 @@ function mercado(k: Kit, w: number, d: number) {
   });
   heritage.position.set(x, 3.98, 4.02);
   return [board, heritage];
-}
-
-/** Former Cuartel Bellavista, 1917: ochre fortress around a courtyard, crenellated walls and corner towers. */
-function museoNacional(k: Kit, w: number, d: number) {
-  const ochre = 0xd9a441, trim = 0xe9d3a0;
-  const crenels = (cx: number, cz: number, length: number, alongZ: boolean, y: number) => {
-    const n = Math.floor(length / 2.2);
-    for (const o of range(n, length / n)) k.box(cx + (alongZ ? 0 : o), y, cz + (alongZ ? o : 0), alongZ ? 0.6 : 1.1, 0.9, alongZ ? 1.1 : 0.6, ochre);
-  };
-  for (const z of [-0.3, -d + 0.3]) crenels(0, z, w - 8, false, 8);
-  for (const s of [-1, 1]) crenels(s * (w / 2 - 0.3), -d / 2, d - 8, true, 8);
-  for (const sx of [-1, 1]) for (const sz of [0, 1]) {
-    const x = sx * (w / 2 - 2), z = sz ? -d + 2 : -2;
-    k.box(x, 0, z, 6.4, 11, 6.4, ochre);
-    k.box(x, 10.6, z, 7.4, 0.8, 7.4, trim);
-    k.box(x, 11.4, z, 7, 0.5, 7, ochre);
-    for (const e of [-1, 1]) { crenels(x, z + e * 3.2, 7, false, 11.9); crenels(x + e * 3.2, z, 7, true, 11.9); }
-    k.opening(x, 6.6, z + (sz ? -3.25 : 3.25), 0.8, 2.2, sz ? Math.PI : 0, 'arch', trim);
-    k.opening(x + sx * 3.25, 6.6, z, 0.8, 2.2, (sx * Math.PI) / 2, 'arch', trim);
-  }
-  for (const x of range(8, (w - 16) / 14)) k.opening(x, 3.4, 0.05, 1.1, 2.2, 0, 'plain', trim);
-  k.box(0, 0, -d / 2, w + 0.6, 1, d + 0.6, 0x9b8566);
 }
 
 /** Sunken forecourt, following the user's photo. y = 0 is plaza level; `below` is drawn through the stencil opening. */
@@ -428,14 +351,12 @@ function cnfl(k: Kit, w: number) {
   return [mural, upright];
 }
 
-const CENTER_QUIOSCO: [number, number] = [-286.8, -53.7];
-const CENTER_TEMPLO: [number, number] = [190.2, 247.2];
-
 export const MODELS: Record<string, Model> = {
   teatro: { facade: [[-31.3, 4.3], [-34.9, -27.8]], build: teatro },
-  catedral: { facade: [[-232.8, -44.7], [-235.3, -71.4]], base: 10, roof: 0xb3afa6, build: catedral },
+  // Set back 6.4 m, because the mapped outline includes the porch.
+  catedral: { facade: [[-226.4, -45.3], [-228.9, -72]] },
   mercado: { facade: [[-591.4, 118.9], [-515, 111.2]], build: mercado },
-  'museo-nacional': { facade: [[568, -3], [561.3, -106]], base: 8, roof: 0x9c5a45, build: museoNacional },
+  'museo-nacional': { facade: [[568, -3], [561.3, -106]], base: 8, roof: 0x9c5a45 },
   'la-flota': { facade: [[855, -14], [856, -5]], base: 4.1, roof: 0x55575a, build: laFlota },
   primavera: { facade: [[870.5, 6], [869, -8]], build: primavera },
   'casas-c21': { facade: [[858, 19], [861, 44]], build: casasCalle21 },
@@ -449,8 +370,9 @@ export const MODELS: Record<string, Model> = {
   melico: { facade: [[-290, 4], [-238.9, -2]] },
   aurola: { facade: [[114.3, 304.6], [162.2, 299.6]] },
   correos: { facade: [[-315.1, 192.2], [-308.3, 270.8]] },
-  templo: { facade: [CENTER_TEMPLO, CENTER_TEMPLO], build: templo },
-  quiosco: { facade: [CENTER_QUIOSCO, CENTER_QUIOSCO], build: quiosco },
+  // Round models sit on the middle of this short line and face west.
+  templo: { facade: [[190.2, 248], [190.2, 246.4]] },
+  quiosco: { facade: [[-286.8, -53], [-286.8, -54.4]] },
 };
 
 /** Landmarks whose geometry comes from public/models. */

@@ -7,6 +7,7 @@ Loop 4: terrain, Blender-made landmarks, fewer draw calls.
 Loop 5: Melico Salazar, Hotel Aurola and Parque España from photos.
 Loop 6: street objects, pitched roofs, Asamblea, TSE, Banco Nacional and Parque Nacional.
 Loop 7: Barrio La California, and more realistic buildings, trees, vehicles, streets and sky.
+Loop 8: six landmarks rebuilt from photos, solid walls, museum ramp, speed.
 
 ```bash
 npm install
@@ -31,7 +32,7 @@ src/geo.ts                Coordinate frame and data types
 src/world/                Ground, buildings, lamps, trees, horizon
 src/world/landmarkModels.ts  Landmark architecture, assembled from parts in kit.ts
 src/lighting/             Sun position and day/night controller (settings in DAY_NIGHT)
-src/camera/               Aerial and street-level navigation
+src/camera/               Aerial and street-level navigation, solid walls
 src/ui/                   Control panel
 docs/SPATIAL_REFERENCE.md Coordinates, sources and confidence levels
 ```

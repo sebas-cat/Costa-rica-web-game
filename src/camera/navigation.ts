@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Terrain } from '../world/terrain.ts';
+import type { Walls } from './walls.ts';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 
 const EYE = 1.7;
@@ -9,7 +10,7 @@ const KEYS: Record<string, [number, number]> = {
   KeyD: [0, 1], ArrowRight: [0, 1], KeyA: [0, -1], ArrowLeft: [0, -1],
 };
 
-/** Two cameras in one: Google Earth-style orbit, and a street-level walk (no collision). */
+/** Two cameras in one: Google Earth-style orbit, and a street-level walk. */
 export class Navigation {
   mode: 'aerial' | 'street' = 'aerial';
   /** What the view is centred on, for shadows and the coordinate readout. */
@@ -20,12 +21,14 @@ export class Navigation {
   private readonly held = new Set<string>();
   private readonly camera: THREE.PerspectiveCamera;
   private readonly terrain: Terrain;
+  private readonly walls: Walls;
   private yaw = 0;
   private pitch = 0;
 
-  constructor(camera: THREE.PerspectiveCamera, dom: HTMLElement, terrain: Terrain) {
+  constructor(camera: THREE.PerspectiveCamera, dom: HTMLElement, terrain: Terrain, walls: Walls) {
     this.camera = camera;
     this.terrain = terrain;
+    this.walls = walls;
     this.orbit = new MapControls(camera, dom);
     Object.assign(this.orbit, { enableDamping: true, minDistance: 15, maxDistance: 5500, maxPolarAngle: 1.52, zoomToCursor: true });
 
@@ -86,12 +89,16 @@ export class Navigation {
       fwd += KEYS[k]?.[0] ?? 0;
       side += KEYS[k]?.[1] ?? 0;
     }
-    const step = (dt * WALK * (this.running ? 4 : 1)) / Math.max(1, Math.hypot(fwd, side));
+    const step = fwd || side ? (dt * WALK * (this.running ? 4 : 1)) / Math.max(1, Math.hypot(fwd, side)) : 0;
     const [s, c] = [Math.sin(this.yaw), Math.cos(this.yaw)];
-    this.camera.position.x += (s * fwd + c * side) * step;
-    this.camera.position.z += (-c * fwd + s * side) * step;
+    if (step) {
+      const { x, z } = this.camera.position;
+      const [e, n] = this.walls.walk([x, -z], [x + (s * fwd + c * side) * step, -z + (c * fwd - s * side) * step]);
+      this.camera.position.x = e;
+      this.camera.position.z = -n;
+    }
     this.camera.rotation.set(this.pitch, -this.yaw, 0, 'YXZ');
     this.focus.copy(this.camera.position).setY(this.groundAt(this.camera.position));
-    this.camera.position.y = this.focus.y + EYE;
+    this.camera.position.y = this.focus.y + EYE - this.walls.drop(this.camera.position.x, -this.camera.position.z);
   }
 }

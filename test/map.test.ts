@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { City, Landmark, Ring } from '../src/geo.ts';
+import { Walls } from '../src/camera/walls.ts';
 import { sunAt } from '../src/lighting/sun.ts';
 import { Terrain } from '../src/world/terrain.ts';
 
@@ -85,4 +86,22 @@ test('landmark sites are level', () => {
     const hs = city.landmarks[l.id].flatMap(([r]) => r.flatMap((_, i) => (i % 2 ? [] : [t.height(r[i] / 10, r[i + 1] / 10)])));
     assert.ok(Math.max(...hs) - Math.min(...hs) < 0.25, `${l.id} varies ${Math.max(...hs) - Math.min(...hs)}`);
   }
+});
+
+test('walls stop a walker, who slides along them', () => {
+  const walls = new Walls(city, landmarks);
+  const teatro = city.landmarks.teatro[0][0];
+  // Run from Plaza Juan Mora straight at the facade, fast enough to cross it in one step.
+  const [e, n] = walls.walk([-60, -10], [20, -14]);
+  assert.ok(!inside(teatro, e * 10, n * 10) && e < -32 && e > -36, `stopped at ${e}, ${n}`);
+  const [, slid] = walls.walk([-36, -10], [-30, -20]);
+  assert.ok(slid < -14, 'slides south along the wall');
+});
+
+test('the museum forecourt is entered from Calle 5 only', () => {
+  const walls = new Walls(city, landmarks);
+  assert.equal(walls.drop(10, 33), 0);
+  const [e, n] = walls.walk([50, 32], [30, 30]);
+  assert.ok(e < 31 && walls.drop(e, n) > 3.5, `reached ${e}, ${n}, drop ${walls.drop(e, n)}`);
+  assert.ok(walls.walk([20, 30], [36, 31])[0] < 27, 'the plaza side has a railing');
 });

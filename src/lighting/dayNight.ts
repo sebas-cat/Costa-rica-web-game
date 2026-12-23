@@ -37,6 +37,9 @@ export class DayNight {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly focus = new THREE.Vector3();
   private reach = 0;
+  private readonly drawnFocus = new THREE.Vector3();
+  private readonly drawnDir = new THREE.Vector3();
+  private drawnReach = -1;
 
   constructor(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.renderer = renderer;
@@ -117,12 +120,25 @@ export class DayNight {
     this.placeLight();
   }
 
+  /** Cheaper shadows for slow devices. */
+  lowerShadows() {
+    this.light.shadow.mapSize.set(1024, 1024);
+    this.light.shadow.map?.dispose();
+    this.light.shadow.map = null;
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+
   tick(dt: number) {
     if (this.playing) this.setHour(this.hour + (dt * 24) / DAY_NIGHT.cycleSeconds);
   }
 
   private placeLight() {
     this.light.target.position.copy(this.focus);
+    // The shadow map redraws the whole city, so skip it until the light has turned by a third of a degree.
+    if (this.focus.equals(this.drawnFocus) && this.reach === this.drawnReach && this.dir.dot(this.drawnDir) > 0.99998) return;
+    this.drawnFocus.copy(this.focus);
+    this.drawnDir.copy(this.dir);
+    this.drawnReach = this.reach;
     this.light.position.copy(this.focus).addScaledVector(this.dir, 3000);
     this.renderer.shadowMap.needsUpdate = true;
   }

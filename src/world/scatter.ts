@@ -55,7 +55,7 @@ export function scatter(spots: Spot[], geo: THREE.BufferGeometry, material: THRE
   return group;
 }
 
-/** Call once per frame. */
-export function hideDistant(camera: THREE.Vector3) {
-  for (const { mesh, center, far } of limited) mesh.visible = center.distanceTo(camera) < far;
+/** Call once per frame. `reach` below 1 hides small objects sooner. */
+export function hideDistant(camera: THREE.Vector3, reach: number) {
+  for (const { mesh, center, far } of limited) mesh.visible = center.distanceTo(camera) < far * reach;
 }
