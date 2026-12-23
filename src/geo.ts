@@ -15,7 +15,7 @@ export type Ring = number[];
 export type Polygon = Ring[];
 
 export interface City {
-  ground: Record<'sidewalk' | 'park' | 'plaza' | 'pedestrian' | 'road' | 'beds', Polygon[]>;
+  ground: Record<'sidewalk' | 'park' | 'plaza' | 'pedestrian' | 'road' | 'beds' | 'kerbs', Polygon[]>;
   /** [height in decimetres, outer, ...holes] */
   buildings: [number, ...Ring[]][];
   landmarks: Record<string, Polygon[]>;
@@ -30,6 +30,7 @@ export interface City {
   zebras: [number, number, number, number][];
   /** [east, north, height] */
   trees: [number, number, number][];
+  palms: [number, number, number][];
   /** Skyline elevation angle in degrees, every 2 degrees clockwise from north. */
   horizon: { near: number[]; far: number[] };
   /** Grid of heights in decimetres, row by row from the southwest corner. */
@@ -47,6 +48,8 @@ export interface Landmark {
   length?: number;
   depth?: number;
   color?: string;
+  /** Roof colour, when it differs from the walls. */
+  roof?: string;
   /** Night floodlight strength, 0-1. */
   flood?: number;
   /** Street-level viewpoint [east, north]. */

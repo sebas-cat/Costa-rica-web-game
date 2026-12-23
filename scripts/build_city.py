@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 
 import numpy as np
 import shapely
+import shapely.affinity
 from shapely.affinity import affine_transform, rotate
 from shapely.geometry import LineString, MultiLineString, Point, box, shape
 from shapely.geometry.polygon import orient
@@ -33,7 +34,6 @@ ROAD_W = {"trunk": 14, "secondary": 10, "tertiary": 8.5, "residential": 7.5, "se
 PED_W = {"pedestrian": 14, "footway": 2.5, "steps": 2.5}
 SIDEWALK = 2.5
 CARS = {"trunk", "secondary", "tertiary", "residential"}
-FLOORS_FIX = {"Delta Hotels by Marriott San Jose Aurola": 17}  # OSM says 10
 
 
 def fetch(tag, bbox, theme, kind):
@@ -77,7 +77,7 @@ def polys(g):
 def height(r, area):
     if r["height"]:
         return r["height"]
-    floors = FLOORS_FIX.get(name(r)) or r["num_floors"]
+    floors = r["num_floors"]
     if floors:
         return floors * 3.3 + 1
     if r["class"] in ("roof", "parking"):
@@ -133,8 +133,8 @@ def terrain(marks_geo):
     for axis in (0, 1):
         h = np.apply_along_axis(lambda v: np.convolve(np.pad(v, 6, "edge"), kernel, "valid"), axis, h)
     h -= h[int(-y0 / step), int(-x0 / step)]
-    groups = [["teatro", "plaza-mora", "plaza-cultura", "museo-oro"], ["catedral", "parque-central"], ["mercado"], ["templo"],
-              ["museo-nacional"], ["metalico"], ["correos"], ["estadio"]]
+    groups = [["teatro", "plaza-mora", "plaza-cultura", "museo-oro"], ["catedral", "parque-central", "melico"], ["mercado"], ["templo", "aurola", "metalico", "espana"],
+              ["museo-nacional"], ["correos"], ["estadio"]]
     nodes = [(j, i, Point(x0 + i * step, y0 + j * step)) for j in range(ny) for i in range(nx)]
     flat = []
     for ids in groups:
@@ -265,14 +265,36 @@ def street_furniture(segments, solid, paved, central_lamps):
     return {"dashes": dashes, "zebras": zebras, "streetLamps": keep}
 
 
+def smooth(points, rounds=3):
+    """Chaikin corner cutting."""
+    for _ in range(rounds):
+        cut = [q for a, b in zip(points, points[1:]) for q in ((0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]), (0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]))]
+        points = [points[0], *cut, points[-1]]
+    return points
+
+
+# Parque España traced by eye from the owner's aerial photo. (u, v): 0-1 from the west and north edges.
+ESPANA_PATHS = [
+    [(0, 0), (0.2, 0.2)], [(0.2, 0.25), (0.15, 0.5), (0.2, 0.7), (0.15, 0.9)], [(0.25, 0.25), (0.45, 0.36), (0.6, 0.47), (0.8, 0.42), (1, 0.52)],
+    [(0.55, 0.42), (0.48, 0.6), (0.56, 0.8), (0.5, 1)], [(0.5, 0), (0.52, 0.15), (0.46, 0.38)], [(0.17, 0.62), (0.35, 0.58), (0.5, 0.64)], [(0.6, 0.45), (0.78, 0.65), (0.8, 1)]]
+
+
 def park_beds(marks_geo):
-    """Parque Central is mostly paved. INVENTED: four planted beds around the quiosco."""
+    """Planted beds. Parque Central (four beds round the quiosco) is INVENTED; Parque España is traced from a photo."""
     park, c = marks_geo["parque-central"], marks_geo["quiosco"].centroid
     cross = [rotate(box(c.x - 5, c.y - 70, c.x + 5, c.y + 70), a, origin=c) for a in (-5.5, 84.5)]
-    return park.buffer(-9).difference(unary_union([*cross, c.buffer(17)])).buffer(-2).buffer(2)
+    central = park.buffer(-9).difference(unary_union([*cross, c.buffer(17)])).buffer(-2).buffer(2)
+    espana = marks_geo["espana"]
+    nw, sw, se, ne = np.array([(330.7, 349.3), (323.2, 253.6), (396.5, 250.9), (401.3, 332.3)])
+    at = lambda u, v: tuple((nw * (1 - u) + ne * u) * (1 - v) + (sw * (1 - u) + se * u) * v)
+    paths = [LineString(smooth([at(*p) for p in path])).buffer(2.4) for path in ESPANA_PATHS]
+    square, corner = Point(at(0.2, 0.22)), Point(at(0.14, 0.92))
+    beds = espana.buffer(-2.5).difference(unary_union([*paths, square.buffer(12), corner.buffer(9)])).buffer(-2).buffer(3.5).buffer(-1.5)
+    island = shapely.affinity.scale(square.buffer(1), 4.6, 3.2)
+    return unary_union([central, beds, island]), [at(0.3, 0.95), at(0.06, 0.88)]
 
 
-def trees(geo, marks_geo, landmarks, paved, buildings, beds):
+def trees(geo, marks_geo, landmarks, paved, buildings, beds, palms):
     """Mapped trees and tree rows, plus INVENTED ones filling parks, where the map has none."""
     rng = random.Random(506)
     pts = [g for g, r in geo["land"] if r["class"] == "tree"]
@@ -281,22 +303,27 @@ def trees(geo, marks_geo, landmarks, paved, buildings, beds):
             pts += [g.interpolate(d) for d in range(0, int(g.length) + 1, 8)]
     parks = [g for g, r in geo["land_use"] if r["class"] == "park" and not name(r).startswith("Plaza") and "Sabana" not in name(r)]
     keep_out = unary_union([paved.buffer(2), *[g.buffer(4) for g in buildings],
-                            *[LineString([lm["eye"], marks_geo[lm["id"]].centroid.coords[0]]).buffer(6) for lm in landmarks if lm.get("height") and lm["id"] in marks_geo],
+                            *[LineString([lm["eye"], marks_geo[lm["id"]].centroid.coords[0]]).buffer(6) for lm in landmarks if lm.get("height") and "eye" in lm],
                             *[Point(lm["eye"]).buffer(6) for lm in landmarks if "eye" in lm],
-                            marks_geo["parque-central"].difference(beds), marks_geo["templo"].buffer(8)])
+                            marks_geo["parque-central"].difference(beds), marks_geo["espana"].difference(beds),
+                            marks_geo["templo"].buffer(8)])
     for park in parks:
         free = park.difference(keep_out).buffer(-1.5)
         if free.is_empty:
             continue
         shapely.prepare(free)
         x0, y0, x1, y1 = free.bounds
-        for i in range(int((x1 - x0) // 10) + 1):
-            for j in range(int((y1 - y0) // 10) + 1):
-                p = Point(x0 + 10 * i + rng.uniform(0, 7), y0 + 10 * j + rng.uniform(0, 7))
-                if rng.random() < 0.7 and free.contains(p):
+        dense = park.intersects(marks_geo["espana"].centroid)  # tall, closed canopy in the photos
+        step = 7 if dense else 10
+        for i in range(int((x1 - x0) // step) + 1):
+            for j in range(int((y1 - y0) // step) + 1):
+                p = Point(x0 + step * i + rng.uniform(0, 7), y0 + step * j + rng.uniform(0, 7))
+                if rng.random() < (0.9 if dense else 0.7) and free.contains(p):
                     pts.append(p)
     pts = [p for p in pts if marks_geo["museo-oro"].distance(p) > 1]
-    return [[round(p.x, 1), round(p.y, 1), round(rng.uniform(6, 13), 1)] for p in pts]
+    out = [[round(p.x, 1), round(p.y, 1), round(rng.uniform(12, 19) if marks_geo["espana"].contains(p) else rng.uniform(6, 13), 1)] for p in pts]
+    # Royal palms seen in the photos of Parque España and the Aurola.
+    return {"trees": out, "palms": [[round(x, 1), round(y, 1), h] for (x, y), h in zip([*palms, (126, 292), (150, 290)], (15, 14, 17, 13))]}
 
 
 def main():
@@ -337,7 +364,7 @@ def main():
         if r["id"] in taken or (r["level"] or 0) < 0 or (ml and g.intersection(open_space).area > g.area * 0.3):
             stats["dropped"] += r["id"] not in taken
             continue
-        stats["tagged height" if r["height"] or r["num_floors"] or name(r) in FLOORS_FIX else "estimated height"] += 1
+        stats["tagged height" if r["height"] or r["num_floors"] else "estimated height"] += 1
         solid.append(g)
         buildings += [[round(height(r, g.area) * 10), *p] for p in polys(g)]
 
@@ -363,15 +390,15 @@ def main():
         if cls == "pedestrian" and name(r).startswith("Avenida Central"):
             central += parts
 
-    paved, beds = unary_union(road + ped), park_beds(marks_geo)
+    paved, (beds, palms) = unary_union(road + ped), park_beds(marks_geo)
     solid += [marks_geo[lm["id"]] for lm in landmarks if lm.get("height") and lm["id"] in marks_geo]
     segments = [(g, r) for g, r in geo["segment"] if r["subtype"] == "road" and g.length > 4]
     boulevard = lamps(central)
     city = {
         "ground": {"sidewalk": polys(unary_union(walk)), "park": polys(unary_union(parks)), "plaza": polys(unary_union(plazas)),
-                   "pedestrian": polys(unary_union(ped)), "road": polys(unary_union(road)), "beds": polys(beds)},
+                   "pedestrian": polys(unary_union(ped)), "road": polys(unary_union(road)), "beds": polys(beds), "kerbs": polys(beds.difference(beds.buffer(-0.45)))},
         "buildings": buildings, "landmarks": marks, "streets": street_labels(named), "lamps": boulevard, **street_furniture(segments, solid, paved, boulevard),
-        "trees": trees(geo, marks_geo, landmarks, paved, solid, beds), "horizon": horizon(), "terrain": terrain(marks_geo)}
+        **trees(geo, marks_geo, landmarks, paved, solid, beds, palms), "horizon": horizon(), "terrain": terrain(marks_geo)}
     out = ROOT / "public/data/city.json"
     out.write_text(json.dumps(city, separators=(",", ":"), ensure_ascii=False))
     print(dict(stats), {k: len(v) for k, v in city.items()}, f"{out.stat().st_size / 1e6:.2f} MB")

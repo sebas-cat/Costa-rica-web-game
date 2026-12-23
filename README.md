@@ -4,6 +4,7 @@ Browser 3D map of downtown San José, Costa Rica. Real street layout, modelled l
 Loop 1: blockout. Loop 2: landmark architecture and trees.
 Loop 3: facades, paving, road markings, streetlamps, photo-based landmark fronts.
 Loop 4: terrain, Blender-made landmarks, fewer draw calls.
+Loop 5: Melico Salazar, Hotel Aurola and Parque España from photos.
 
 ```bash
 npm install

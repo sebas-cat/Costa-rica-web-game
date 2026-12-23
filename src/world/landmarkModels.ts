@@ -312,6 +312,8 @@ export const MODELS: Record<string, Model> = {
   mercado: { facade: [[-591.4, 118.9], [-515, 111.2]], build: mercado },
   'museo-nacional': { facade: [[568, -3], [561.3, -106]], base: 8, roof: 0x9c5a45, build: museoNacional },
   metalico: { facade: [[256.2, 296.3], [316.9, 291.3]] },
+  melico: { facade: [[-290, 4], [-238.9, -2]] },
+  aurola: { facade: [[114.3, 304.6], [162.2, 299.6]] },
   correos: { facade: [[-315.1, 192.2], [-308.3, 270.8]] },
   templo: { facade: [CENTER_TEMPLO, CENTER_TEMPLO], build: templo },
   quiosco: { facade: [CENTER_QUIOSCO, CENTER_QUIOSCO], build: quiosco },

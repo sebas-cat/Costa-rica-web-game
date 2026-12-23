@@ -20,6 +20,8 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Mercado Central | -549 | -156 | 92 x 90 | 9.93471, -84.08201 |
 | Plaza de la Cultura | 2 | -29 | 91 x 54 | 9.93356, -84.07698 |
 | Templo de la Música | 190 | -247 | 14 x 14 | 9.93553, -84.07527 |
+| Teatro Melico Salazar | -263 | -19 | 55 x 42 | 9.93347, -84.07939 |
+| Hotel Aurola | 142 | -325 | 55 x 52 | 9.93624, -84.07571 |
 | Museo Nacional | 596 | 58 | 70 x 115 | 9.93278, -84.07156 |
 | Correos de Costa Rica | -327 | -233 | 38 x 81 | 9.93540, -84.07998 |
 | Edificio Metálico | 288 | -315 | 64 x 48 | 9.93615, -84.07437 |
@@ -32,11 +34,10 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | La Sabana (future) | -2968 | -247 | 1270 x 624 | 9.93553, -84.10406 |
 | Estadio Nacional (future) | -3367 | -384 | 245 x 310 | 9.93677, -84.10769 |
 | Gran Hotel Costa Rica | -66 | -38 | label only | 9.93364, -84.07760 |
-| Teatro Melico Salazar | -262 | -19 | label only | 9.93347, -84.07939 |
-| Hotel Aurola | 143 | -325 | label only | 9.93624, -84.07570 |
 | Museo del Jade | 458 | 17 | label only | 9.93315, -84.07282 |
 | Asamblea Legislativa | 528 | -53 | label only | 9.93378, -84.07219 |
 | Banco Nacional | -371 | -236 | label only | 9.93543, -84.08038 |
+| Centro Nacional de la Cultura | 436 | -280 | 63 x 86 | 9.93583, -84.07303 |
 
 ## Layout
 
@@ -61,8 +62,8 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Streets, parks, plazas, landmark footprints | OpenStreetMap via Overture Maps 2026-12-16.0 | High |
 | Other footprints | OpenStreetMap, plus Google and Microsoft aerial detection | Medium |
 | Street widths | One width per street class, set from median facade-to-facade gaps | Medium |
-| Heights with a floor count (1,013 buildings) | OSM floors x 3.3 m | Medium |
-| Heights without one (5,434 buildings) | Guessed from footprint size | **Low** |
+| Heights with a floor count (1,011 buildings) | OSM floors x 3.3 m | Medium |
+| Heights without one (5,433 buildings) | Guessed from footprint size | **Low** |
 | Landmark heights | Estimates, no published figures found | **Low** |
 | Teatro, Mercado and Museo del Oro fronts | Modelled from photos supplied by the project owner; dimensions estimated | Medium |
 | Catedral, Templo, quiosco, Museo Nacional | Modelled on the real footprint from general knowledge, not photos or plans | **Low** |
@@ -75,4 +76,6 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Mercado sign position | East end of the Avenida Central front, assumed | **Low** |
 | Mountain skyline | Elevation data seen from the origin (Escazu hills peak near 6 degrees, southwest) | High |
 | Terrain | AWS elevation data on a 50 m grid, smoothed because the source sees rooftops as ground; levelled under landmarks | Medium |
-| Edificio Metálico, Correos | Modelled in Blender on the real footprint from general knowledge | **Low** |
+| Melico Salazar, Hotel Aurola | Modelled in Blender on the real footprint from owner photos; dimensions estimated | Medium |
+| Edificio Metálico, Correos | Modelled in Blender from general knowledge; Metálico colours from an owner photo | **Low** |
+| Parque España paths, beds, palms | Traced by eye from an owner aerial photo; individual trees invented | Medium |

@@ -56,7 +56,7 @@ function area(polys: Polygon[], lm: Landmark, terrain: Terrain) {
   const b = new PolyBuilder(terrain);
   for (const p of polys) b.ground(p, new THREE.Color(lm.color));
   const paving: Record<string, THREE.Material> = {
-    'plaza-mora': pavedMaterial(1.2, 0.5, true), 'plaza-cultura': pavedMaterial(2, 0.2), 'parque-central': pavedMaterial(1.2, 0.2),
+    'plaza-mora': pavedMaterial(1.2, 0.5, true), 'plaza-cultura': pavedMaterial(2, 0.2), 'parque-central': pavedMaterial(1.2, 0.2), espana: pavedMaterial(0.5, 0.3),
   };
   const mesh = new THREE.Mesh(b.build(), paving[lm.id] ?? groundMaterial({ vertexColors: true }));
   mesh.renderOrder = -53;
@@ -71,7 +71,7 @@ function mass(polys: Polygon[], lm: Landmark, terrain: Terrain, imported?: THREE
   const base = model ? model.base : lm.height;
   if (base) {
     const b = new PolyBuilder(terrain);
-    for (const p of polys) b.extrude(p, base, new THREE.Color(lm.color), 0, new THREE.Color(model?.roof ?? lm.color));
+    for (const p of polys) b.extrude(p, base, new THREE.Color(lm.color), 0, new THREE.Color(model?.roof ?? lm.roof ?? lm.color));
     group.add(new THREE.Mesh(b.build(), material));
   }
   if (model) group.add(placeModel(model, material, terrain, lm.length, imported));

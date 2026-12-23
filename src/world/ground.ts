@@ -58,6 +58,10 @@ export function createGround(city: City, terrain: Terrain) {
     for (const p of city.ground[key]) b.ground(p, new THREE.Color(color));
     add(b.build(), material, order);
   }
+  // Raised stone edges of the park beds.
+  const kerbs = new PolyBuilder(terrain);
+  for (const p of city.ground.kerbs) kerbs.extrude(p, 0.35, new THREE.Color(0xc4bdae), 0);
+  add(kerbs.build(), new THREE.MeshLambertMaterial({ vertexColors: true }), 0);
   add(roadPaint(city, terrain), groundMaterial({ vertexColors: true }), -51);
   group.add(streetNames(city.streets, terrain));
   return group;

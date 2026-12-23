@@ -5,10 +5,12 @@
   {"id":"mercado","name":"Mercado Central","tier":1,"match":{"type":"building","name":"Mercado Central de San José"},"height":11,"eye":[-506,102.5],"length":85},
   {"id":"plaza-cultura","name":"Plaza de la Cultura","tier":1,"match":{"type":"land_use","name":"Plaza de la Cultura"},"color":"#c9b9a6","eye":[-36,40]},
   {"id":"templo","name":"Templo de la Música","tier":1,"match":{"type":"building","name":"Templo de la Música"},"height":13,"flood":1,"eye":[160,243]},
+  {"id":"melico","name":"Teatro Melico Salazar","tier":1,"match":{"type":"building","name":"Teatro Melico Salazar"},"color":"#c9c6be","height":18.5,"flood":0.6,"eye":[-229,-21]},
+  {"id":"aurola","name":"Hotel Aurola","tier":1,"match":{"type":"building","name":"Delta Hotels by Marriott San Jose Aurola"},"color":"#8d99a5","height":62,"flood":0.15,"eye":[135,236]},
   {"id":"museo-nacional","name":"Museo Nacional","tier":1,"match":{"type":"building","name":"Museo Nacional de Costa Rica"},"height":13,"length":61,"color":"#d9a441","flood":0.6,"eye":[528,-52]},
   {"id":"correos","name":"Correos de Costa Rica","tier":1,"match":{"type":"building","name":"Correos de Costa Rica - San José"},"color":"#dfd6bd","height":21,"flood":0.7,"eye":[-291.5,215]},
   {"id":"metalico","name":"Edificio Metálico","tier":1,"match":{"type":"building","name":"Escuela Buenaventura Corrales"},"color":"#dfd6bd","height":15,"flood":0.6,"eye":[284,268]},
-  {"id":"espana","name":"Parque España","tier":1,"match":{"type":"land_use","name":"Parque España"},"color":"#5f9e6e","eye":[333,262]},
+  {"id":"espana","name":"Parque España","tier":1,"match":{"type":"land_use","name":"Parque España"},"color":"#77716a","eye":[347,319]},
   {"id":"avenida-central","name":"Avenida Central","tier":1,"at":[-150,75],"color":"#d98b73","eye":[-215,80]},
   {"id":"museo-oro","name":"Museo del Oro (below the plaza)","tier":1,"rect":{"center":[36,31],"size":[20,22],"bearing":5.5},"depth":3.6,"color":"#f2c230","eye":[53,33]},
   {"id":"plaza-mora","name":"Plaza Juan Mora Fernández","tier":1,"match":{"type":"land_use","name":"Plaza Juan Mora"},"color":"#cfc8bc","eye":[-93,-4]},
@@ -17,9 +19,8 @@
   {"id":"sabana","name":"La Sabana (future)","tier":3,"match":{"type":"land_use","name":"Parque Metropolitano La Sabana"},"color":"#8fae7c","eye":[-2700,250]},
   {"id":"estadio","name":"Estadio Nacional (future)","tier":3,"match":{"type":"land_use","name":"Estadio Nacional de Costa Rica"},"height":30,"color":"#c5ccd3","eye":[-3150,380]},
   {"id":"gran-hotel","name":"Gran Hotel Costa Rica","tier":2,"at":[-66,38]},
-  {"id":"melico","name":"Teatro Melico Salazar","tier":2,"at":[-262,19]},
-  {"id":"aurola","name":"Hotel Aurola","tier":2,"at":[143,325]},
   {"id":"jade","name":"Museo del Jade","tier":2,"at":[458,-17]},
   {"id":"asamblea","name":"Asamblea Legislativa","tier":2,"at":[528,53]},
-  {"id":"banco-nacional","name":"Banco Nacional","tier":2,"at":[-371,236]}
+  {"id":"banco-nacional","name":"Banco Nacional","tier":2,"at":[-371,236]},
+  {"id":"cenac","name":"Centro Nacional de la Cultura","tier":2,"match":{"type":"building","name":"Centro Nacional de la Cultura"},"color":"#8fae98","roof":"#b4613f","height":6.5}
 ]
