@@ -88,28 +88,83 @@ def height(r, area):
     return floors * 3.5 + 0.5
 
 
+def dem(zoom, x0, y0, n):
+    """n x n block of AWS terrain tiles as metres above sea level, cached."""
+    path = CACHE / f"dem_{zoom}_{x0}_{y0}_{n}.npy"
+    if path.exists():
+        return np.load(path)
+    from PIL import Image
+
+    def get(ij):
+        url = f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{zoom}/{x0 + ij[0]}/{y0 + ij[1]}.png"
+        a = np.asarray(Image.open(io.BytesIO(urllib.request.urlopen(url).read())).convert("RGB")).astype(float)
+        return ij, a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
+
+    H = np.zeros((n * 256, n * 256))
+    with ThreadPoolExecutor(12) as ex:
+        for (i, j), a in ex.map(get, [(i, j) for i in range(n) for j in range(n)]):
+            H[j * 256:j * 256 + 256, i * 256:i * 256 + 256] = a
+    np.save(path, H)
+    return H
+
+
+def tile(zoom, lat, lon):
+    n = 2 ** zoom
+    return (lon + 180) / 360 * n, (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n
+
+
+def terrain(marks_geo):
+    """Ground height on a 50 m grid, in decimetres relative to the origin.
+
+    The source sees rooftops as ground, so it is smoothed. Landmark sites are levelled (models have flat bases)
+    and the outer 400 m fades to 0 to meet the flat surroundings.
+    """
+    step, x0, y0, nx, ny = 50, -4000, -2000, 121, 81
+    tx, ty = (int(v) for v in tile(14, LAT0 + 2000 / KY, LON0 - 4000 / KX))
+    H = dem(14, tx, ty, 6)
+
+    def raw(e, n):
+        x, y = tile(14, LAT0 + n / KY, LON0 + e / KX)
+        return H[min(max(int((y - ty) * 256), 0), 1535), min(max(int((x - tx) * 256), 0), 1535)]
+
+    h = np.array([[raw(x0 + i * step, y0 + j * step) for i in range(nx)] for j in range(ny)])
+    kernel = np.exp(-0.5 * (np.arange(-6, 7) / 2.0) ** 2)
+    kernel /= kernel.sum()
+    for axis in (0, 1):
+        h = np.apply_along_axis(lambda v: np.convolve(np.pad(v, 6, "edge"), kernel, "valid"), axis, h)
+    h -= h[int(-y0 / step), int(-x0 / step)]
+    groups = [["teatro", "plaza-mora", "plaza-cultura", "museo-oro"], ["catedral", "parque-central"], ["mercado"], ["templo"],
+              ["museo-nacional"], ["metalico"], ["correos"], ["estadio"]]
+    nodes = [(j, i, Point(x0 + i * step, y0 + j * step)) for j in range(ny) for i in range(nx)]
+    flat = []
+    for ids in groups:
+        site = unary_union([marks_geo[i] for i in ids])
+        near = [(j, i, p.distance(site)) for j, i, p in nodes if abs(p.x - site.centroid.x) < 500 and abs(p.y - site.centroid.y) < 500]
+        near = [n for n in near if n[2] < 140]
+        flat.append((near, np.mean([h[j, i] for j, i, d in near if d < 72])))
+    out, weight = np.zeros_like(h), np.zeros_like(h)
+    for near, level in flat:
+        for j, i, d in near:
+            w = 1e4 if d < 72 else 1 / (d - 71) - 1 / 69  # 72 m covers every cell the site touches
+            out[j, i] += w * level
+            weight[j, i] += w
+    h = (h * 0.05 + out) / (0.05 + weight)
+    for j in range(ny):
+        for i in range(nx):
+            h[j, i] *= min(1, min(i, j, nx - 1 - i, ny - 1 - j) / 8)
+    return {"x0": x0, "y0": y0, "step": step, "nx": nx, "ny": ny, "h": [round(v * 10) for v in h.ravel()]}
+
+
 def horizon():
     """Real skyline: highest elevation angle (deg) every 2 degrees of azimuth, in two distance bands."""
     path = CACHE / "horizon.json"
     if path.exists():
         return json.loads(path.read_text())
-    n = 2 ** 11
-    tile = lambda la, lo: ((lo + 180) / 360 * n, (1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * n)
-    x0, y0 = (int(v) - 3 for v in tile(LAT0, LON0))
-    from PIL import Image
-
-    def get(ij):
-        url = f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/11/{x0 + ij[0]}/{y0 + ij[1]}.png"
-        a = np.asarray(Image.open(io.BytesIO(urllib.request.urlopen(url).read())).convert("RGB")).astype(float)
-        return ij, a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
-
-    H = np.zeros((1792, 1792))
-    with ThreadPoolExecutor(12) as ex:
-        for (i, j), a in ex.map(get, [(i, j) for i in range(7) for j in range(7)]):
-            H[j * 256:j * 256 + 256, i * 256:i * 256 + 256] = a
+    x0, y0 = (int(v) - 3 for v in tile(11, LAT0, LON0))
+    H = dem(11, x0, y0, 7)
 
     def elev(e, nn):
-        x, y = tile(LAT0 + nn / KY, LON0 + e / KX)
+        x, y = tile(11, LAT0 + nn / KY, LON0 + e / KX)
         return H[int((y - y0) * 256), int((x - x0) * 256)]
 
     h0, out = elev(0, 0), {}
@@ -226,6 +281,7 @@ def trees(geo, marks_geo, landmarks, paved, buildings, beds):
             pts += [g.interpolate(d) for d in range(0, int(g.length) + 1, 8)]
     parks = [g for g, r in geo["land_use"] if r["class"] == "park" and not name(r).startswith("Plaza") and "Sabana" not in name(r)]
     keep_out = unary_union([paved.buffer(2), *[g.buffer(4) for g in buildings],
+                            *[LineString([lm["eye"], marks_geo[lm["id"]].centroid.coords[0]]).buffer(6) for lm in landmarks if lm.get("height") and lm["id"] in marks_geo],
                             *[Point(lm["eye"]).buffer(6) for lm in landmarks if "eye" in lm],
                             marks_geo["parque-central"].difference(beds), marks_geo["templo"].buffer(8)])
     for park in parks:
@@ -315,7 +371,7 @@ def main():
         "ground": {"sidewalk": polys(unary_union(walk)), "park": polys(unary_union(parks)), "plaza": polys(unary_union(plazas)),
                    "pedestrian": polys(unary_union(ped)), "road": polys(unary_union(road)), "beds": polys(beds)},
         "buildings": buildings, "landmarks": marks, "streets": street_labels(named), "lamps": boulevard, **street_furniture(segments, solid, paved, boulevard),
-        "trees": trees(geo, marks_geo, landmarks, paved, solid, beds), "horizon": horizon()}
+        "trees": trees(geo, marks_geo, landmarks, paved, solid, beds), "horizon": horizon(), "terrain": terrain(marks_geo)}
     out = ROOT / "public/data/city.json"
     out.write_text(json.dumps(city, separators=(",", ":"), ensure_ascii=False))
     print(dict(stats), {k: len(v) for k, v in city.items()}, f"{out.stat().st_size / 1e6:.2f} MB")

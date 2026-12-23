@@ -39,7 +39,8 @@ export class DayNight {
   constructor(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.renderer = renderer;
     this.light.castShadow = true;
-    this.light.shadow.mapSize.set(4096, 4096);
+    const size = matchMedia('(pointer: coarse)').matches ? 2048 : 4096;
+    this.light.shadow.mapSize.set(size, size);
     this.sky = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, depthTest: false,
       uniforms: { top: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, sun: { value: new THREE.Vector3() }, glow: { value: new THREE.Color() } },
@@ -91,7 +92,7 @@ export class DayNight {
     const reach = Math.ceil(THREE.MathUtils.clamp(viewDistance, 200, 1400) / 200) * 200;
     if (reach === this.reach && focus.distanceTo(this.focus) < reach * 0.15) return;
     this.reach = reach;
-    this.focus.copy(focus).setY(0);
+    this.focus.copy(focus);
     const cam = this.light.shadow.camera;
     cam.left = cam.bottom = -reach;
     cam.right = cam.top = reach;

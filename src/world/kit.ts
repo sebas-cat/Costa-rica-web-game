@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** 'lit' takes floodlight at night, 'roof' stays dark, 'glass' glows from inside. */
-type Finish = 'lit' | 'roof' | 'glass';
+export type Finish = 'lit' | 'roof' | 'glass';
 
 /**
  * Assembles a landmark from simple parts into one geometry.

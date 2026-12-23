@@ -10,13 +10,16 @@ import { createBuildings } from './world/buildings.ts';
 import { createGround } from './world/ground.ts';
 import { createHorizon } from './world/horizon.ts';
 import { createLamps } from './world/lamps.ts';
-import { createTrees } from './world/trees.ts';
 import { createLandmarks, declutter, type PlacedLandmark } from './world/landmarks.ts';
+import { loadModels } from './world/models.ts';
+import { Terrain } from './world/terrain.ts';
+import { createTrees } from './world/trees.ts';
 
 async function start() {
   const res = await fetch('./data/city.json');
   if (!res.ok) throw new Error(`Map data failed to load (HTTP ${res.status})`);
-  const city: City = await res.json();
+  const [city, imported] = await Promise.all([res.json() as Promise<City>, loadModels(['metalico', 'correos'])]);
+  const terrain = new Terrain(city.terrain);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -31,16 +34,17 @@ async function start() {
   const camera = new THREE.PerspectiveCamera(55, 1, 0.5, 20000);
   const sky = new DayNight(scene, renderer);
   const horizon = createHorizon(city.horizon);
-  const nav = new Navigation(camera, renderer.domElement);
+  const nav = new Navigation(camera, renderer.domElement, terrain);
 
   const go = (p: PlacedLandmark, mode: Navigation['mode']) => {
     if (mode === 'street' && p.eye) {
-      nav.street(new THREE.Vector3(p.eye[0], 0, -p.eye[1]), p.center.clone().setY(p.height ? p.height * 0.4 : 1.5));
+      nav.street(new THREE.Vector3(p.eye[0], 0, -p.eye[1]), p.center.clone().setY(p.center.y + (p.height ? p.height * 0.4 : 1.5)));
     } else nav.aerial(p.center, Math.max(120, p.size * 2.4), 0.95);
   };
-  const { group, placed } = createLandmarks(landmarkList as Landmark[], city, (p) => panel.travel(nav.mode, p));
+  const { group, placed } = createLandmarks(landmarkList as Landmark[], city, terrain, imported, (p) => panel.travel(nav.mode, p));
   const panel = createPanel(nav, sky, placed, go);
-  scene.add(horizon.group, createGround(city), createBuildings(city.buildings), createLamps(city.lamps, 5, 11, 0xffb85c), createLamps(city.streetLamps, 7.5, 13, 0xffa04a), createTrees(city.trees), group);
+  scene.add(horizon.group, createGround(city, terrain), createBuildings(city.buildings, terrain),
+    createLamps(city.lamps, terrain, 5, 11, 0xffb85c), createLamps(city.streetLamps, terrain, 7.5, 13, 0xffa04a), createTrees(city.trees, terrain), group);
   nav.aerial(placed[0].center, 1000);
 
   const resize = () => {
@@ -55,9 +59,17 @@ async function start() {
   const forward = new THREE.Vector3();
   const reach = [0, 5000, 1100, 1e9]; // how far each label tier stays visible
   let last = performance.now();
+  let frames = 0, spent = 0;
   renderer.setAnimationLoop((now) => {
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
+    // Trade sharpness for speed on slow devices.
+    spent += dt;
+    if (++frames === 60) {
+      const ratio = renderer.getPixelRatio();
+      if (spent / frames > 1 / 28 && ratio > 0.75) renderer.setPixelRatio(Math.max(ratio * 0.8, 0.75));
+      frames = spent = 0;
+    }
     nav.tick(dt);
     sky.tick(dt);
     sky.follow(nav.focus, nav.mode === 'street' ? 200 : camera.position.distanceTo(nav.focus));

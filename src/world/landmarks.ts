@@ -4,22 +4,24 @@ import type { City, Landmark, Polygon } from '../geo.ts';
 import { buildingMaterial } from './buildingMaterial.ts';
 import { groundMaterial, pavedMaterial } from './ground.ts';
 import { PolyBuilder } from './geometry.ts';
+import type { Terrain } from './terrain.ts';
 import { MODELS, museoOro, placeModel } from './landmarkModels.ts';
 
 export interface PlacedLandmark extends Landmark { center: THREE.Vector3; size: number; label: CSS2DObject }
 
-export function createLandmarks(list: Landmark[], city: City, onPick: (l: PlacedLandmark) => void) {
+export function createLandmarks(list: Landmark[], city: City, terrain: Terrain, imported: Record<string, THREE.BufferGeometry>, onPick: (l: PlacedLandmark) => void) {
   const group = new THREE.Group();
   const placed = list.map((lm) => {
     const polys = city.landmarks[lm.id];
     const { center, size } = polys ? bounds(polys) : { center: new THREE.Vector3(lm.at![0], 0, -lm.at![1]), size: 60 };
-    if (polys) group.add(lm.depth ? sunkenEntrance(polys, lm) : lm.height ? mass(polys, lm) : area(polys, lm));
+    center.y = terrain.height(center.x, -center.z);
+    if (polys) group.add(lm.depth ? sunkenEntrance(polys, lm, terrain) : lm.height ? mass(polys, lm, terrain, imported[lm.id]) : area(polys, lm, terrain));
 
     const el = document.createElement('button');
     el.className = `label tier${lm.tier}`;
     el.textContent = lm.name;
     const label = new CSS2DObject(el);
-    label.position.copy(center).setY((lm.height ?? 0) + (lm.tier === 2 ? 28 : 8));
+    label.position.copy(center).setY(center.y + (lm.height ?? 0) + (lm.tier === 2 ? 28 : 8));
     label.center.set(0.5, 1);
     group.add(label);
     const p: PlacedLandmark = { ...lm, center, size, label };
@@ -50,9 +52,9 @@ function bounds(polys: Polygon[]) {
   return { center: new THREE.Vector3(c.x, 0, -c.y), size: Math.max(s.x, s.y) };
 }
 
-function area(polys: Polygon[], lm: Landmark) {
-  const b = new PolyBuilder();
-  for (const p of polys) b.flat(p, 0, new THREE.Color(lm.color));
+function area(polys: Polygon[], lm: Landmark, terrain: Terrain) {
+  const b = new PolyBuilder(terrain);
+  for (const p of polys) b.ground(p, new THREE.Color(lm.color));
   const paving: Record<string, THREE.Material> = {
     'plaza-mora': pavedMaterial(1.2, 0.5, true), 'plaza-cultura': pavedMaterial(2, 0.2), 'parque-central': pavedMaterial(1.2, 0.2),
   };
@@ -62,17 +64,17 @@ function area(polys: Polygon[], lm: Landmark) {
   return mesh;
 }
 
-function mass(polys: Polygon[], lm: Landmark) {
+function mass(polys: Polygon[], lm: Landmark, terrain: Terrain, imported?: THREE.BufferGeometry) {
   const material = buildingMaterial(lm.flood);
   const model = MODELS[lm.id];
   const group = new THREE.Group();
   const base = model ? model.base : lm.height;
   if (base) {
-    const b = new PolyBuilder();
+    const b = new PolyBuilder(terrain);
     for (const p of polys) b.extrude(p, base, new THREE.Color(lm.color), 0, new THREE.Color(model?.roof ?? lm.color));
     group.add(new THREE.Mesh(b.build(), material));
   }
-  if (model) group.add(placeModel(model, material, lm.length));
+  if (model) group.add(placeModel(model, material, terrain, lm.length, imported));
   group.traverse((m) => (m.castShadow = m.receiveShadow = true));
   return group;
 }
@@ -82,19 +84,28 @@ function mass(polys: Polygon[], lm: Landmark) {
  * Calle 5, with the doors under the plaza's edge. The opening is stamped into the stencil buffer and the
  * pit is drawn only through that stamp, so the ground layers need no hole.
  */
-function sunkenEntrance([[ring]]: Polygon[], lm: Landmark) {
+function sunkenEntrance([[ring]]: Polygon[], lm: Landmark, terrain: Terrain) {
   const corners = [0, 1, 2, 3].map((i) => new THREE.Vector3(ring[i * 2] / 10, 0, -ring[i * 2 + 1] / 10));
   const center = corners.reduce((a, c) => a.clone().add(c)).divideScalar(4);
   const edges = corners.map((c, i) => corners[(i + 1) % 4].clone().sub(c));
   const east = edges.reduce((a, b) => (b.x > a.x ? b : a));
   const north = edges.reduce((a, b) => (b.z < a.z ? b : a));
 
-  const opening = new PolyBuilder();
-  opening.flat([ring], 0, new THREE.Color(0x3a3426));
-  const stamp = new THREE.Mesh(opening.build(), new THREE.MeshBasicMaterial({
-    vertexColors: true, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp,
+  const opening = new PolyBuilder(terrain);
+  opening.ground([ring], new THREE.Color(0x3a3426));
+  const hole = opening.build();
+  const stamp = new THREE.Mesh(hole, new THREE.MeshBasicMaterial({
+    vertexColors: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8,
+    stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp,
   }));
-  stamp.renderOrder = -40;
+  stamp.renderOrder = -41;
+  // Pushes depth to the far plane inside the stamp, so the terrain no longer hides the pit.
+  const clear = new THREE.Mesh(hole, new THREE.ShaderMaterial({
+    colorWrite: false, depthFunc: THREE.AlwaysDepth, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc,
+    vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: 'void main() { gl_FragColor = vec4(0.); gl_FragDepth = 1.; }',
+  }));
+  clear.renderOrder = -40;
 
   // Kit frame: +z faces east, toward Calle 5.
   const { below, above, sign } = museoOro(north.length(), east.length(), lm.depth!);
@@ -108,7 +119,7 @@ function sunkenEntrance([[ring]]: Polygon[], lm: Landmark) {
   rim.castShadow = rim.receiveShadow = true;
 
   const placed = new THREE.Group().add(pit, sign, rim);
-  placed.position.copy(center);
+  placed.position.copy(center).setY(terrain.height(center.x, -center.z));
   placed.rotation.y = Math.atan2(east.x, east.z);
-  return new THREE.Group().add(stamp, placed);
+  return new THREE.Group().add(stamp, clear, placed);
 }

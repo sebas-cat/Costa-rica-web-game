@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Kit } from './kit.ts';
 import { createSign } from './sign.ts';
+import type { Terrain } from './terrain.ts';
 
 interface Model {
   /** Left and right ends of the main facade seen from outside, or the centre twice for round models. [east, north] */
@@ -9,7 +10,8 @@ interface Model {
   base?: number;
   /** Roof colour of that base. */
   roof?: number;
-  build: (k: Kit, width: number, depth: number) => THREE.Object3D[] | void;
+  /** Left out for models made in Blender. */
+  build?: (k: Kit, width: number, depth: number) => THREE.Object3D[] | void;
 }
 
 const range = (n: number, step: number) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * step);
@@ -251,7 +253,7 @@ function museoNacional(k: Kit, w: number, d: number) {
     k.opening(x, 6.6, z + (sz ? -3.25 : 3.25), 0.8, 2.2, sz ? Math.PI : 0, 'arch', trim);
     k.opening(x + sx * 3.25, 6.6, z, 0.8, 2.2, (sx * Math.PI) / 2, 'arch', trim);
   }
-  for (const x of range(10, (w - 16) / 14)) k.opening(x, 3.4, 0.05, 1.1, 2.2, 0, 'plain', trim);
+  for (const x of range(8, (w - 16) / 14)) k.opening(x, 3.4, 0.05, 1.1, 2.2, 0, 'plain', trim);
   k.box(0, 0, -d / 2, w + 0.6, 1, d + 0.6, 0x9b8566);
 }
 
@@ -309,16 +311,19 @@ export const MODELS: Record<string, Model> = {
   catedral: { facade: [[-232.8, -44.7], [-235.3, -71.4]], base: 10, roof: 0xb3afa6, build: catedral },
   mercado: { facade: [[-591.4, 118.9], [-515, 111.2]], build: mercado },
   'museo-nacional': { facade: [[568, -3], [561.3, -106]], base: 8, roof: 0x9c5a45, build: museoNacional },
+  metalico: { facade: [[256.2, 296.3], [316.9, 291.3]] },
+  correos: { facade: [[-315.1, 192.2], [-308.3, 270.8]] },
   templo: { facade: [CENTER_TEMPLO, CENTER_TEMPLO], build: templo },
   quiosco: { facade: [CENTER_QUIOSCO, CENTER_QUIOSCO], build: quiosco },
 };
 
 /** Builds the model and positions it on the map. */
-export function placeModel({ facade: [l, r], build }: Model, material: THREE.Material, depth = 0) {
+export function placeModel({ facade: [l, r], build }: Model, material: THREE.Material, terrain: Terrain, depth = 0, imported?: THREE.BufferGeometry) {
   const k = new Kit();
-  const extras = build(k, Math.hypot(r[0] - l[0], r[1] - l[1]), depth) ?? [];
-  const group = new THREE.Group().add(new THREE.Mesh(k.build(), material), ...extras);
-  group.position.set((l[0] + r[0]) / 2, 0, -(l[1] + r[1]) / 2);
+  const extras = build?.(k, Math.hypot(r[0] - l[0], r[1] - l[1]), depth) ?? [];
+  const group = new THREE.Group().add(new THREE.Mesh(imported ?? k.build(), material), ...extras);
+  const [e, n] = [(l[0] + r[0]) / 2, (l[1] + r[1]) / 2];
+  group.position.set(e, terrain.height(e, n), -n);
   group.rotation.y = Math.atan2(r[1] - l[1], r[0] - l[0]);
   return group;
 }

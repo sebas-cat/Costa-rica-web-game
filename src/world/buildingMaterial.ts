@@ -29,9 +29,9 @@ export function buildingMaterial(flood = 0) {
           diffuseColor.rgb *= 1. - .3 * plain * (1. - blur) * step(3.1, vWall.y) * step(vWall.y, 3.4);
           float lit = mix(pane * step(rnd, shop ? .4 : .3), .07 * plain, blur);
           totalEmissiveRadiance += uNight * lit * mix(vec3(1., .66, .3), vec3(.8, .9, 1.), step(.24, rnd)) * .8;
-          // Lamps sit low and to the west: undersides and west faces catch the most light.
+          // Lamps sit low in front of the main facades, which face west or east.
           vec3 wn = inverseTransformDirection(normal, viewMatrix);
-          float uplight = .3 + .7 * max(-wn.x, 0.) + .35 * max(-wn.y, 0.) + .25 * abs(wn.z);
+          float uplight = .3 + .7 * max(-wn.x, 0.) + .55 * max(wn.x, 0.) + .35 * max(-wn.y, 0.) + .4 * abs(wn.z);
           totalEmissiveRadiance += uNight * uFlood * diffuseColor.rgb * vec3(1., .74, .42) * (.12 + .75 * exp(-vWall.y / 11.)) * uplight;
         }`);
   };

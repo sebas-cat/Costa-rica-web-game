@@ -2,15 +2,16 @@ import * as THREE from 'three';
 import { nightUniform } from '../lighting/dayNight.ts';
 import type { City } from '../geo.ts';
 import { PolyBuilder } from './geometry.ts';
+import type { Terrain } from './terrain.ts';
 
 export const WORLD_RADIUS = 9000;
 
 /**
- * Everything flat lies at y = 0 and is painted in renderOrder without writing depth,
- * so stacked layers never flicker, even from 3 km up.
+ * Only the bare terrain writes depth. Every layer on it follows the same triangles and is painted in
+ * renderOrder with a small depth offset, so stacked layers never flicker, even from 3 km up.
  */
 export function groundMaterial(params: THREE.MeshLambertMaterialParameters = {}) {
-  return new THREE.MeshLambertMaterial({ depthWrite: false, ...params });
+  return new THREE.MeshLambertMaterial({ depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8, ...params });
 }
 
 /** Ground material with a tile pattern aligned to the street grid. `size` in metres. */
@@ -41,77 +42,118 @@ const LAYERS: [keyof City['ground'], number, number, THREE.Material][] = [
   ['beds', -52, 0x7f9f68, groundMaterial({ vertexColors: true })],
 ];
 
-export function createGround(city: City) {
+export function createGround(city: City, terrain: Terrain) {
   const group = new THREE.Group();
-  const base = new THREE.Mesh(new THREE.CircleGeometry(WORLD_RADIUS, 96).rotateX(-Math.PI / 2), groundMaterial({ color: 0xa7a596 }));
-  base.renderOrder = -60;
-  group.add(base);
-  for (const [key, order, color, material] of LAYERS) {
-    const b = new PolyBuilder();
-    for (const p of city.ground[key]) b.flat(p, 0, new THREE.Color(color));
-    const mesh = new THREE.Mesh(b.build(), material);
+  const add = (geo: THREE.BufferGeometry, material: THREE.Material, order: number) => {
+    const mesh = new THREE.Mesh(geo, material);
     mesh.renderOrder = order;
+    mesh.receiveShadow = true;
     group.add(mesh);
+  };
+  const bare = new THREE.MeshLambertMaterial({ color: 0xa7a596 });
+  add(surroundings(terrain), bare, -61);
+  add(surface(terrain), bare, -60);
+  for (const [key, order, color, material] of LAYERS) {
+    const b = new PolyBuilder(terrain);
+    for (const p of city.ground[key]) b.ground(p, new THREE.Color(color));
+    add(b.build(), material, order);
   }
-  group.add(laneDashes(city.dashes), zebras(city.zebras), streetNames(city.streets));
-  group.children.forEach((m) => (m.receiveShadow = true));
+  add(roadPaint(city, terrain), groundMaterial({ vertexColors: true }), -51);
+  group.add(streetNames(city.streets, terrain));
   return group;
 }
 
-const onRoad = (e: number, n: number, deg: number, scale: THREE.Vector3) => new THREE.Matrix4()
-  .makeRotationY(THREE.MathUtils.degToRad(deg)).scale(scale).setPosition(e, 0, -n);
-const paintPlane = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+/** The terrain grid itself. Its diagonal must match Terrain.height. */
+function surface(terrain: Terrain) {
+  const { x0, y0, step, nx, ny } = terrain.grid;
+  const pos: number[] = [], normal: number[] = [], index: number[] = [];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const e = x0 + i * step, n = y0 + j * step;
+    const [ne, nn, up] = terrain.normal(e, n);
+    pos.push(e, terrain.node(i, j), -n);
+    normal.push(ne, up, -nn);
+    if (i && j) {
+      const d = j * nx + i, b = d - nx, c = d - 1, a = b - 1;
+      index.push(a, b, d, a, d, c);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
+  geo.setIndex(index);
+  return geo;
+}
 
-function laneDashes(dashes: City['dashes']) {
-  const mesh = new THREE.InstancedMesh(paintPlane, groundMaterial(), dashes.length);
-  dashes.forEach(([e, n, deg, yellow], i) => {
-    mesh.setMatrixAt(i, onRoad(e, n, deg, new THREE.Vector3(3, 1, 0.16)));
-    mesh.setColorAt(i, new THREE.Color(yellow ? 0xd9a93a : 0xd9d9d4));
+/** Flat land from the edge of the grid to the horizon. */
+function surroundings({ grid: { x0, y0, step, nx, ny } }: Terrain) {
+  const shape = new THREE.Shape().absarc(0, 0, WORLD_RADIUS, 0, Math.PI * 2, false);
+  const [x1, y1] = [x0 + (nx - 1) * step, y0 + (ny - 1) * step];
+  shape.holes.push(new THREE.Path([[x0, y0], [x0, y1], [x1, y1], [x1, y0]].map(([x, y]) => new THREE.Vector2(x, y))));
+  return new THREE.ShapeGeometry(shape, 64).rotateX(-Math.PI / 2);
+}
+
+/** Corners of a w x h rectangle turned by `deg`, counter-clockwise from its lower left. */
+function rectangle(e: number, n: number, deg: number, w: number, h: number, shift = 0): [number, number][] {
+  const [c, s] = [Math.cos(THREE.MathUtils.degToRad(deg)), Math.sin(THREE.MathUtils.degToRad(deg))];
+  return [[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => {
+    const [u, v] = [x / 2, y / 2 + shift];
+    return [e + c * u - s * v, n + s * u + c * v];
   });
-  mesh.renderOrder = -51;
-  return mesh;
 }
 
-function zebras(list: City['zebras']) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 4;
-  canvas.height = 128;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#fff';
-  for (let y = 4; y < 128; y += 16) ctx.fillRect(0, y, 4, 8);
-  const map = new THREE.CanvasTexture(canvas);
-  map.anisotropy = 8;
-  const mesh = new THREE.InstancedMesh(paintPlane, groundMaterial({ color: 0xdedcd4, map, transparent: true }), list.length);
-  list.forEach(([e, n, deg, width], i) => mesh.setMatrixAt(i, onRoad(e, n, deg, new THREE.Vector3(2.8, 1, width))));
-  mesh.renderOrder = -51;
-  return mesh;
-}
-
-/** Street names painted on the asphalt, one mesh per distinct name. */
-function streetNames(streets: City['streets']) {
-  const group = new THREE.Group();
-  const byName = Map.groupBy(streets, (s) => s[0]);
-  for (const [text, spots] of byName) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 96;
-    const ctx = canvas.getContext('2d')!;
-    ctx.font = '600 72px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.lineWidth = 12;
-    ctx.strokeStyle = '#2b2e33';
-    ctx.strokeText(text, 256, 50, 500);
-    ctx.fillStyle = '#fff';
-    ctx.fillText(text, 256, 50, 500);
-    const map = new THREE.CanvasTexture(canvas);
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.anisotropy = 8;
-    const mesh = new THREE.InstancedMesh(paintPlane, new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }), spots.length);
-    spots.forEach(([, e, n, deg], i) => mesh.setMatrixAt(i, onRoad(e, n, deg, new THREE.Vector3(26, 1, 4.9))));
-    mesh.onBeforeRender = () => mesh.material.color.setScalar(1 - 0.7 * nightUniform.value);
-    mesh.renderOrder = -50;
-    group.add(mesh);
+/** Lane dashes and zebra crossings. */
+function roadPaint({ dashes, zebras }: City, terrain: Terrain) {
+  const b = new PolyBuilder(terrain);
+  const white = new THREE.Color(0xd9d9d4), yellow = new THREE.Color(0xd9a93a);
+  for (const [e, n, deg, isYellow] of dashes) b.drape(rectangle(e, n, deg, 3, 0.16), isYellow ? yellow : white);
+  for (const [e, n, deg, width] of zebras) {
+    const stripes = Math.floor(width / 1.1);
+    for (let i = 0; i < stripes; i++) b.drape(rectangle(e, n, deg, 2.8, 0.55, (i - (stripes - 1) / 2) * (width / stripes)), white);
   }
-  return group;
+  return b.build();
+}
+
+/** Street names painted on the asphalt. All names share one texture and one draw call. */
+function streetNames(streets: City['streets'], terrain: Terrain) {
+  const names = [...new Set(streets.map((s) => s[0]))];
+  const [cw, ch, cols] = [256, 48, 8];
+  const rows = Math.ceil(names.length / cols);
+  const canvas = document.createElement('canvas');
+  canvas.width = cw * cols;
+  canvas.height = ch * rows;
+  const ctx = canvas.getContext('2d')!;
+  Object.assign(ctx, { font: '600 36px system-ui, sans-serif', textAlign: 'center', textBaseline: 'middle', lineWidth: 6, strokeStyle: '#2b2e33', fillStyle: '#fff' });
+  names.forEach((text, i) => {
+    const [x, y] = [((i % cols) + 0.5) * cw, (Math.floor(i / cols) + 0.5) * ch];
+    ctx.strokeText(text, x, y, cw - 12);
+    ctx.fillText(text, x, y, cw - 12);
+  });
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+
+  const pos: number[] = [], uv: number[] = [], index: number[] = [];
+  const [w, h] = [26, 4.9];
+  for (const [text, e, n, deg] of streets) {
+    const cell = names.indexOf(text);
+    const [c, s] = [Math.cos(THREE.MathUtils.degToRad(deg)), Math.sin(THREE.MathUtils.degToRad(deg))];
+    for (const piece of terrain.split(rectangle(e, n, deg, w, h))) {
+      const base = pos.length / 3;
+      for (const [x, y] of piece) {
+        const [u, v] = [((x - e) * c + (y - n) * s) / w + 0.5, ((y - n) * c - (x - e) * s) / h + 0.5];
+        pos.push(x, terrain.height(x, y), -y);
+        uv.push(((cell % cols) + u) / cols, 1 - (Math.floor(cell / cols) + 1 - v) / rows);
+      }
+      for (let i = 2; i < piece.length; i++) index.push(base, base + i - 1, base + i);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(index);
+  const material = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8 });
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.onBeforeRender = () => material.color.setScalar(1 - 0.7 * nightUniform.value);
+  mesh.renderOrder = -50;
+  return mesh;
 }

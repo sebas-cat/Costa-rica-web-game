@@ -32,6 +32,8 @@ export interface City {
   trees: [number, number, number][];
   /** Skyline elevation angle in degrees, every 2 degrees clockwise from north. */
   horizon: { near: number[]; far: number[] };
+  /** Grid of heights in decimetres, row by row from the southwest corner. */
+  terrain: { x0: number; y0: number; step: number; nx: number; ny: number; h: number[] };
 }
 
 export interface Landmark {

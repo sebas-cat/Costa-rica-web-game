@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { City, Landmark, Ring } from '../src/geo.ts';
 import { sunAt } from '../src/lighting/sun.ts';
+import { Terrain } from '../src/world/terrain.ts';
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const city: City = read('../public/data/city.json');
@@ -59,5 +60,26 @@ test('street furniture stays out of buildings', () => {
   for (const [e, n] of city.streetLamps) {
     const hit = city.buildings.some(([, outer, ...yards]) => near(outer, e * 10, n * 10) && !yards.some((y) => inside(y, e * 10, n * 10)));
     assert.ok(!hit, `${e}, ${n}`);
+  }
+});
+
+test('terrain cuts ground areas without losing any, and pieces are planar', () => {
+  const t = new Terrain(city.terrain);
+  const area = (p: [number, number][]) => p.reduce((a, [x, y], i) => a + x * p[(i + 1) % p.length][1] - p[(i + 1) % p.length][0] * y, 0) / 2;
+  const tri: [number, number][] = [[-137, -88], [211, -40], [33, 260]];
+  const pieces = t.split(tri);
+  assert.ok(Math.abs(pieces.reduce((a, p) => a + area(p), 0) - area(tri)) < 1e-3);
+  for (const p of pieces) {
+    const [cx, cy] = [0, 1].map((k) => p.reduce((a, q) => a + q[k], 0) / p.length);
+    const mean = p.reduce((a, q) => a + t.height(q[0], q[1]), 0) / p.length;
+    assert.ok(Math.abs(t.height(cx, cy) - mean) < 1e-6);
+  }
+});
+
+test('landmark sites are level', () => {
+  const t = new Terrain(city.terrain);
+  for (const l of landmarks) if (l.height && city.landmarks[l.id]) {
+    const hs = city.landmarks[l.id].flatMap(([r]) => r.flatMap((_, i) => (i % 2 ? [] : [t.height(r[i] / 10, r[i + 1] / 10)])));
+    assert.ok(Math.max(...hs) - Math.min(...hs) < 0.25, `${l.id} varies ${Math.max(...hs) - Math.min(...hs)}`);
   }
 });

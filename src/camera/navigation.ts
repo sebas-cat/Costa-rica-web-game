@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Terrain } from '../world/terrain.ts';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 
 const EYE = 1.7;
@@ -18,11 +19,13 @@ export class Navigation {
   private readonly orbit: MapControls;
   private readonly held = new Set<string>();
   private readonly camera: THREE.PerspectiveCamera;
+  private readonly terrain: Terrain;
   private yaw = 0;
   private pitch = 0;
 
-  constructor(camera: THREE.PerspectiveCamera, dom: HTMLElement) {
+  constructor(camera: THREE.PerspectiveCamera, dom: HTMLElement, terrain: Terrain) {
     this.camera = camera;
+    this.terrain = terrain;
     this.orbit = new MapControls(camera, dom);
     Object.assign(this.orbit, { enableDamping: true, minDistance: 15, maxDistance: 5500, maxPolarAngle: 1.52, zoomToCursor: true });
 
@@ -53,7 +56,7 @@ export class Navigation {
   aerial(target: THREE.Vector3, distance: number, polar = 0.75) {
     this.mode = 'aerial';
     this.orbit.enabled = true;
-    this.orbit.target.copy(target).setY(0);
+    this.orbit.target.copy(target).setY(this.groundAt(target));
     this.camera.position.copy(this.orbit.target).add(new THREE.Vector3().setFromSphericalCoords(distance, polar, 0));
     this.orbit.update();
   }
@@ -61,15 +64,20 @@ export class Navigation {
   street(eye: THREE.Vector3, lookAt: THREE.Vector3) {
     this.mode = 'street';
     this.orbit.enabled = false;
-    this.camera.position.copy(eye).setY(EYE);
+    this.camera.position.copy(eye).setY(this.groundAt(eye) + EYE);
     this.yaw = Math.atan2(lookAt.x - eye.x, -(lookAt.z - eye.z));
-    this.pitch = Math.atan2(lookAt.y - EYE, Math.hypot(lookAt.x - eye.x, lookAt.z - eye.z));
+    this.pitch = Math.atan2(lookAt.y - this.camera.position.y, Math.hypot(lookAt.x - eye.x, lookAt.z - eye.z));
+  }
+
+  private groundAt(p: THREE.Vector3) {
+    return this.terrain.height(p.x, -p.z);
   }
 
   tick(dt: number) {
     if (this.mode === 'aerial') {
-      this.orbit.target.y = 0;
+      this.orbit.target.y = this.groundAt(this.orbit.target);
       this.orbit.update();
+      this.camera.position.y = Math.max(this.camera.position.y, this.groundAt(this.camera.position) + 1);
       this.focus.copy(this.orbit.target);
       return;
     }
@@ -83,6 +91,7 @@ export class Navigation {
     this.camera.position.x += (s * fwd + c * side) * step;
     this.camera.position.z += (-c * fwd + s * side) * step;
     this.camera.rotation.set(this.pitch, -this.yaw, 0, 'YXZ');
-    this.focus.copy(this.camera.position).setY(0);
+    this.focus.copy(this.camera.position).setY(this.groundAt(this.camera.position));
+    this.camera.position.y = this.focus.y + EYE;
   }
 }

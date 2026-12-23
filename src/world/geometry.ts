@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import type { Polygon } from '../geo.ts';
+import type { Terrain } from './terrain.ts';
+
+/** How far walls continue below their ground line, so buildings on slopes show no gap. */
+const FOOTING = 6;
 
 const points = (ring: number[]) => {
   const out: THREE.Vector2[] = [];
@@ -7,27 +11,51 @@ const points = (ring: number[]) => {
   return out;
 };
 
-/** Collects flat areas and extruded footprints into one geometry (one draw call). */
+/** Collects ground areas and extruded footprints into one geometry (one draw call). */
 export class PolyBuilder {
   private pos: number[] = [];
   private normal: number[] = [];
   private color: number[] = [];
-  /** (metres along the wall, height); height is -1 on roofs. Drives the window grid. */
+  /** (metres along the wall, height above ground); height is -1 on roofs. Drives the window grid. */
   private wall: number[] = [];
   private index: number[] = [];
+  private terrain: Terrain;
 
-  /** Upward-facing polygon at height y. */
-  flat(poly: Polygon, y: number, c: THREE.Color) {
+  constructor(terrain: Terrain) {
+    this.terrain = terrain;
+  }
+
+  /** Area lying on the terrain. */
+  ground(poly: Polygon, c: THREE.Color) {
     const [outer, ...holes] = poly.map(points);
-    const base = this.pos.length / 3;
-    for (const p of [outer, ...holes].flat()) this.vertex(p.x, y, p.y, 0, 1, 0, c, 0, -1);
-    for (const [a, b, d] of THREE.ShapeUtils.triangulateShape(outer, holes)) this.index.push(base + a, base + b, base + d);
+    const all = [outer, ...holes].flat();
+    for (const t of THREE.ShapeUtils.triangulateShape(outer, holes)) this.drape(t.map((i) => [all[i].x, all[i].y]), c);
+  }
+
+  /** Convex, counter-clockwise polygon in metres, lying on the terrain. */
+  drape(poly: [number, number][], c: THREE.Color) {
+    for (const piece of this.terrain.split(poly)) {
+      const base = this.pos.length / 3;
+      for (const [e, n] of piece) {
+        const [ne, nn, up] = this.terrain.normal(e, n);
+        this.vertex(e, this.terrain.height(e, n), n, ne, up, nn, c, 0, -1);
+      }
+      for (let i = 2; i < piece.length; i++) this.index.push(base, base + i - 1, base + i);
+    }
   }
 
   /** Walls plus roof. `seed` shifts the window pattern so neighbours differ. */
   extrude(poly: Polygon, height: number, c: THREE.Color, seed: number, roof = c) {
-    this.flat(poly, height, roof);
-    for (const ring of poly.map(points)) {
+    const rings = poly.map(points);
+    const [outer, ...holes] = rings;
+    const mid = outer.reduce((a, p) => a.add(p), new THREE.Vector2()).divideScalar(outer.length);
+    const floor = this.terrain.height(mid.x, mid.y);
+
+    const base = this.pos.length / 3;
+    for (const p of rings.flat()) this.vertex(p.x, floor + height, p.y, 0, 1, 0, roof, 0, -1);
+    for (const t of THREE.ShapeUtils.triangulateShape(outer, holes)) this.index.push(...t.map((i) => base + i));
+
+    for (const ring of rings) {
       let along = seed;
       ring.forEach((a, i) => {
         const b = ring[(i + 1) % ring.length];
@@ -35,8 +63,8 @@ export class PolyBuilder {
         if (len === 0) return;
         const nx = (b.y - a.y) / len, ny = (a.x - b.x) / len;
         const v = this.pos.length / 3;
-        for (const [p, h, s] of [[a, 0, along], [b, 0, along + len], [b, height, along + len], [a, height, along]] as const)
-          this.vertex(p.x, h, p.y, nx, 0, ny, c, s, h);
+        for (const [p, h, s] of [[a, -FOOTING, along], [b, -FOOTING, along + len], [b, height, along + len], [a, height, along]] as const)
+          this.vertex(p.x, floor + h, p.y, nx, 0, ny, c, s, h);
         this.index.push(v, v + 1, v + 2, v, v + 2, v + 3);
         along += len;
       });

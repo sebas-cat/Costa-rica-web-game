@@ -3,6 +3,7 @@
 Browser 3D map of downtown San José, Costa Rica. Real street layout, modelled landmarks, day/night cycle.
 Loop 1: blockout. Loop 2: landmark architecture and trees.
 Loop 3: facades, paving, road markings, streetlamps, photo-based landmark fronts.
+Loop 4: terrain, Blender-made landmarks, fewer draw calls.
 
 ```bash
 npm install
@@ -19,6 +20,7 @@ Vite, TypeScript and plain Three.js. No React: the UI is one small panel.
 
 ```text
 scripts/build_city.py     Real map data -> public/data/city.json
+scripts/blender/          Blender models -> public/models/*.glb
 public/data/city.json     Generated. Do not edit by hand
 src/data/landmarks.json   Landmark names, heights, colours, viewpoints. Edit this to tune landmarks
 src/geo.ts                Coordinate frame and data types
@@ -31,6 +33,17 @@ docs/SPATIAL_REFERENCE.md Coordinates, sources and confidence levels
 ```
 
 A landmark's height, colour and viewpoint apply on reload. Changing its `match` or `rect` needs a rerun of `scripts/build_city.py`.
+
+## Blender models
+
+Blender itself is not needed; its Python package is enough. It requires Python 3.13.
+
+```bash
+pip install bpy==5.3.1 && python scripts/blender/landmarks.py
+```
+
+To use a model made by hand, export it to `public/models/<landmark id>.glb`, name its materials `lit_*`, `roof_*` or
+`glass_*`, and add the id to `loadModels` in `src/main.ts` and `MODELS` in `src/world/landmarkModels.ts`.
 
 ## Data licence
 
