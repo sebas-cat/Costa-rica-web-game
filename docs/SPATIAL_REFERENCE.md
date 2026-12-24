@@ -117,8 +117,16 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Esquina gris, Avenida 4 | 165 | 181 | 35 x 37 | 9.93166, -84.07550 |
 | Tea Garden | 252 | 125 | 36 x 17 | 9.93217, -84.07470 |
 | Esquina norte de la plaza | 212 | 122 | 20 x 13 | 9.93220, -84.07507 |
-| Bulevar del Barrio Chino, Avenida 8 | 206 | 283 | 3 x 3 | 9.93074, -84.07512 |
-| Bulevar del Barrio Chino, Avenida 10 | 186 | 470 | 3 x 3 | 9.92905, -84.07530 |
+| Calle 9 junto al portal chino, lado este | 246 | 115 | 20 x 8 | 9.93226, -84.07476 |
+| Calle 9 junto al portal chino, lado oeste | 211 | 102 | 28 x 12 | 9.93237, -84.07508 |
+| Calle 9, Avenidas 6 a 8, lado este | 225 | 241 | 17 x 20 | 9.93112, -84.07495 |
+| Calle 9, Avenidas 6 a 8, lado oeste | 196 | 241 | 19 x 21 | 9.93113, -84.07521 |
+| Calle 9, Avenidas 8 a 10, lado este | 216 | 346 | 25 x 15 | 9.93017, -84.07503 |
+| Calle 9, Avenidas 8 a 10, lado oeste | 176 | 342 | 37 x 19 | 9.93021, -84.07540 |
+| Calle 9, Avenidas 10 a 12, lado este | 204 | 433 | 23 x 22 | 9.92939, -84.07514 |
+| Calle 9, Avenidas 10 a 12, lado oeste | 147 | 446 | 69 x 47 | 9.92927, -84.07566 |
+| Calle 9, Avenidas 12 a 14, lado este | 204 | 542 | 45 x 19 | 9.92840, -84.07514 |
+| Calle 9, Avenidas 12 a 14, lado oeste | 153 | 558 | 36 x 14 | 9.92826, -84.07561 |
 
 ## Layout
 
@@ -177,7 +185,8 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Lennon and Cerati statues | Poses from photos (ticosound.com, Infobae), at mapped points; Cerati's facing and base assumed | High / Medium |
 | Seating on the Plaza de las Artes | Types known (bench circles, rounded steps, steel benches); number and places approximate | **Low** |
 | Paving of Paseo de los Estudiantes and cycle path | Pattern and colours from photos; widths by rule, cycle route by eye across the plaza | Medium |
-| Shops along the Barrio Chino boulevard | Business names at mapped positions (may be out of date); sign boards, colours, fronts, tree and lamp spacing INVENTED | **Low** |
+| Concejo Municipal; Mr. Li, Banco Cathay, Mini Super El Bosque and Cinema 2000 blocks | Fronts from published photos (micostaricadeantano.com 1956, 2016, 2017, 2022; Grupo Nacion), details simplified. Cinema 2000 is reported demolished; shown boarded up | Medium |
+| All other fronts on Calle 9 from the gate to Avenida 14 | Outlines, some floor counts and business names mapped (names may be out of date). Fronts, colours, most heights, tree and lamp spacing INVENTED | **Low** |
 | Paving of Paseo de las Damas, fire hydrants | Paving pattern from photos, widths by rule. 53 hydrants mapped, 2 from photos | Medium |
 | Rooftop advert and painted walls | Advert invented; murals simplified | **Low** |
 | Biblioteca Nacional, its office wing, Edificio Sasso, Avenida 1 bars, Mocapan, Calle 19 mural corner, railway warehouses | Fronts from owner Street View screenshots (May 2024) on mapped outlines; order of the bars confirmed by mapped place names. Heights estimated, rear sides plain | High / Medium |

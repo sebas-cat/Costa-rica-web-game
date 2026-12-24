@@ -475,6 +475,11 @@ def main():
             g = rotate(box(x - w / 2, y - h / 2, x + w / 2, y + h / 2), -lm["rect"]["bearing"])
         elif "match" in lm:
             m = lm["match"]
+            if m["type"] == "row":  # several neighbouring buildings modelled as one
+                row = [max(((g, r) for g, r in geo["building"] if g.contains(Point(p))), key=lambda h: h[0].area) for p in m["at"]]
+                taken.update(r["id"] for _, r in row)
+                marks[lm["id"]], marks_geo[lm["id"]] = [q for g, _ in row for q in polys(g)], unary_union([g for g, _ in row])
+                continue
             hits = [(g, r) for g, r in geo[m["type"]] if (name(r) == m["name"] if "name" in m else g.contains(Point(m["at"])))]
             if not hits:
                 sys.exit(f"landmark not found in map data: {lm['id']}")
