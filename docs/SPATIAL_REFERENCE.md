@@ -127,6 +127,10 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Calle 9, Avenidas 10 a 12, lado oeste | 147 | 446 | 69 x 47 | 9.92927, -84.07566 |
 | Calle 9, Avenidas 12 a 14, lado este | 204 | 542 | 45 x 19 | 9.92840, -84.07514 |
 | Calle 9, Avenidas 12 a 14, lado oeste | 153 | 558 | 36 x 14 | 9.92826, -84.07561 |
+| Avenida 2, Calles 9 a 11, lado norte | 257 | 58 | 12 x 18 | 9.93278, -84.07466 |
+| Avenida 2, Calles 9 a 11, lado sur | 276 | 104 | 13 x 19 | 9.93236, -84.07448 |
+| Defensa Pública | 343 | 110 | 14 x 14 | 9.93231, -84.07387 |
+| Caja de ANDE | 385 | 53 | 86 x 73 | 9.93282, -84.07349 |
 
 ## Layout
 
@@ -185,7 +189,10 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Lennon and Cerati statues | Poses from photos (ticosound.com, Infobae), at mapped points; Cerati's facing and base assumed | High / Medium |
 | Seating on the Plaza de las Artes | Types known (bench circles, rounded steps, steel benches); number and places approximate | **Low** |
 | Paving of Paseo de los Estudiantes and cycle path | Pattern and colours from photos; widths by rule, cycle route by eye across the plaza | Medium |
-| Concejo Municipal; Mr. Li, Banco Cathay, Mini Super El Bosque and Cinema 2000 blocks | Fronts from published photos (micostaricadeantano.com 1956, 2016, 2017, 2022; Grupo Nacion), details simplified. Cinema 2000 is reported demolished; shown boarded up | Medium |
+| Concejo Municipal; Mr. Li, Banco Cathay, and Mini Super El Bosque blocks | Fronts from published photos (micostaricadeantano.com 1956, 2016, 2017, 2022; Grupo Nacion), details simplified. | Medium |
+| Panda building (Super Panda, Restaurante Panda, Cafe Panda) on the former Cinema 2000 lot, with its corner kiosk | Three photos supplied by the user. Storey heights estimated; rear, north side and depth of the roof terrace assumed; the kiosk's name is only partly legible | High / Medium |
+| Avenida 2 from Calle 9 to Calle 13: TeleDolar, blue corner shop, La Gran Fortuna, Grupo Mutual, white block with roof screen, Defensa Publica, Caja de ANDE | One street photo (Google Street View, December 2024) matched to mapped outlines; heights estimated from it. Fronts seen edge-on, so bay counts are approximate | Medium |
+| Evergreen, bb.q Chicken and Centro Mueblero on Avenida 2; avenue front of Caja de ANDE beyond its first bays | Names and outlines mapped, fronts INVENTED | **Low** |
 | All other fronts on Calle 9 from the gate to Avenida 14 | Outlines, some floor counts and business names mapped (names may be out of date). Fronts, colours, most heights, tree and lamp spacing INVENTED | **Low** |
 | Paving of Paseo de las Damas, fire hydrants | Paving pattern from photos, widths by rule. 53 hydrants mapped, 2 from photos | Medium |
 | Rooftop advert and painted walls | Advert invented; murals simplified | **Low** |

@@ -19,6 +19,7 @@ Loop 17: rail-yard steps and ramp, Paseo de las Damas paving, hydrants, Calle 17
 Loop 18: Paseo de los Estudiantes from the Barrio Chino gate to the Liceo: La Soledad, Plaza de las Artes, corner buildings, real paving, shop names at mapped positions.
 Loop 19: Plaza de las Artes with proper John Lennon and Gustavo Cerati statues and more seating.
 Loop 20: 61 individually modelled buildings along the Paseo de los Estudiantes, Barrio Chino gate to Avenida 14.
+Loop 21: the Panda building on the old Cinema 2000 lot, and Avenida 2 from Calle 9 to Caja de ANDE.
 Loop 9: Teatro Nacional rebuilt, Mercado and Melico enriched, high quality mode for fast graphics cards.
 
 ```bash
@@ -61,6 +62,7 @@ python scripts/blender/landmarks.py
 python scripts/blender/vehicles.py
 python scripts/blender/barrios.py
 python scripts/blender/paseo.py
+python scripts/blender/avenida2.py
 sh scripts/blender/shrink.sh
 ```
 

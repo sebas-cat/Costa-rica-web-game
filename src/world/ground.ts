@@ -67,6 +67,7 @@ const LAYERS: [keyof City['ground'], number, number, THREE.Material][] = [
   ['bandred', -56.9, 0xa06a5c, pavedMaterial(0.8, 0.22)],
   ['bandgrey', -56.8, 0x99988a, pavedMaterial(1.2, 0.18)],
   ['bandochre', -56.7, 0xc2a068, pavedMaterial(0.6, 0.22)],
+  ['drain', -56.65, 0x4a4c50, pavedMaterial(0.1, 0.6)],
   ['bikeedge', -54.6, 0x5fae5c, groundMaterial({ vertexColors: true })],
   ['bike', -54.5, 0x4a80c0, groundMaterial({ vertexColors: true })],
   ['damas', -55.5, 0xd2ccc0, pavedMaterial(0.85, 0, false, 0x8a4a3c)],

@@ -1674,9 +1674,10 @@ def mesh_fence(f, n, h, v=0.0, mat="lit_wire"):
             prism([(u - d * 0.5, v), (u - d * 0.5 + 0.03, v), (u + d * 0.5 + 0.03, v + h), (u + d * 0.5, v + h)][::d], 0.015, mat, lambda a, b, o: f(max(-n / 2, min(n / 2, a)), b, 0.03 + o))
 
 
-def parked(x, y, turn, paint):
+def parked(x, y, turn, paint, z=0.0):
     """Plain car for private yards."""
-    f = wall_frame(x, y, turn)
+    level = wall_frame(x, y, turn)
+    f = lambda a, b, o: level(a, b + z, o)
     fbox(f, 0, 0.3, 4.1, 0.6, -0.85, 1.7, paint, 0.1)
     prism([(-1.4, 0.88), (1.1, 0.88), (0.7, 1.42), (-1.1, 1.42)], 1.5, "roof_side", lambda a, b, o: f(a, b, o - 0.75))
     fbox(f, -0.2, 1.4, 1.75, 0.06, -0.72, 1.44, paint)
@@ -3265,7 +3266,7 @@ def esquite():
         k = round(n / 5.5)
         for q in range(k + 1):
             fbox(g, (q / k - 0.5) * (n - 0.6), -1, 0.7, 7.3, 0, 0.35, G)
-    signs = [("Bio-Sana", "lit_white", "lit_greenmural"), ("MINI SUPER", "lit_kidred", "lit_white"), ("READY PIZZA", "lit_blackpaint", "lit_white"), ("BRANDS 4 LESS", "lit_kidorange", "lit_white"), ("AirPak", "lit_cement", "lit_busblue"), ("ESQUITELANDIA", "lit_kidyellow", "lit_greenmural")]
+    signs = [("Bio-Sana", "lit_white", "lit_greenmural"), ("MINI SUPER WIN", "lit_kidred", "lit_white"), ("READY PIZZA", "lit_blackpaint", "lit_white"), ("BRANDS 4 LESS", "lit_kidorange", "lit_white"), ("AirPak", "lit_cement", "lit_busblue"), ("ESQUITELANDIA", "lit_kidyellow", "lit_greenmural")]
     for (text, fill, ink), u in zip(signs, spread(6, w)):
         shopfront(f, u, w / 6 - 0.5, text, fill, ink, 4.2)
         fbox(f, u, 3.1, w / 6 - 1, 1, 0.02, 0.06, "roof_side")

@@ -104,12 +104,16 @@
   {"id":"esquina-gris","name":"Esquina norte de la plaza","tier":2,"match":{"type":"building","at":[212,-122]},"height":12,"color":"#b1b0ba","eye":[233,-140]},
   {"id":"fila-0e","name":"Calle 9 junto al portal chino, lado este","tier":2,"match":{"type":"row","at":[[246,-115]]},"height":8,"color":"#d8d2c4","eye":[226.8,-117]},
   {"id":"fila-0w","name":"Calle 9 junto al portal chino, lado oeste","tier":2,"match":{"type":"row","at":[[211,-102],[214,-111],[213,-117]]},"height":8,"color":"#d8d2c4","eye":[233.7,-104]},
-  {"id":"fila-1e","name":"Calle 9, Avenidas 6 a 8, lado este","tier":2,"match":{"type":"row","at":[[225,-241],[226,-256],[232,-271],[231,-287],[230,-301]]},"height":8,"color":"#d8d2c4","eye":[207.9,-243]},
+  {"id":"fila-1e","name":"Calle 9, Avenidas 6 a 8, lado este","tier":2,"match":{"type":"row","at":[[225,-241],[226,-256],[232,-271],[231,-287],[230,-301],[222,-312],[232,-313]]},"height":8,"color":"#d8d2c4","eye":[207.9,-243]},
   {"id":"fila-1w","name":"Calle 9, Avenidas 6 a 8, lado oeste","tier":2,"match":{"type":"row","at":[[196,-240],[180,-253],[179,-265],[178,-282],[181,-294],[180,-301.5],[188,-315]]},"height":8,"color":"#d8d2c4","eye":[213.0,-242]},
   {"id":"fila-2e","name":"Calle 9, Avenidas 8 a 10, lado este","tier":2,"match":{"type":"row","at":[[217,-346],[221,-357],[221,-364.5],[218,-371],[219,-382],[218,-401]]},"height":8,"color":"#d8d2c4","eye":[196.1,-348]},
   {"id":"fila-2w","name":"Calle 9, Avenidas 8 a 10, lado oeste","tier":2,"match":{"type":"row","at":[[176,-342],[168,-364],[167,-384],[172,-397],[171,-405]]},"height":8,"color":"#d8d2c4","eye":[201.5,-344]},
   {"id":"fila-3e","name":"Calle 9, Avenidas 10 a 12, lado este","tier":2,"match":{"type":"row","at":[[204,-433],[216,-449],[211,-473],[198,-495],[201,-507],[200,-520]]},"height":8,"color":"#d8d2c4","eye":[186.8,-435]},
   {"id":"fila-3w","name":"Calle 9, Avenidas 10 a 12, lado oeste","tier":2,"match":{"type":"row","at":[[170,-435],[160,-448],[159,-456],[158,-464.5],[158,-473],[157,-485],[156,-493],[162,-499],[165,-511]]},"height":8,"color":"#d8d2c4","eye":[191.6,-437]},
   {"id":"fila-4e","name":"Calle 9, Avenidas 12 a 14, lado este","tier":2,"match":{"type":"row","at":[[205,-542],[203,-556],[202,-567],[201,-574],[197,-580],[195,-587],[182,-600],[190,-613],[206,-646]]},"height":8,"color":"#d8d2c4","eye":[175.9,-544]},
-  {"id":"fila-4w","name":"Calle 9, Avenidas 12 a 14, lado oeste","tier":2,"match":{"type":"row","at":[[149,-555],[160,-562],[153,-568],[160,-576],[151,-587],[151,-596],[162,-609],[145,-635],[136,-650],[131,-670]]},"height":8,"color":"#d8d2c4","eye":[179.5,-557]}
+  {"id":"fila-4w","name":"Calle 9, Avenidas 12 a 14, lado oeste","tier":2,"match":{"type":"row","at":[[149,-555],[160,-562],[153,-568],[160,-576],[151,-587],[151,-596],[162,-609],[145,-635],[136,-650],[131,-670]]},"height":8,"color":"#d8d2c4","eye":[179.5,-557]},
+  {"id":"fila-av2n","name":"Avenida 2, Calles 9 a 11, lado norte","tier":2,"match":{"type":"row","at":[[257,-58],[282,-61],[297,-62],[310,-65]]},"height":9,"color":"#d8d2c4","eye":[285,-82]},
+  {"id":"fila-av2s","name":"Avenida 2, Calles 9 a 11, lado sur","tier":2,"match":{"type":"row","at":[[276,-104],[291,-106],[314,-109]]},"height":10,"color":"#d8d2c4","eye":[272,-80]},
+  {"id":"fila-av2t","name":"Defensa Pública","tier":2,"match":{"type":"row","at":[[343,-110],[356,-111]]},"height":30,"color":"#d8d2c4","eye":[341,-88]},
+  {"id":"fila-ande","name":"Caja de ANDE","tier":2,"match":{"type":"row","at":[[384,-66]]},"height":23,"color":"#d8d2c4","eye":[327,-91]}
 ]

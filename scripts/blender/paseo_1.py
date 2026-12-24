@@ -1,15 +1,16 @@
 """Paseo de los Estudiantes, part 1: beside the Chinese gate, and Calle 9 between Avenidas 6 and 8.
 
 From 2017 photos at micostaricadeantano.com (img_4885, img_4886): Mr. Li, the green building and its low neighbours, Banco Cathay,
-the coral balconies, the bare concrete building. From a La Nacion photo: Cinema 2000 boarded up before its demolition, and the red
-mansard next door. The other fronts are invented around the mapped business names.
+the coral balconies, the bare concrete building. From the user's photos: the Panda building on the old Cinema 2000 lot. From a
+La Nacion photo: the red mansard next door. The other fronts are invented around the mapped business names.
 """
 import math
 
-from barrios import COLORS, bars, box, disc, export, fbox, lathe, lettering, prism, shutter, spread, tag
+from barrios import COLORS, ball, bars, box, disc, export, fbox, lathe, lettering, parked, prism, shutter, spread, tag
 from paseo import lots
 
 COLORS.update({
+    "lit_p1panda": 0xA3A5AD, "lit_p1pandadark": 0x6C6F78, "glass_p1green": 0x5FA57C, "lit_p1railglass": 0xA9CEC3, "lit_p1violet": 0xB9A3D6, "lit_p1sweet": 0x86BCD2, "lit_p1fence": 0x4B628C,
     "lit_p1bank": 0xAEB4BD, "lit_p1bankdark": 0x7C8187, "lit_p1coral": 0xC9847C, "lit_p1balcony": 0x9C5148, "lit_p1lime": 0x90B46C, "sheet_p1green": 0x4E8A4C,
     "lit_p1orange": 0xC4694A, "lit_p1signred": 0xA8443F, "lit_p1sheet": 0x9AA0A6, "lit_p1signcream": 0xDDD5A6, "sheet_p1maroon": 0x84484A, "lit_p1beige": 0xD9C6A2,
     "sheet_p1roof": 0xA2655C, "lit_p1tarp": 0xE4E1DA, "lit_p1net": 0x4F9478, "sheet_p1galv": 0xA3A8AB, "sheet_p1red": 0x8C4038, "sheet_p1yellow": 0xC99C58,
@@ -359,32 +360,134 @@ def licha(lot):
     back(lot, 1.3, 4.5)
 
 
-def cinema(lot):
-    """The old cinema as La Nacion showed it: a tall blank box hung with a white tarpaulin and green netting over patched sheets."""
+def bear(f, u, v, o, s=1.0):
+    """Sitting panda figure."""
+    for du, dv, do, r, mat in ((0, 0.45, 0, 0.42, WHITE), (0, 1.02, 0.05, 0.31, WHITE), (-0.24, 1.3, 0, 0.11, "roof_side"), (0.24, 1.3, 0, 0.11, "roof_side"),
+                               (-0.12, 1.06, 0.29, 0.07, "roof_side"), (0.12, 1.06, 0.29, 0.07, "roof_side"), (-0.36, 0.6, 0.12, 0.17, "roof_side"),
+                               (0.36, 0.6, 0.12, 0.17, "roof_side"), (-0.25, 0.16, 0.3, 0.19, "roof_side"), (0.25, 0.16, 0.3, 0.19, "roof_side")):
+        ball(f(u + du * s, v + dv * s, o + do * s), r * s, mat, 1, 8)
+
+
+def panda(lot):
+    """Panda building on the old Cinema 2000 lot, from three photos: supermarket below, restaurant behind a glass balcony, green glass box, rooftop cafe."""
     f, w = lot.f, lot.w
-    lot.block(8, "lit_p1stain")
-    lot.block(8.1, "sheet_rust", 8)
-    fbox(f, 0, 7.8, w, 0.45, -0.1, 0.35, "sheet_p1galv")
-    x = -w / 2
-    for m, mat in ((0.8, "yellow"), (0.9, "maroon"), (2.4, "red"), (3.5, "galv"), (1.2, "red"), (1.7, "yellow"), (w - 10.5, "galv")):
-        wave(f, x + m / 2, -0.4, m, 3.2 if x < 0.2 else 3.3, 0.06, 0.2, 0.05, "sheet_p1" + mat)
-        x += m
-    wave(f, -w / 4 - 0.1, 2.15, w / 2 - 0.2, 5.6, 0.2, 1.25, 0.1, "lit_p1tarp")
-    wave(f, w / 4 - 0.1, 2.75, w / 2 + 0.1, 5, 0.18, 0.95, 0.07, "lit_p1net")
-    wave(f, 1.45, 2.55, 2.6, 0.9, 0.29, 0.5, 0.1, "lit_p1net")
-    for p, q in ((3.2, 6.3), (0.6, 5.4)):
-        disc(f, p, q, 0.13, 0.26, 0.02, "roof_side", 7)
-    fbox(f, 3.9, 3, 0.35, 0.25, 0.27, 0.02, WHITE)
-    x, y, z = f(-2.2, 8, -3)
-    lathe(x, y, z, [(0.03, 0), (0.03, 2)], IRON, 5)
-    for q in (1.4, 1.65, 1.9):
-        box(x, y, z + q, 1.1 - q * 0.3, 0.03, 0.03, IRON)
+    G, D, GREEN, PANE = "lit_p1panda", "lit_p1pandadark", "glass_p1green", "lit_p1railglass"
+    left, right = -w / 2, w / 2
+    lot.block(11.9, G)
+    # Street level: stair to the restaurant, then the supermarket.
+    fbox(f, left + 1.15, 0, 1.5, 3.6, 0.02, 0.2, WHITE)
+    fbox(f, left + 1.15, 1.3, 1.1, 2, 0.22, 0.03, "lit_p1stain")
+    fbox(f, left + 2.05, 0, 0.3, 3.6, 0.02, 0.26, "lit_p1violet")
+    fbox(f, left + 3.35, 0, 2.3, 3.6, 0.02, 0.04, WHITE)
+    for q in range(8):
+        fbox(f, left + 3.1, q * 0.24, 1.7, 0.24, 0.06, 0.66 - q * 0.08, ("lit_p1dark", "lit_p1balcony")[q % 2])
+    fbox(f, left + 3.35, 3.35, 1.9, 0.12, 0.06, 0.5, "glass_blue")
+    fbox(f, left + 3.35, -0.1, 2, 0.14, 0.75, 1.2, RED)
+    fbox(f, left + 4.75, 0, 0.5, 3.6, 0.02, 0.3, "lit_plankbrown")
+    fbox(f, left + 6.4, 0, 2.8, 3.5, 0.02, 0.04, "roof_side")
+    for q in range(4):
+        fbox(f, left + 6.4, 2.75 + q * 0.18, 2.3 - q * 0.3, 0.04, 0.06, 0.02, "glass_globe")
+    fbox(f, left + 8.3, 0, 0.9, 3.6, 0.02, 0.34, WHITE)
+    c = left + 11.2
+    glazed(f, c, 0.05, 4.7, 3.5, 3, D, 1)
+    for r in range(5):
+        for q in range(12):
+            disc(f, c - 2.05 + q * 0.373, 1.15 + r * 0.42, 0.13, 0.07, 0.03, (WHITE, WHITE, "lit_p1lime")[(q + r) % 3], 6)
+    for q in range(6):
+        fbox(f, c - 1.9 + q * 0.76, 0.12, 0.66, 0.7, 0.08, 0.04, ("sheet_p1green", RED, "lit_p1lime")[q % 3])
+    fbox(f, right - 1.15, 0, 0.9, 2.7, 0.02, 0.05, "roof_side")
+    fbox(f, right - 0.4, 0, 0.5, 3.6, 0.02, 0.3, WHITE)
+    # Sign band carrying the balcony.
+    fbox(f, 0, 3.6, w, 1.4, 0, 1.5, D)
+    lettering(f, "Restaurante Panda", left + 2.9, 4.1, 1.5, 0.55, "glass_globe")
+    disc(f, left + 6.15, 4.3, 0.45, 1.52, 0.04, WHITE, 14)
+    for a, b, r in ((-0.33, 0.33, 0.16), (0.33, 0.33, 0.16), (-0.16, 0.05, 0.11), (0.16, 0.05, 0.11), (0, -0.16, 0.06)):
+        disc(f, left + 6.15 + a, 4.3 + b, r, 1.58, 0.03, "roof_side", 8)
+    lettering(f, "熊猫超市", left + 8.75, 3.98, 1.5, 0.95, "glass_globe")
+    lettering(f, "SUPER PANDA", left + 12.7, 4.08, 1.5, 0.52, "glass_globe")
+    glazed(f, 0, 5, w - 1, 3.2, 7, D, 1)
+    fbox(f, 0, 6.75, w * 0.66, 1.15, 0.12, 0.1, "roof_side")
+    disc(f, -w * 0.25, 7.32, 0.5, 0.22, 0.05, WHITE, 14)
+    disc(f, -w * 0.25 + 0.12, 7.25, 0.24, 0.28, 0.03, RED, 8)
+    lettering(f, "熊猫餐厅", 0.7, 6.97, 0.22, 1, "glass_globe")
+    railing = lambda g, u, v, n, o: [fbox(g, u, v, n, 1, o, 0.05, PANE), fbox(g, u, v + 1, n, 0.06, o - 0.02, 0.09, "sheet_p1galv")] + [
+        fbox(g, u + d, v, 0.06, 1, o - 0.06, 0.05, "sheet_p1galv") for d in spread(round(n / 1.6), n)]
+    railing(f, 0, 5, w - 0.1, 1.4)
+    for d in (left + 1, right - 1):
+        bear(f, d, 5, 0.85)
+    # Glass box above, then the open terrace under a rising pergola.
+    fbox(f, 0, 8.2, w, 0.6, 0, 2, G)
+    for d in spread(8, w):
+        disc(lambda a, b, o: f(d + a, 8.19 - o, 1 + b), 0, 0, 0.1, 0, 0.02, "glass_globe", 6)
+    fbox(f, 0, 8.8, w - 0.1, 2.9, 0, 1.9, GREEN)
+    for q in range(9):
+        fbox(f, (q / 8 - 0.5) * (w - 0.2), 8.8, 0.06, 2.9, 1.9, 0.04, PANE)
+    fbox(f, 0, 11.6, w, 0.45, 0, 2, G)
+    railing(f, 0, 12.05, w - 0.1, 1.85)
+    deep = 15
+    fbox(f, 0, 11.9, w - 1, 2.9, 1.2 - lot.d, lot.d - 1.2 - deep, G)
+    glazed(lambda a, b, o: f(a, b, o - deep), 0, 11.95, w - 1.6, 2.6, 6, IRON, 1)
+    slope = lambda o: 14.85 + (o + deep) * 0.075
+    prism([(-deep, slope(-deep)), (2, slope(2)), (2, slope(2) + 0.1), (-deep, slope(-deep) + 0.1)], w + 0.6, PANE, lambda a, b, o: f(o - w / 2 - 0.3, b, a))
+    for q in range(6):
+        d = (q / 5 - 0.5) * (w + 0.3)
+        prism([(-deep, slope(-deep) - 0.3), (2, slope(2) - 0.3), (2, slope(2) - 0.02), (-deep, slope(-deep) - 0.02)], 0.12, IRON, lambda a, b, o: f(d - 0.06 + o, b, a))
+    for q in range(7):
+        o = -deep + 0.2 + q * 2.75
+        fbox(f, 0, slope(o) - 0.22, w + 0.4, 0.14, o, 0.1, IRON)
+        if q % 2 == 0:
+            for d in (left + 0.4, right - 0.4):
+                fbox(f, d, 11.9, 0.22, slope(o) - 12.1, o, 0.22, IRON)
+    fbox(f, 0, slope(2) + 0.1, w + 0.4, 0.8, 1.9, 0.05, PANE)
+    for side in (-1, 1):
+        for g, n in faces(lot, side, shortest=20):
+            u = side * -(n / 2 - deep / 2)
+            for v, h, mat in ((3.6, 1.4, D), (8.2, 0.6, G), (11.6, 0.45, G)):
+                fbox(g, side * -(n / 2 - 1.2), v, 2.4, h, 0, 0.12, mat)
+            railing(g, u, 11.95, deep, 0.02)
+            if side < 0:
+                continue
+            glazed(g, -n / 2 + 10, 5.7, 4, 1.8, 2, WHITE, 1)
+            glazed(g, -n / 2 + 1.1, 8.9, 1.9, 2.5, 1, G, 1)
+            for q in range(4):
+                fbox(g, -n / 2 + 6.5 + q * 6.6, 8.9, 5, 2.2, 0.02, 0.05, GREEN)
+                for d in range(9):
+                    fbox(g, -n / 2 + 4.3 + q * 6.6 + d * 0.55, 8.9, 0.05, 2.2, 0.07, 0.03, "sheet_p1green")
+            fbox(g, -n / 2 + 6.5, 13.9, 7.5, 1, 0.02, 0.1, D)
+            lettering(g, "Café Panda", -n / 2 + 6.5, 14.12, 0.12, 0.95, "glass_globe")
+    back(lot, 1.3, 5.6, 9)
+
+
+def kiosk(lot):
+    """Sweet stall under a blue board on the south corner, and the grey shuttered ground floor beside the car park."""
+    f, w = lot.f, lot.w
+    lot.block(3.5, "lit_p1stain")
+    lot.block(4.6, "lit_p1panda", 3.5)
+    fbox(f, 0.2, 0, w - 0.8, 2.6, 0.02, 0.05, "lit_p1balcony")
+    fbox(f, 0.2, 0, w - 1.2, 1, 0.07, 0.45, "lit_p1signred")
+    fbox(f, 0.9, 1, 0.7, 0.8, 0.12, 0.35, WHITE)
+    disc(f, 0.9, 1.45, 0.2, 0.47, 0.03, "lit_p1rain", 10)
+    disc(f, -0.6, 2.1, 0.25, 0.07, 0.25, GOLD, 8)
+    board(f, 0, 2.75, w, 1, "Sweet", "lit_p1sweet", RED, 0.02, 0.35)
     for g, n in faces(lot, 1, shortest=8):
-        for q in range(8):
-            fbox(g, (q / 7 - 0.5) * (n - 0.5), -1, 0.4, 9, 0, 0.16, "lit_p1bare")
-        for u, m in ((-9, 3.5), (3, 4.2)):
-            fbox(g, u, 3.2, m, 3.4, 0, 0.04, "lit_p1bare")
-        tag(g, -n / 2 + 4.6, 0.6, 2.6, 0.9, "lit_p1teal", "lit_p1dark", 0.04, 3)
+        fbox(g, -n / 2 + 1.6, 2.75, 3.2, 1, 0.02, 0.2, "lit_p1sweet")
+        for q in (0, 1):
+            shutter(g, -n / 2 + 6.4 + q * 5.6, 0, 5.2, 2.7)
+        for q in range(9):
+            fbox(g, -n / 2 + 4 + q * 1.35, 0, 0.09, 2.4, 0.6, 0.09, "lit_p1fence")
+        for v in (0.1, 2.3):
+            fbox(g, -n / 2 + 9.4, v, 10.9, 0.07, 0.62, 0.05, "lit_p1fence")
+    for x, y, paint in ((219.5, -317, "lit_p1dark"), (225.5, -317.3, "lit_p1stain")):
+        a, b = lot.loc(x, y)
+        parked(a, b, lot.turn + 90, paint, lot.rise(a, b))
+
+
+def store(lot):
+    """Low rear store behind the kiosk."""
+    lot.block(3.5, "lit_p1stain")
+    lot.block(4.6, "lit_p1panda", 3.5)
+    for g, n in faces(lot, 1):
+        shutter(g, 0, 0, n - 1.2, 2.7)
 
 
 def concreto(lot):
@@ -608,7 +711,7 @@ def baiji(lot):
 
 
 def build():
-    for key, fronts in (("fila-0e", (mrli,)), ("fila-0w", (samuelito, licras, orange)), ("fila-1e", (cathay, hotpot, bosque, licha, cinema)),
+    for key, fronts in (("fila-0e", (mrli,)), ("fila-0w", (samuelito, licras, orange)), ("fila-1e", (cathay, hotpot, bosque, licha, panda, kiosk, store)),
                         ("fila-1w", (concreto, zaguan, lourdes, jerusalen, adobe, bodega, baiji))):
         for lot, front in zip(lots(key), fronts, strict=True):
             front(lot)

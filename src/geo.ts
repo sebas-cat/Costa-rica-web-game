@@ -15,7 +15,7 @@ export type Ring = number[];
 export type Polygon = Ring[];
 
 export interface City {
-  ground: Record<'sidewalk' | 'park' | 'plaza' | 'pedestrian' | 'road' | 'beds' | 'kerbs' | 'rail' | 'water' | 'pitch' | 'track' | 'hedges' | 'damas' | 'pavers' | 'bandred' | 'bandgrey' | 'bandochre' | 'bike' | 'bikeedge', Polygon[]>;
+  ground: Record<'sidewalk' | 'park' | 'plaza' | 'pedestrian' | 'road' | 'beds' | 'kerbs' | 'rail' | 'water' | 'pitch' | 'track' | 'hedges' | 'damas' | 'pavers' | 'bandred' | 'bandgrey' | 'bandochre' | 'drain' | 'bike' | 'bikeedge', Polygon[]>;
   /** [height in decimetres, outer, ...holes] */
   buildings: [number, ...Ring[]][];
   landmarks: Record<string, Polygon[]>;

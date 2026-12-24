@@ -550,7 +550,7 @@ def main():
     paseo = [g for g, r in geo["segment"] if r["class"] == "pedestrian" and "Paseo de los Estudiantes" in name(r)][0]
     cycle = LineString([(122, -153), (184, -161), (190, -178), (204, -189), (221, -194), (234, -191), (327, -202)])
     bands = {"pavers": unary_union([g for g, r in geo["land_use"] if name(r) in ("Plaza de las Artes", "Plazoleta La Soledad")] + [Polygon([(227, -133), (247, -136), (253, -192), (218, -194)])]),
-             "bandred": paseo.buffer(6.4), "bandgrey": paseo.buffer(3.9), "bandochre": paseo.buffer(3.1).difference(paseo.buffer(0.35)),
+             "bandred": paseo.buffer(6.4), "bandgrey": paseo.buffer(3.9), "bandochre": paseo.buffer(3.1).difference(paseo.buffer(0.35)), "drain": paseo.buffer(0.17),
              "bikeedge": cycle.buffer(1.7).difference(cycle.buffer(1.2)), "bike": cycle.buffer(1.2)}
     # Trees, benches and lamps along it. Their spacing is INVENTED.
     paseo_trees, walls = [], shapely.STRtree(solid)
@@ -577,6 +577,7 @@ def main():
         **street, "curbs": kerb_lines(segments, street["zebras"], unary_union(ped)), "poles": utility_poles(segments, solid, paved), "looks": looks, "rails": rail_lines,
         **trees(geo, marks_geo, landmarks, unary_union(road), paved, solid, beds, palms, unary_union([lake, of("land_use", "pitch", "track", "plaza")]).buffer(3)), "horizon": horizon(), "terrain": terrain(marks_geo)}
     city["trees"] += paseo_trees + [[199, -157, 15], [193, -146, 9], [196, -186, 7], [189, -180, 6]]  # the plaza's big guanacaste and its neighbours
+    city["trees"] += [[266, -71.5, 6.5], [273.5, -72.4, 7], [284.5, -73.6, 7.5]]  # north side of Avenida 2, from a photo
     out = ROOT / "public/data/city.json"
     out.write_text(json.dumps(city, separators=(",", ":"), ensure_ascii=False))
     print(dict(stats), {k: len(v) for k, v in city.items()}, f"{out.stat().st_size / 1e6:.2f} MB")
