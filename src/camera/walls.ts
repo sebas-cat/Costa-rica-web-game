@@ -1,9 +1,10 @@
-import type { City, Landmark } from '../geo.ts';
+import type { City, Landmark, Ring } from '../geo.ts';
+import { Terrain } from '../world/terrain.ts';
 
 const CELL = 40;
 const BODY = 0.4; // metres from the walker's centre to a wall
 // Open structures the walker may enter: canopies, colonnades, gates and steps.
-const OPEN = ['primavera', 'templo', 'barrio-chino', 'cenac-portal', 'calle17', 'anden', 'aros', 'plaza-artes'];
+const OPEN = ['primavera', 'templo', 'barrio-chino', 'cenac-portal', 'calle17', 'anden', 'aros', 'plaza-artes', 'esfera'];
 
 type Wall = [number, number, number, number];
 type Point = [number, number];
@@ -14,7 +15,12 @@ export class Walls {
   /** The sunken forecourt of the Museo del Oro: corner, unit vector west from Calle 5, unit vector along it, sizes. */
   private pit?: { origin: Point; inward: Point; length: number; width: number; depth: number };
 
+  private terraces: City['terraces'];
+  private terrain: Terrain;
+
   constructor(city: City, landmarks: Landmark[]) {
+    this.terraces = city.terraces;
+    this.terrain = new Terrain(city.terrain);
     for (const [, ...rings] of city.buildings) rings.forEach((r) => this.ring(r));
     for (const l of landmarks) {
       const polys = city.landmarks[l.id];
@@ -37,8 +43,10 @@ export class Walls {
     return p;
   }
 
-  /** How far the ground drops below the terrain here. */
+  /** How far the ground drops below the terrain here; negative on terraces above it. */
   drop(e: number, n: number) {
+    const terrace = this.terraces.find(([, , outer, ...holes]) => within(outer, e, n) && !holes.some((h) => within(h, e, n)));
+    if (terrace) return this.terrain.height(e, n) - terrace[1] / 100;
     if (!this.pit) return 0;
     const { origin, inward, length, width, depth } = this.pit;
     const [x, y] = [e - origin[0], n - origin[1]];
@@ -82,6 +90,15 @@ export class Walls {
   private near([e, n]: Point) {
     return this.cells.get(`${Math.floor(e / CELL)},${Math.floor(n / CELL)}`) ?? [];
   }
+}
+
+function within(r: Ring, e: number, n: number) {
+  let inside = false;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    const [x0, y0, x1, y1] = [r[i] / 10, r[i + 1] / 10, r[j] / 10, r[j + 1] / 10];
+    if (y0 > n !== y1 > n && e < ((x1 - x0) * (n - y0)) / (y1 - y0) + x0) inside = !inside;
+  }
+  return inside;
 }
 
 function push(p: Point, [x0, y0, x1, y1]: Wall) {

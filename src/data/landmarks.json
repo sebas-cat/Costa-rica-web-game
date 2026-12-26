@@ -115,5 +115,10 @@
   {"id":"fila-av2n","name":"Avenida 2, Calles 9 a 11, lado norte","tier":2,"match":{"type":"row","at":[[257,-58],[282,-61],[297,-62],[310,-65]]},"height":9,"color":"#d8d2c4","eye":[285,-82]},
   {"id":"fila-av2s","name":"Avenida 2, Calles 9 a 11, lado sur","tier":2,"match":{"type":"row","at":[[276,-104],[291,-106],[314,-109]]},"height":10,"color":"#d8d2c4","eye":[272,-80]},
   {"id":"fila-av2t","name":"Defensa Pública","tier":2,"match":{"type":"row","at":[[343,-110],[356,-111]]},"height":30,"color":"#d8d2c4","eye":[341,-88]},
-  {"id":"fila-ande","name":"Caja de ANDE","tier":2,"match":{"type":"row","at":[[384,-66]]},"height":23,"color":"#d8d2c4","eye":[327,-91]}
+  {"id":"fila-ande","name":"Caja de ANDE","tier":2,"match":{"type":"row","at":[[384,-66]]},"height":23,"color":"#d8d2c4","eye":[327,-91]},
+  {"id":"plaza-democracia","name":"Plaza de la Democracia","tier":1,"match":{"type":"land_use","name":"Plaza de la Democracia y de la Abolición del Ejército"},"color":"#b5a896","eye":[509,-47]},
+  {"id":"esfera","name":"Esfera del Museo Nacional","tier":2,"rect":{"center":[547,-81],"size":[8,8],"bearing":0},"height":8,"color":"#a8abae","eye":[531,-72]},
+  {"id":"figueres","name":"Monumento a José Figueres Ferrer","tier":2,"rect":{"center":[555.5,-37],"size":[4,12],"bearing":0},"height":4,"color":"#e8e6e0","eye":[546,-31]},
+  {"id":"fila-av2e","name":"Avenida 2, Calles 13 a 15, lado sur","tier":2,"match":{"type":"row","at":[[428,-123],[475,-123],[529,-137],[543,-139]]},"height":8,"color":"#d8d2c4","eye":[533,-109]},
+  {"id":"fila-av2f","name":"Avenida 2 y Calle 13","tier":2,"match":{"type":"row","at":[[438,-78],[447,-89]]},"height":7,"color":"#d8d2c4","eye":[444,-101]}
 ]

@@ -150,10 +150,59 @@ def terrain(marks_geo):
             out[j, i] += w * level
             weight[j, i] += w
     h = (h * 0.05 + out) / (0.05 + weight)
+    # The museum's level ends at the plaza's upper edge; the plaza steps down from there.
+    for n, level in ((0, DEMOCRACIA_FOOT), (-50, DEMOCRACIA_FOOT), (-100, DEMOCRACIA_FOOT), (-150, -2)):
+        h[(n - y0) // step, (500 - x0) // step] = level
     for j in range(ny):
         for i in range(nx):
             h[j, i] = -60 + (h[j, i] + 60) * min(1, min(i, j, nx - 1 - i, ny - 1 - j) / 8)
     return {"x0": x0, "y0": y0, "step": step, "nx": nx, "ny": ny, "h": [round(v * 10) for v in h.ravel()]}
+
+
+# Plaza de la Democracia, laid out from the National Museum's panorama photo. Metres relative to the origin, like the terrain.
+DEMOCRACIA = Polygon([(498, -4), (493, -98), (552, -103), (553, -4)])
+DEMOCRACIA_FOOT, DEMOCRACIA_TOP = -2.6, 0.4
+
+
+def democracia():
+    """Flat pieces covering the plaza without overlaps: [kind, level in metres, polygon]."""
+    foot, top = DEMOCRACIA_FOOT, DEMOCRACIA_TOP
+    far = 200
+    pieces = []
+
+    def lay(kind, level, shape):
+        shape = shape.intersection(DEMOCRACIA)
+        for p in pieces:
+            p[2] = p[2].difference(shape)
+        pieces.append([kind, level, shape])
+
+    lay("pave", foot - 0.33, DEMOCRACIA)
+    lay("pave", foot - 0.17, Polygon([(498.6, 0), (493.6, -98), (560, -110), (560, 0)]))
+    lay("pave", foot, Polygon([(499.2, 0), (494.2, -98), (560, -110), (560, 0)]))
+    # Three flights of six steps, turning southeast at their southern end.
+    rise = (top - foot) / 18
+    for k in range(18):
+        x = 517.5 + (0, 7.5, 15)[k // 6] + k % 6 * 0.9
+        c = 0.788 * 517.5 - 0.616 * 66 + x - 517.5
+        slope = lambda n: (c - 0.616 * n) / 0.788
+        bend = (c - 0.788 * x) / 0.616
+        lay("pave", foot + rise * (k + 1), Polygon([(x, -43), (x, bend), (slope(-far), -far), (900, -far), (900, -43)]))
+    # Amphitheatre round the stage, its tiers running on to the west as stepped platforms.
+    cx, cy, stage = 530, -28, foot + rise * 4
+    for k in range(4):
+        lay("pave", foot + rise * (k + 1), Polygon([(517.6 + k * 0.45, -39), (517.6 + k * 0.45, 0), (560, 0), (560, -39)]))
+    lay("brick", stage, Point(cx, cy).buffer(4.7))
+    for k in range(7):
+        r = 10 + k * 1.25
+        inner = unary_union([Point(cx, cy).buffer(r, 24), box(400, -far, cx, cy + r), Polygon([(cx, cy), (cx + far, cy - far * 0.5), (cx + far, -far), (cx, -far)])])
+        lay("pave", stage + (top - stage) * (k + 1) / 7, box(508.6 + 3.6 * k, -far, 560, 0).difference(inner))
+    lay("pave", top, box(549, -43, 560, 0))
+    # Planted beds, the play area, and the bed carrying the glass sphere.
+    lay("bed", stage + 0.35, Polygon([(504, -31), (517, -35.5), (541, -36.5), (544, -43), (513, -43), (504, -38)]))
+    lay("gravel", foot + 0.02, Polygon([(505, -79), (521, -80), (528, -90), (530, -96), (507, -94)]))
+    lay("bed", foot + 0.9, Polygon([(534, -92), (552, -88), (552, -103), (535, -101)]))
+    lay("bed", top + 0.02, Point(547, -81).buffer(5.6, 6))
+    return [[kind, level, p] for kind, level, shape in pieces for p in getattr(shape, "geoms", [shape]) if p.geom_type == "Polygon" and p.area > 0.05]
 
 
 def horizon():
@@ -489,6 +538,8 @@ def main():
             continue
         marks[lm["id"]], marks_geo[lm["id"]] = polys(g), g
 
+    apron = marks_geo["plaza-democracia"].difference(DEMOCRACIA)
+    marks["plaza-democracia"], marks_geo["plaza-democracia"] = polys(DEMOCRACIA), DEMOCRACIA
     parks = [g for g, r in geo["land_use"] if r["class"] in ("park", "garden", "grass") and r["id"] not in taken]
     plazas = [g for g, r in geo["land_use"] if r["class"] == "plaza" and r["id"] not in taken]
     # Aerial-image detectors mistake paving, statues and buses for roofs, so ML-only footprints lose to mapped open space and streets.
@@ -510,7 +561,7 @@ def main():
             looks[len(buildings)] = {k: v for k, v in look.items() if k in ("wall", "roof", "dado", "fascia")}
         buildings += [[round((look["height"] if look else height(r, g.area)) * 10), *p] for p in polys(g)]
 
-    road, walk, ped, named, central = [], [], [], defaultdict(list), []
+    road, walk, ped, named, central = [], [], [apron], defaultdict(list), []
     for g, r in geo["segment"]:
         if r["subtype"] != "road":
             continue
@@ -578,6 +629,15 @@ def main():
         **trees(geo, marks_geo, landmarks, unary_union(road), paved, solid, beds, palms, unary_union([lake, of("land_use", "pitch", "track", "plaza")]).buffer(3)), "horizon": horizon(), "terrain": terrain(marks_geo)}
     city["trees"] += paseo_trees + [[199, -157, 15], [193, -146, 9], [196, -186, 7], [189, -180, 6]]  # the plaza's big guanacaste and its neighbours
     city["trees"] += [[266, -71.5, 6.5], [273.5, -72.4, 7], [284.5, -73.6, 7.5]]  # north side of Avenida 2, from a photo
+    # Plaza de la Democracia: only keep trees and lamps where the terraces meet the terrain they stand on. Added trees follow the photo.
+    terraces = democracia()
+    city["terraces"] = [[kind, round(level * 100), *ring] for kind, level, p in terraces for ring in polys(p)]
+    city["trees"] = [t for t in city["trees"] if not DEMOCRACIA.contains(Point(t[:2]))] + [
+        [524, -38.5, 11], [531.5, -40.5, 9], [514, -37, 7], [541, -95, 9], [548.5, -95.5, 10], [517, 0.5, 11], [530, 1.5, 12], [543.5, 1, 12]]
+    slope = lambda x: DEMOCRACIA_FOOT + (DEMOCRACIA_TOP - DEMOCRACIA_FOOT) * (x - 500) / 50
+    level = lambda q: next((v for _, v, p in terraces if p.contains(Point(q))), None)
+    city["lamps"] = [q for q in city["lamps"] + [[502, -50], [501, -74], [532, -58], [547, -60], [548, -24], [548, -10]]
+                     if level(q) is None or abs(level(q) - slope(q[0])) < 0.25]
     out = ROOT / "public/data/city.json"
     out.write_text(json.dumps(city, separators=(",", ":"), ensure_ascii=False))
     print(dict(stats), {k: len(v) for k, v in city.items()}, f"{out.stat().st_size / 1e6:.2f} MB")

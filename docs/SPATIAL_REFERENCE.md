@@ -131,6 +131,11 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Avenida 2, Calles 9 a 11, lado sur | 276 | 104 | 13 x 19 | 9.93236, -84.07448 |
 | Defensa Pública | 343 | 110 | 14 x 14 | 9.93231, -84.07387 |
 | Caja de ANDE | 385 | 53 | 86 x 73 | 9.93282, -84.07349 |
+| Plaza de la Democracia | 523 | 54 | 60 x 99 | 9.93282, -84.07223 |
+| Esfera del Museo Nacional | 547 | 81 | 8 x 8 | 9.93257, -84.07201 |
+| Monumento a José Figueres Ferrer | 556 | 37 | 4 x 12 | 9.93297, -84.07194 |
+| Avenida 2, Calles 13 a 15, lado sur | 436 | 125 | 33 x 27 | 9.93217, -84.07303 |
+| Avenida 2 y Calle 13 | 438 | 82 | 12 x 22 | 9.93256, -84.07301 |
 
 ## Layout
 
@@ -192,6 +197,9 @@ Printed by `scripts/build_city.py`. Positions are bounding-box centres, sizes ar
 | Concejo Municipal; Mr. Li, Banco Cathay, and Mini Super El Bosque blocks | Fronts from published photos (micostaricadeantano.com 1956, 2016, 2017, 2022; Grupo Nacion), details simplified. | Medium |
 | Panda building (Super Panda, Restaurante Panda, Cafe Panda) on the former Cinema 2000 lot, with its corner kiosk | Three photos supplied by the user. Storey heights estimated; rear, north side and depth of the roof terrace assumed; the kiosk's name is only partly legible | High / Medium |
 | Avenida 2 from Calle 9 to Calle 13: TeleDolar, blue corner shop, La Gran Fortuna, Grupo Mutual, white block with roof screen, Defensa Publica, Caja de ANDE | One street photo (Google Street View, December 2024) matched to mapped outlines; heights estimated from it. Fronts seen edge-on, so bay counts are approximate | Medium |
+| Plaza de la Democracia: amphitheatre, stage, three flights, planted bed, play area | Measured by eye from the Museo Nacional's panorama photo (museocostarica.go.cr), checked against mapped paths and two detected footprints. About 2 m accuracy; 3 m total drop follows the terrain data's order of magnitude | Medium |
+| Glass sphere and Figueres monument | Shapes from photos (museocostarica.go.cr, micostaricadeantano.com), heights from the museum's text; positions from detected footprints | High / Medium |
+| Avenida 2 facing the plaza: El Lobo Estepario, Coopealianza, Nuestra Tierra, Sapore, Fundacion Arias | Names and outlines mapped, fronts INVENTED | **Low** |
 | Evergreen, bb.q Chicken and Centro Mueblero on Avenida 2; avenue front of Caja de ANDE beyond its first bays | Names and outlines mapped, fronts INVENTED | **Low** |
 | All other fronts on Calle 9 from the gate to Avenida 14 | Outlines, some floor counts and business names mapped (names may be out of date). Fronts, colours, most heights, tree and lamp spacing INVENTED | **Low** |
 | Paving of Paseo de las Damas, fire hydrants | Paving pattern from photos, widths by rule. 53 hydrants mapped, 2 from photos | Medium |

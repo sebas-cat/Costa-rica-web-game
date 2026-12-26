@@ -45,6 +45,8 @@ export interface City {
   /** [east, north, height] */
   trees: [number, number, number][];
   palms: [number, number, number][];
+  /** Plaza de la Democracia as flat, non-overlapping pieces: [material, level in centimetres, outer, ...holes]. */
+  terraces: [string, number, ...Ring[]][];
   /** Skyline elevation angle in degrees, every 2 degrees clockwise from north. */
   horizon: { near: number[]; far: number[] };
   /** Grid of heights in decimetres, row by row from the southwest corner. */

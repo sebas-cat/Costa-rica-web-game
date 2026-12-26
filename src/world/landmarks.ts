@@ -16,7 +16,7 @@ export function createLandmarks(list: Landmark[], city: City, terrain: Terrain, 
     const polys = city.landmarks[lm.id];
     const { center, size } = polys ? bounds(polys) : { center: new THREE.Vector3(lm.at![0], 0, -lm.at![1]), size: 60 };
     center.y = terrain.height(center.x, -center.z);
-    if (polys) group.add(lm.depth ? sunkenEntrance(polys, lm, terrain) : lm.height ? mass(polys, lm, terrain, imported[lm.id]) : area(polys, lm, terrain));
+    if (polys) group.add(lm.depth ? sunkenEntrance(polys, lm, terrain) : lm.height ? mass(polys, lm, terrain, imported[lm.id]) : imported[lm.id] ? terraced(polys, lm, terrain, imported[lm.id]) : area(polys, lm, terrain));
 
     const el = document.createElement('button');
     el.className = `label tier${lm.tier}`;
@@ -88,20 +88,10 @@ function mass(polys: Polygon[], lm: Landmark, terrain: Terrain, imported?: THREE
   return group;
 }
 
-/**
- * The forecourt of the Museos del Banco Central: a concrete court cut into the plaza, ramped down from
- * Calle 5, with the doors under the plaza's edge. The opening is stamped into the stencil buffer and the
- * pit is drawn only through that stamp, so the ground layers need no hole.
- */
-function sunkenEntrance([[ring]]: Polygon[], lm: Landmark, terrain: Terrain) {
-  const corners = [0, 1, 2, 3].map((i) => new THREE.Vector3(ring[i * 2] / 10, 0, -ring[i * 2 + 1] / 10));
-  const center = corners.reduce((a, c) => a.clone().add(c)).divideScalar(4);
-  const edges = corners.map((c, i) => corners[(i + 1) % 4].clone().sub(c));
-  const east = edges.reduce((a, b) => (b.x > a.x ? b : a));
-  const north = edges.reduce((a, b) => (b.z < a.z ? b : a));
-
+/** Stamps a hole into the ground: whatever is drawn after -40 inside it shows even below the terrain. */
+function openGround(poly: Polygon, terrain: Terrain) {
   const opening = new PolyBuilder(terrain);
-  opening.ground([ring], new THREE.Color(0x3a3426));
+  opening.ground(poly, new THREE.Color(0x3a3426));
   const hole = opening.build();
   const stamp = new THREE.Mesh(hole, new THREE.MeshBasicMaterial({
     vertexColors: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8,
@@ -115,6 +105,29 @@ function sunkenEntrance([[ring]]: Polygon[], lm: Landmark, terrain: Terrain) {
     fragmentShader: 'void main() { gl_FragColor = vec4(0.); gl_FragDepth = 1.; }',
   }));
   clear.renderOrder = -40;
+  return [stamp, clear];
+}
+
+/** Plaza de la Democracia: steps and terraces lie partly below the terrain, so the ground is opened for them. */
+function terraced(polys: Polygon[], lm: Landmark, terrain: Terrain, imported: THREE.BufferGeometry) {
+  const placed = placeModel(MODELS[lm.id], buildingMaterial(0.12), terrain, undefined, imported);
+  Object.assign(placed.children[0], { receiveShadow: true, castShadow: true, renderOrder: -39 }); // on the mesh: a group's order would come first of all
+  return new THREE.Group().add(...openGround(polys[0], terrain), placed);
+}
+
+/**
+ * The forecourt of the Museos del Banco Central: a concrete court cut into the plaza, ramped down from
+ * Calle 5, with the doors under the plaza's edge. The opening is stamped into the stencil buffer and the
+ * pit is drawn only through that stamp, so the ground layers need no hole.
+ */
+function sunkenEntrance([[ring]]: Polygon[], lm: Landmark, terrain: Terrain) {
+  const corners = [0, 1, 2, 3].map((i) => new THREE.Vector3(ring[i * 2] / 10, 0, -ring[i * 2 + 1] / 10));
+  const center = corners.reduce((a, c) => a.clone().add(c)).divideScalar(4);
+  const edges = corners.map((c, i) => corners[(i + 1) % 4].clone().sub(c));
+  const east = edges.reduce((a, b) => (b.x > a.x ? b : a));
+  const north = edges.reduce((a, b) => (b.z < a.z ? b : a));
+
+  const [stamp, clear] = openGround([ring], terrain);
 
   // Kit frame: +z faces east, toward Calle 5.
   const { below, above, sign } = museoOro(north.length(), east.length(), lm.depth!);

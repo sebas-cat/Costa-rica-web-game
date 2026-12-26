@@ -85,7 +85,7 @@ test('terrain cuts ground areas without losing any, and pieces are planar', () =
 test('landmark sites are level', () => {
   const t = new Terrain(city.terrain);
   // These have walls that continue below ground, so they may stand on a slope.
-  const footed = ['cenac', 'tse', 'asamblea', 'asamblea-antigua', 'banco-nacional', 'la-flota', 'primavera', 'casas-c21', 'cnfl', 'senoritas', 'liceo', 'liceo-este', 'moro', 'amarilla', 'teresita', 'aduana', 'jade', 'sasta', 'estacion', 'merced', 'hospital', 'centro-colon', 'arte', 'ninos', 'coca', 'amor', 'casafelix', 'biblioteca', 'sinabi', 'sasso', 'av1-bares', 'av1-pubs', 'av1-angosto', 'av1-parqueo', 'mocapan', 'esquina-mural', 'almacen', 'cenac-portal', 'columnata', 'soledad', 'casa-paseo', 'centro-plaza', 'pasteleria', 'bodega', 'esquina-roja', 'esquina-gris', 'aros', 'plaza-artes', 'anden', 'calle17', 'ifed', 'usam', 'hotel-damas', 'ins', 'social', 'key-largo', 'del-mar', 'hotel-del-rey', 'horseshoe', 'tico', 'pdm', 'barrio-chino', 'esquitelandia', 'tiquicia', 'montecillos', 'ccss-laureano', 'ccss-jenaro'];
+  const footed = ['cenac', 'tse', 'asamblea', 'asamblea-antigua', 'banco-nacional', 'la-flota', 'primavera', 'casas-c21', 'cnfl', 'senoritas', 'liceo', 'liceo-este', 'moro', 'amarilla', 'teresita', 'aduana', 'jade', 'sasta', 'estacion', 'merced', 'hospital', 'centro-colon', 'arte', 'ninos', 'coca', 'amor', 'casafelix', 'biblioteca', 'sinabi', 'sasso', 'av1-bares', 'av1-pubs', 'av1-angosto', 'av1-parqueo', 'mocapan', 'esquina-mural', 'almacen', 'cenac-portal', 'columnata', 'soledad', 'casa-paseo', 'centro-plaza', 'pasteleria', 'bodega', 'esquina-roja', 'esquina-gris', 'aros', 'plaza-artes', 'esfera', 'anden', 'calle17', 'ifed', 'usam', 'hotel-damas', 'ins', 'social', 'key-largo', 'del-mar', 'hotel-del-rey', 'horseshoe', 'tico', 'pdm', 'barrio-chino', 'esquitelandia', 'tiquicia', 'montecillos', 'ccss-laureano', 'ccss-jenaro'];
   for (const l of landmarks) if (l.height && !footed.includes(l.id) && !l.id.startsWith('fila-') && city.landmarks[l.id]) {
     const hs = city.landmarks[l.id].flatMap(([r]) => r.flatMap((_, i) => (i % 2 ? [] : [t.height(r[i] / 10, r[i + 1] / 10)])));
     assert.ok(Math.max(...hs) - Math.min(...hs) < 0.25, `${l.id} varies ${Math.max(...hs) - Math.min(...hs)}`);
@@ -108,6 +108,14 @@ test('the museum forecourt is entered from Calle 5 only', () => {
   const [e, n] = walls.walk([50, 32], [30, 30]);
   assert.ok(e < 31 && walls.drop(e, n) > 3.5, `reached ${e}, ${n}, drop ${walls.drop(e, n)}`);
   assert.ok(walls.walk([20, 30], [36, 31])[0] < 27, 'the plaza side has a railing');
+});
+
+test('a walker climbs the steps of Plaza de la Democracia', () => {
+  const walls = new Walls(city, landmarks), t = new Terrain(city.terrain);
+  const floor = (e: number) => t.height(e, -55) - walls.drop(e, -55);
+  const heights = Array.from({ length: 60 }, (_, i) => floor(505 + i * 0.7));
+  heights.slice(1).forEach((h, i) => assert.ok(h - heights[i] > -0.01 && h - heights[i] < 0.35, `step of ${h - heights[i]} at ${505 + i * 0.7}`));
+  assert.ok(Math.abs(heights[0] + 2.6) < 0.01 && Math.abs(heights.at(-1)! - 0.4) < 0.05);
 });
 
 test('ground tiles keep every triangle and know their own size', () => {
